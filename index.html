@@ -170,8 +170,8 @@ body.default-school-bg::before {
 }
 
 .school-emblem {
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
     margin: 0 auto 10px auto;
     border-radius: 50%;
     background: linear-gradient(135deg, #eff6ff, #fef9c3);
@@ -179,8 +179,17 @@ body.default-school-bg::before {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 28px;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    overflow: hidden;
+}
+
+.school-emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
 }
 
 .school-header h2 {
@@ -492,16 +501,16 @@ iframe {
         </div>
 
         <div class="left-footer">
-            <strong>SMAN 1 Nusantara</strong>
+            <strong class="school-footer-name">SMAN 1 Nusantara</strong>
             Portal Ujian &amp; Penilaian Terproteksi • Nusantara, Indonesia
         </div>
     </div>
 
     <div class="right-panel">
         <div class="school-header">
-            <div class="school-emblem" aria-hidden="true">🎓</div>
+            <div class="school-emblem school-emblem-box" aria-hidden="true">🎓</div>
             <h2>Portal Ujian Siswa</h2>
-            <p class="school-sub">SMAN 1 Nusantara</p>
+            <p class="school-sub school-sub-name">SMAN 1 Nusantara</p>
             <p class="school-caption">Uji Coba • Sesi Siswa</p>
         </div>
 
@@ -560,16 +569,16 @@ iframe {
         </div>
 
         <div class="left-footer">
-            <strong>SMAN 1 Nusantara</strong>
+            <strong class="school-footer-name">SMAN 1 Nusantara</strong>
             Portal Ujian &amp; Penilaian Terproteksi • Nusantara, Indonesia
         </div>
     </div>
 
     <div class="right-panel">
         <div class="school-header">
-            <div class="school-emblem" aria-hidden="true">🎓</div>
+            <div class="school-emblem school-emblem-box" aria-hidden="true">🎓</div>
             <h2>Portal Ujian Siswa</h2>
-            <p class="school-sub">SMAN 1 Nusantara</p>
+            <p class="school-sub school-sub-name">SMAN 1 Nusantara</p>
             <p class="school-caption">Verifikasi Token Sesi Ujian</p>
         </div>
 
@@ -692,6 +701,45 @@ iframe {
         }
     }
 
+    // --- HELPER: TERAPKAN NAMA SEKOLAH & GAMBAR TOGA / EMBLEM ---
+    function terapkanIdentitasSekolah(namaSekolah, emblemUrl) {
+        const namaClean = (namaSekolah || "").toString().trim();
+        const emblemClean = (emblemUrl || "").toString().trim();
+
+        if (namaClean) {
+            localStorage.setItem("cached_nama_sekolah", namaClean);
+        } else {
+            localStorage.removeItem("cached_nama_sekolah");
+        }
+
+        if (emblemClean) {
+            localStorage.setItem("cached_emblem", emblemClean);
+        } else {
+            localStorage.removeItem("cached_emblem");
+        }
+
+        const finalNama = namaClean || "SMAN 1 Nusantara";
+        document.querySelectorAll(".school-sub-name, .school-footer-name").forEach(el => {
+            el.textContent = finalNama;
+        });
+
+        document.querySelectorAll(".school-emblem-box").forEach(box => {
+            if (emblemClean) {
+                box.innerHTML = "";
+                const img = document.createElement("img");
+                img.src = emblemClean;
+                img.alt = "Logo / Toga Sekolah";
+                img.referrerPolicy = "no-referrer";
+                img.onerror = function() {
+                    box.innerHTML = "🎓";
+                };
+                box.appendChild(img);
+            } else {
+                box.innerHTML = "🎓";
+            }
+        });
+    }
+
     // --- UX HELPER: LOADING STATE TOMBOL ---
     function setTombolLoading(btnId, isLoading, teksLoading = "Memproses...") {
         const btn = document.getElementById(btnId);
@@ -783,6 +831,11 @@ iframe {
             terapkanBackground(cachedBg);
         }
 
+        terapkanIdentitasSekolah(
+            localStorage.getItem("cached_nama_sekolah"),
+            localStorage.getItem("cached_emblem")
+        );
+
         sinkronisasiStatusPortal();
 
         setInterval(function() {
@@ -791,7 +844,7 @@ iframe {
             }
         }, 5000);
 
-        fetch(API_URL + "?action=latest")
+        fetch(API_URL + "?action=latest&_t=" + Date.now())
         .then(res => res.json())
         .then(data => {
             if (data.error && (data.error === "GLOBAL_LOCKED" || data.error.includes("dinonaktifkan"))) {
@@ -818,6 +871,8 @@ iframe {
             } else if (!cachedBg) {
                 terapkanBackground("");
             }
+
+            terapkanIdentitasSekolah(data.namaSekolah, data.emblem);
 
             DATA_LOADED = true;
             
@@ -1028,7 +1083,7 @@ iframe {
                 return;
             }
 
-            return fetch(`${API_URL}?action=latest&token=${inputToken}&nis=${nis}`)
+            return fetch(`${API_URL}?action=latest&token=${inputToken}&nis=${nis}&_t=${Date.now()}`)
                 .then(res => res.json())
                 .then(config => {
                     if (config.error) {
@@ -1054,6 +1109,8 @@ iframe {
                     } else {
                         terapkanBackground("");
                     }
+
+                    terapkanIdentitasSekolah(config.namaSekolah, config.emblem);
 
                     linkFormUjianAktif = config.formLink;
                     tokenUjianAktif = inputToken;
