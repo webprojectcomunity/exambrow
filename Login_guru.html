@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Guru - Portal Pengawas Ujian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 font-sans antialiased">
+
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200/80 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-slate-800 text-white px-6 py-5 text-center">
+            <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-xl">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <h1 class="text-lg font-bold tracking-wide">Portal Pengawas Guru</h1>
+            <p class="text-xs text-slate-300 mt-1">Akses monitoring siswa terbatas pada Token sesi Anda</p>
+        </div>
+
+        <!-- Tab Switcher: Masuk / Daftar Password -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 m-4 rounded-xl border border-slate-200">
+            <button type="button" id="tab-login" onclick="switchMode('login')"
+                class="py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white shadow-sm transition-all">
+                <i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Token
+            </button>
+            <button type="button" id="tab-register" onclick="switchMode('register')"
+                class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                <i class="fa-solid fa-user-plus mr-1"></i> Daftar Password
+            </button>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="alert-box" class="hidden mx-4 mb-2 px-3.5 py-2.5 rounded-lg text-xs font-medium"></div>
+
+        <!-- FORM LOGIN -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="px-6 pb-6 pt-1 space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Token Ujian (Username)</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">
+                        <i class="fa-solid fa-key"></i>
+                    </span>
+                    <input type="text" id="login-token" required placeholder="Contoh: uas2026"
+                        class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input type="password" id="login-password" required placeholder="Masukkan password token"
+                        class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <button type="submit" id="btn-login"
+                class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow transition-all">
+                Masuk ke Dashboard
+            </button>
+        </form>
+
+        <!-- FORM DAFTAR PASSWORD -->
+        <form id="form-register" onsubmit="handleRegister(event)" class="hidden px-6 pb-6 pt-1 space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Token Ujian Terdaftar</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">
+                        <i class="fa-solid fa-key"></i>
+                    </span>
+                    <input type="text" id="reg-token" required placeholder="Masukkan token dari admin"
+                        class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Guru (Opsional)</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">
+                        <i class="fa-solid fa-id-badge"></i>
+                    </span>
+                    <input type="text" id="reg-nama" placeholder="Contoh: Ibu Rina, S.Pd"
+                        class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Buat Password Baru</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input type="password" id="reg-password" required minlength="4" placeholder="Minimal 4 karakter"
+                        class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 text-xs">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </span>
+                    <input type="password" id="reg-password2" required minlength="4" placeholder="Ulangi password"
+                        class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <button type="submit" id="btn-register"
+                class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg shadow transition-all">
+                Daftar Password Token
+            </button>
+        </form>
+    </div>
+
+<script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+
+    function normalizeToken(val) {
+        return (val || "").toString().trim().replace(/\s+/g, "").toLowerCase();
+    }
+
+    function showAlert(msg, type = "error") {
+        const box = document.getElementById("alert-box");
+        box.classList.remove("hidden", "bg-rose-50", "text-rose-700", "border-rose-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200");
+        box.classList.add("border");
+        if (type === "success") {
+            box.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+        } else {
+            box.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+        }
+        box.textContent = msg;
+    }
+
+    function switchMode(mode) {
+        const isLogin = mode === "login";
+        document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+        document.getElementById("form-register").classList.toggle("hidden", isLogin);
+        document.getElementById("alert-box").classList.add("hidden");
+
+        const tabLogin = document.getElementById("tab-login");
+        const tabReg = document.getElementById("tab-register");
+
+        if (isLogin) {
+            tabLogin.className = "py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white shadow-sm transition-all";
+            tabReg.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+        } else {
+            tabReg.className = "py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-sm transition-all";
+            tabLogin.className = "py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+        }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        const token = normalizeToken(document.getElementById("reg-token").value);
+        const namaGuru = document.getElementById("reg-nama").value.trim();
+        const password = document.getElementById("reg-password").value;
+        const password2 = document.getElementById("reg-password2").value;
+
+        if (!token) return showAlert("Token ujian wajib diisi.");
+        if (password.length < 4) return showAlert("Password minimal 4 karakter.");
+        if (password !== password2) return showAlert("Konfirmasi password tidak cocok.");
+
+        const btn = document.getElementById("btn-register");
+        btn.disabled = true;
+        btn.textContent = "Mendaftarkan...";
+
+        try {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "guru_register",
+                    token: token,
+                    namaGuru: namaGuru,
+                    password: password
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showAlert("Password berhasil didaftarkan untuk token: " + token + ". Silakan login.", "success");
+                document.getElementById("login-token").value = token;
+                document.getElementById("form-register").reset();
+                switchMode("login");
+            } else {
+                showAlert(data.message || "Gagal mendaftarkan password.");
+            }
+        } catch (err) {
+            showAlert("Terjadi kesalahan koneksi ke server.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Daftar Password Token";
+        }
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const token = normalizeToken(document.getElementById("login-token").value);
+        const password = document.getElementById("login-password").value;
+
+        if (!token || !password) return showAlert("Token dan password wajib diisi.");
+
+        const btn = document.getElementById("btn-login");
+        btn.disabled = true;
+        btn.textContent = "Memverifikasi...";
+
+        try {
+            const url = `${API_URL}?action=guru_login&token=${encodeURIComponent(token)}&password=${encodeURIComponent(password)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.success) {
+                const sessionGuru = {
+                    token: token,
+                    namaGuru: data.namaGuru || "Guru Pengawas",
+                    mapel: data.mapel || "",
+                    loginAt: Date.now()
+                };
+                sessionStorage.setItem("GURU_SESSION", JSON.stringify(sessionGuru));
+                window.location.href = "dashboard.html";
+            } else {
+                showAlert(data.message || "Token atau password salah.");
+            }
+        } catch (err) {
+            showAlert("Gagal menghubungi server autentikasi.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Masuk ke Dashboard";
+        }
+    }
+</script>
+</body>
+</html>
