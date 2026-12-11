@@ -30,8 +30,17 @@
                 <input id="cari" type="text" oninput="jalankanFilter()" class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" placeholder="Cari nama, Kelas atau NIS siswa...">
             </div>
 
-            <div class="flex gap-2 w-full md:w-auto">
-                <div class="relative flex-1 md:w-48">
+            <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                <div class="relative flex-1 sm:w-44">
+                    <select id="kelas" onchange="jalankanFilter()" class="w-full bg-white border border-slate-200 px-3 py-2 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer text-slate-700">
+                        <option value="">Semua Kelas</option>
+                    </select>
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400 text-xs">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </span>
+                </div>
+
+                <div class="relative flex-1 sm:w-44">
                     <select id="status" onchange="jalankanFilter()" class="w-full bg-white border border-slate-200 px-3 py-2 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer text-slate-700">
                         <option value="">Semua Status</option>
                         <option value="Aktif">Aktif</option>
@@ -119,6 +128,34 @@
             }
         }
 
+        function populateKelasFilter(data) {
+            const selectKelas = document.getElementById("kelas");
+            if (!selectKelas) return;
+
+            const currentSelected = selectKelas.value;
+            const kelasSet = new Set();
+
+            (data || []).forEach(siswa => {
+                const k = (siswa.kelas || "").toString().trim();
+                if (k) kelasSet.add(k);
+            });
+
+            const sortedKelas = Array.from(kelasSet).sort((a, b) =>
+                a.localeCompare(b, "id", { numeric: true, sensitivity: "base" })
+            );
+
+            selectKelas.innerHTML = `<option value="">Semua Kelas</option>`;
+            sortedKelas.forEach(k => {
+                const opt = document.createElement("option");
+                opt.value = k.toLowerCase();
+                opt.textContent = k;
+                if (currentSelected && currentSelected.toLowerCase() === k.toLowerCase()) {
+                    opt.selected = true;
+                }
+                selectKelas.appendChild(opt);
+            });
+        }
+
         // ======================================
         // LOAD DATA SISWA REALTIME
         // ======================================
@@ -151,6 +188,7 @@
                 }
 
                 databaseSiswa = Array.isArray(data) ? data : [];
+                populateKelasFilter(databaseSiswa);
                 jalankanFilter();
 
             } catch (err) {
@@ -176,7 +214,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="7" class="text-center py-10 text-slate-400 whitespace-normal">
-                            <i class="fa-solid fa-folder-open mr-1"></i> Tidak ada data siswa ditemukan untuk token ini.
+                            <i class="fa-solid fa-folder-open mr-1"></i> Tidak ada data siswa ditemukan untuk filter ini.
                         </td>
                     </tr>
                 `;
@@ -226,25 +264,27 @@
         }
 
         // ======================================
-        // LOGIC LIVE FILTER (CARI & STATUS)
+        // LOGIC LIVE FILTER (CARI, KELAS & STATUS)
         // ======================================
         function jalankanFilter() {
             const keyword = document.getElementById("cari").value.toLowerCase().trim();
+            const kelasTarget = (document.getElementById("kelas").value || "").toLowerCase().trim();
             const statusTarget = document.getElementById("status").value;
 
             const hasilFilter = databaseSiswa.filter(siswa => {
                 const namaSiswa = (siswa.nama || "").toLowerCase();
                 const nisSiswa = (siswa.nis || "").toLowerCase();
-                const kelasSiswa = (siswa.kelas || "").toLowerCase();
+                const kelasSiswa = (siswa.kelas || "").toString().trim().toLowerCase();
                 const statusSiswa = siswa.status || "";
 
                 const cocokKeyword = namaSiswa.includes(keyword) ||
                                      nisSiswa.includes(keyword) ||
                                      kelasSiswa.includes(keyword);
 
+                const cocokKelas = kelasTarget === "" || kelasSiswa === kelasTarget;
                 const cocokStatus = statusTarget === "" || statusSiswa === statusTarget;
 
-                return cocokKeyword && cocokStatus;
+                return cocokKeyword && cocokKelas && cocokStatus;
             });
 
             render(hasilFilter);
@@ -338,3 +378,4 @@
     </script>
 </body>
 </html>
+```[cite: 7]
