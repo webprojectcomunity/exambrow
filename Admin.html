@@ -200,7 +200,7 @@
     <div class="top-nav">
         <span class="mini-badge">Database Sheet: SETTING (Data Ujian Mandiri)</span>
         <div class="nav-tabs">
-            <a href="Admin.html" class="nav-link-btn nav-active">📝 Data Ujian &amp; Sekolah</a>
+            <a href="admin_ujian.html" class="nav-link-btn nav-active">📝 Data Ujian &amp; Sekolah</a>
             <a href="admin_tampilan.html" class="nav-link-btn nav-secondary">🎨 Kelola Tampilan (Terpisah) →</a>
         </div>
     </div>
@@ -242,7 +242,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>Baris</th>
+                    <th>No</th>
                     <th>Nama Sekolah</th>
                     <th>Mata Pelajaran</th>
                     <th>Durasi</th>
@@ -281,12 +281,32 @@ function decodeB64(b64) {
     return b64 ? decodeURIComponent(atob(b64)) : "";
 }
 
+async function kirimPostAppsScript(payload) {
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        return { ok: true, text: text, opaque: false };
+    } catch (err) {
+        await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        return { ok: true, text: "SENT_NO_CORS", opaque: true };
+    }
+}
+
 async function loadData() {
     const tableBody = document.getElementById("tableBody");
     if (!tableBody) return;
 
     try {
-        const res = await fetch(`${API_URL}?action=all`);
+        const res = await fetch(`${API_URL}?action=all&_t=${Date.now()}`);
         const data = await res.json();
 
         if (data.error) {
@@ -300,7 +320,10 @@ async function loadData() {
         }
 
         tableBody.innerHTML = "";
-        data.forEach(item => {
+        data.forEach((item, index) => {
+            const nomorUrut = index + 1;
+            const barisSheet = item.row;
+
             const sekolahLabel = item.namaSekolah
                 ? `<strong>${escapeHtml(item.namaSekolah)}</strong>`
                 : `<span style="color:#94a3b8; font-style:italic;">Default</span>`;
@@ -311,7 +334,7 @@ async function loadData() {
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td>${item.row}</td>
+                <td title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
                 <td>${sekolahLabel}</td>
                 <td><strong>${escapeHtml(item.mapel)}</strong></td>
                 <td>${escapeHtml(item.durasi)} Menit</td>
@@ -319,8 +342,8 @@ async function loadData() {
                 <td style="font-size:11px; color:#475569; max-width:200px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
                 <td>${tplBadge}</td>
                 <td>
-                    <button type="button" class="action-btn edit" onclick="masukModeEdit(${item.row}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
-                    <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${item.row})">Hapus</button>
+                    <button type="button" class="action-btn edit" onclick="masukModeEdit(${barisSheet}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
+                    <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${barisSheet}, ${nomorUrut})">Hapus</button>
                 </td>
             `;
             tableBody.appendChild(tr);
@@ -344,11 +367,14 @@ async function simpanDataTeks() {
     }
 
     const btnSimpan = document.getElementById("btnSimpan");
+    const isEditing = Boolean(editRow);
+    const targetRow = editRow;
+
     btnSimpan.disabled = true;
     btnSimpan.innerText = "Memproses...";
 
     const payload = {
-        action: editRow ? "update_text" : "add",
+        action: isEditing ? "update_text" : "add",
         namaSekolah: namaSekolah,
         formLink: formLink,
         token: token,
@@ -356,31 +382,27 @@ async function simpanDataTeks() {
         durasi: durasi
     };
 
-    if (editRow) {
-        payload.row = editRow;
+    if (isEditing) {
+        payload.row = targetRow;
     }
 
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
-        const result = await res.text();
+        const resp = await kirimPostAppsScript(payload);
 
-        if (result.includes("SUCCESS")) {
-            alert(editRow ? "Data ujian & sekolah berhasil diperbarui!" : "Data ujian baru berhasil disimpan ke sheet SETTING!");
-            resetForm();
-            loadData();
-        } else {
-            alert("Respon Server: " + result);
+        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
+            alert("Respon Server: " + resp.text);
+            return;
         }
+
+        alert(isEditing ? "Data ujian & sekolah berhasil diperbarui!" : "Data ujian baru berhasil disimpan ke sheet SETTING!");
+        resetForm();
+        setTimeout(loadData, 900);
     } catch (err) {
         console.error(err);
         alert("Terjadi gangguan jaringan saat menyimpan data.");
     } finally {
         btnSimpan.disabled = false;
-        btnSimpan.innerText = editRow ? `Update Data Ujian (Baris ${editRow})` : "Simpan Data Ujian";
+        btnSimpan.innerText = "Simpan Data Ujian";
     }
 }
 
@@ -393,7 +415,7 @@ function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB
     document.getElementById("namaSekolah").value = decodeB64(sekolahB64);
 
     const btnSimpan = document.getElementById("btnSimpan");
-    btnSimpan.innerText = `Update Data Ujian (Baris ${row})`;
+    btnSimpan.innerText = `Update Data Ujian (Baris Sheet ${row})`;
     btnSimpan.style.background = "#ffc107";
     btnSimpan.style.color = "#0f172a";
 
@@ -401,23 +423,19 @@ function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function hapusBarisTotal(row) {
-    if (!confirm(`Hapus baris data ujian ${row} secara permanen?`)) return;
+async function hapusBarisTotal(row, nomorUrut) {
+    if (!confirm(`Hapus data ujian nomor ${nomorUrut} (Baris sheet ${row}) secara permanen?`)) return;
 
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete", row: row })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert("Baris data ujian berhasil dihapus.");
-            if (editRow === row) resetForm();
-            loadData();
-        } else {
-            alert("Gagal menghapus: " + result);
+        const resp = await kirimPostAppsScript({ action: "delete", row: row });
+        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
+            alert("Gagal menghapus: " + resp.text);
+            return;
         }
+
+        alert("Baris data ujian berhasil dihapus.");
+        if (editRow === row) resetForm();
+        setTimeout(loadData, 900);
     } catch (err) {
         console.error(err);
         alert("Gagal terhubung dengan server.");
