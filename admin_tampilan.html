@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Admin Background & Logo Toga - Sheet SETTING</title>
+    <title>Admin Tampilan (Background & Logo) - Database Terpisah</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -22,7 +22,7 @@
             padding: 22px;
             border-radius: 12px;
             width: 100%;
-            max-width: 1100px;
+            max-width: 1140px;
             margin: 0 auto;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
@@ -71,34 +71,15 @@
             color: #ffffff;
         }
 
-        .theme-gallery-btn {
-            background: #334155;
-            color: #ffffff;
-            width: auto;
-            padding: 9px 14px;
-            font-size: 12.5px;
-            margin-top: 0;
-            border-radius: 8px;
-        }
-        .theme-gallery-btn:hover { background: #1e293b; }
-
-        .media-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
-            margin: 14px 0 20px 0;
-        }
-        @media (min-width: 680px) {
-            .media-grid { grid-template-columns: 1fr 1fr; }
-        }
-
-        .bg-management-box {
-            border: 1px solid #e2e8f0;
-            padding: 16px;
-            border-radius: 10px;
+        .upload-card {
             background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
         }
 
+        .form-group { margin-bottom: 12px; }
         label {
             font-size: 13px;
             font-weight: 700;
@@ -107,15 +88,47 @@
             margin-bottom: 6px;
         }
 
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 13.5px;
+            background: #ffffff;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #6f42c1;
+            box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.15);
+        }
+
         input[type="file"] {
             width: 100%;
             font-size: 12.5px;
             color: #475569;
         }
 
+        .media-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin: 12px 0 16px 0;
+        }
+        @media (min-width: 680px) {
+            .media-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .bg-management-box {
+            border: 1px solid #cbd5e1;
+            padding: 14px;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
         .preview {
             width: 100%;
-            height: 130px;
+            height: 125px;
             background-size: cover;
             background-position: center;
             border-radius: 8px;
@@ -128,7 +141,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 130px;
+            height: 125px;
             margin-top: 10px;
             border-radius: 8px;
             border: 1px dashed #94a3b8;
@@ -136,8 +149,8 @@
         }
 
         .emblem-preview-circle {
-            width: 82px;
-            height: 82px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             background-size: cover;
             background-position: center;
@@ -146,7 +159,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 34px;
+            font-size: 32px;
             overflow: hidden;
             box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
         }
@@ -162,10 +175,20 @@
         button:active:not(:disabled) { transform: scale(0.99); }
         button:disabled { opacity: 0.6; cursor: not-allowed; }
 
+        .btn-save-tpl {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            background: #6f42c1;
+            color: #ffffff;
+            margin-top: 6px;
+        }
+        .btn-save-tpl:hover:not(:disabled) { background: #5a32a3; }
+
         .clear-picker-btn {
             width: 100%;
-            padding: 9px 12px;
-            margin-top: 10px;
+            padding: 8px 10px;
+            margin-top: 8px;
             font-size: 12px;
             background: #e2e8f0;
             color: #334155;
@@ -182,7 +205,7 @@
 
         table {
             width: 100%;
-            min-width: 720px;
+            min-width: 780px;
             border-collapse: collapse;
             font-size: 12.5px;
         }
@@ -207,9 +230,9 @@
             border-radius: 5px;
             font-weight: 700;
         }
-        .bg-pasang { background: #17a2b8; color: #ffffff; }
-        .bg-hapus { background: #6c757d; color: #ffffff; }
-        .emblem-pasang { background: #2563eb; color: #ffffff; }
+        .btn-apply { background: #16a34a; color: #ffffff; }
+        .btn-update-media { background: #2563eb; color: #ffffff; }
+        .btn-del-tpl { background: #dc3545; color: #ffffff; }
 
         .mini-badge {
             display: inline-block;
@@ -221,8 +244,17 @@
             color: #6b21a8;
         }
 
-        /* MODAL GALERI BACKGROUND */
-        #themeModal {
+        .pk-code {
+            background: #f1f5f9;
+            padding: 3px 7px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 11px;
+            color: #0f172a;
+        }
+
+        /* MODAL PILIH TOKEN / SESI UJIAN */
+        #applyModal {
             display: none;
             position: fixed;
             top: 0;
@@ -235,106 +267,116 @@
             align-items: center;
             padding: 15px;
         }
-        .theme-modal-content {
+        .apply-modal-content {
             background: #ffffff;
             padding: 22px;
             border-radius: 12px;
-            max-width: 720px;
+            max-width: 540px;
             width: 100%;
             max-height: 85vh;
             overflow-y: auto;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
         }
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-            gap: 14px;
-            margin-top: 14px;
-        }
-        .gallery-card {
+        .token-list-box {
             border: 1px solid #e2e8f0;
             border-radius: 8px;
-            overflow: hidden;
+            padding: 10px;
+            max-height: 260px;
+            overflow-y: auto;
             background: #f8fafc;
-            text-align: center;
+            margin: 12px 0;
+        }
+        .token-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             padding: 8px;
-        }
-        .gallery-img {
-            width: 100%;
-            height: 100px;
-            object-fit: cover;
-            border-radius: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 12.5px;
             cursor: pointer;
-            border: 1px solid #cbd5e1;
         }
-        .gallery-img:hover { opacity: 0.85; }
+        .token-item:last-child { border-bottom: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="top-nav">
-        <span class="mini-badge">Database Sheet: SETTING (Background &amp; Logo Toga)</span>
+        <span class="mini-badge">Database Sheet Terpisah: TAMPILAN (Primary Key: tampilan_id)</span>
         <div class="nav-tabs">
-            <a href="Admin.html" class="nav-link-btn nav-secondary">← Data Ujian &amp; Sekolah</a>
-            <a href="admin_tampilan.html" class="nav-link-btn nav-active">🎨 Background &amp; Logo Toga</a>
-            <button type="button" class="theme-gallery-btn" onclick="bukaModalTheme()">🖼️ Galeri BG</button>
+            <a href="admin_ujian.html" class="nav-link-btn nav-secondary">← Data Ujian &amp; Sekolah</a>
+            <a href="admin_tampilan.html" class="nav-link-btn nav-active">🎨 Kelola Tampilan (Mandiri)</a>
         </div>
     </div>
 
-    <h2>Kelola Background &amp; Logo Toga</h2>
+    <h2>Upload &amp; Terapkan Background / Logo Toga</h2>
 
-    <div class="media-grid">
-        <div class="bg-management-box">
-            <label for="bgFile">1. Pilih File Background Baru</label>
-            <input type="file" id="bgFile" accept="image/*">
-            <div class="preview" id="preview"></div>
-            <button type="button" class="clear-picker-btn" onclick="resetPickerBg()">Bersihkan Pilihan Background</button>
+    <div class="upload-card">
+        <div class="form-group">
+            <label for="namaTampilan">Label / Nama Tema (Opsional)</label>
+            <input type="text" id="namaTampilan" placeholder="Contoh: Tema Ujian Pagi / Logo Sekolah Baru">
         </div>
 
-        <div class="bg-management-box">
-            <label for="emblemFile">2. Pilih Gambar Logo / Toga Bulatan Baru</label>
-            <input type="file" id="emblemFile" accept="image/*">
-            <div class="emblem-preview-wrap">
-                <div class="emblem-preview-circle" id="emblemPreview">🎓</div>
+        <div class="media-grid">
+            <div class="bg-management-box">
+                <label for="bgFile">File Background</label>
+                <input type="file" id="bgFile" accept="image/*">
+                <div class="preview" id="preview"></div>
+                <button type="button" class="clear-picker-btn" onclick="resetPickerBg()">Kosongkan Pilihan Background</button>
             </div>
-            <button type="button" class="clear-picker-btn" onclick="resetPickerEmblem()">Bersihkan Pilihan Logo / Toga</button>
+
+            <div class="bg-management-box">
+                <label for="emblemFile">File Logo / Toga Bulatan</label>
+                <input type="file" id="emblemFile" accept="image/*">
+                <div class="emblem-preview-wrap">
+                    <div class="emblem-preview-circle" id="emblemPreview">🎓</div>
+                </div>
+                <button type="button" class="clear-picker-btn" onclick="resetPickerEmblem()">Kosongkan Pilihan Logo / Toga</button>
+            </div>
         </div>
+
+        <button type="button" class="btn-save-tpl" id="btnSimpanTpl" onclick="simpanTampilanMandiri()">Simpan ke Database Tampilan (Buat Primary Key Baru)</button>
     </div>
 
-    <h3>Pasang / Ganti Tampilan per Baris Ujian</h3>
+    <h3>Database Tampilan Tersimpan (Sheet TAMPILAN)</h3>
     <div class="table-container">
         <table>
             <thead>
                 <tr>
-                    <th>Baris</th>
-                    <th>Referensi Mapel &amp; Token</th>
-                    <th>Background Saat Ini</th>
-                    <th>Aksi Background</th>
-                    <th>Logo / Toga Saat Ini</th>
-                    <th>Aksi Logo / Toga</th>
+                    <th>Primary Key (tampilan_id)</th>
+                    <th>Label Tema</th>
+                    <th>Background</th>
+                    <th>Logo / Toga</th>
+                    <th>Aksi Mandiri</th>
                 </tr>
             </thead>
-            <tbody id="tableBody">
-                <tr><td colspan="6">Memuat data tampilan dari sheet SETTING...</td></tr>
+            <tbody id="tampilanTableBody">
+                <tr><td colspan="5">Memuat database tampilan...</td></tr>
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- MODAL GALERI BACKGROUND -->
-<div id="themeModal">
-    <div class="theme-modal-content">
-        <h3 style="color: #6f42c1; margin-bottom: 5px;">Galeri Background Tersimpan</h3>
-        <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">Klik gambar background untuk menyalinnya ke baris ujian lain tanpa menginput data ujian.</p>
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0;">
+<!-- MODAL TERAPKAN TAMPILAN KE TOKEN / SESI UJIAN -->
+<div id="applyModal">
+    <div class="apply-modal-content">
+        <h3 style="margin-bottom: 6px; color: #16a34a;">Terapkan Tampilan ke Token / Sesi Ujian</h3>
+        <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">
+            Primary Key: <span id="modalPkLabel" class="pk-code">-</span>
+        </p>
 
-        <div id="galleryContainer" class="gallery-grid">
-            <p style="grid-column: 1 / -1; text-align: center; color: #64748b;">Memuat galeri background...</p>
+        <label style="margin-top: 10px;">
+            <input type="checkbox" id="chkApplyAll" onchange="togglePilihTokenManual()"> Terapkan ke SEMUA Token / Sesi Ujian
+        </label>
+
+        <div id="tokenListContainer" class="token-list-box">
+            <p style="text-align:center; color:#64748b; font-size:12px;">Memuat daftar token...</p>
         </div>
 
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0 14px 0;">
-        <button type="button" onclick="tutupModalTheme()" style="width:100%; padding:11px; background:#6c757d; color:#ffffff;">Tutup Galeri</button>
+        <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="button" onclick="tutupModalApply()" style="flex:1; padding:10px; background:#64748b; color:#ffffff;">Batal</button>
+            <button type="button" id="btnKonfirmasiApply" onclick="eksekusiTerapkanTampilan()" style="flex:1; padding:10px; background:#16a34a; color:#ffffff;">Terapkan Sekarang</button>
+        </div>
     </div>
 </div>
 
@@ -343,7 +385,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV
 
 let base64Image = "";
 let base64Emblem = "";
-let globalDataList = [];
+let selectedPkForApply = "";
+let daftarTokenUjian = [];
 
 function escapeHtml(str) {
     return String(str || "")
@@ -425,277 +468,259 @@ function resetPickerEmblem() {
     previewEl.innerText = "🎓";
 }
 
-async function loadData() {
-    const tableBody = document.getElementById("tableBody");
-    if (!tableBody) return;
+async function loadTampilanDatabase() {
+    const tbody = document.getElementById("tampilanTableBody");
+    if (!tbody) return;
 
     try {
-        const res = await fetch(`${API_URL}?action=all`);
-        const data = await res.json();
+        const [resTpl, resTokens] = await Promise.all([
+            fetch(`${API_URL}?action=all_tampilan`),
+            fetch(`${API_URL}?action=all`)
+        ]);
 
-        if (data.error) {
-            tableBody.innerHTML = `<tr><td colspan="6" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
+        const tplData = await resTpl.json();
+        const tokenData = await resTokens.json();
+        daftarTokenUjian = Array.isArray(tokenData) ? tokenData : [];
+
+        if (tplData.error) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Error: ${escapeHtml(tplData.error)}</td></tr>`;
             return;
         }
 
-        if (!Array.isArray(data) || data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="6">Belum ada baris data di sheet SETTING. Tambahkan data ujian terlebih dahulu di halaman Data Ujian.</td></tr>`;
-            globalDataList = [];
+        if (!Array.isArray(tplData) || tplData.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5">Belum ada data tampilan tersimpan di sheet TAMPILAN. Silakan upload di atas.</td></tr>`;
             return;
         }
 
-        globalDataList = data;
-        tableBody.innerHTML = "";
+        tbody.innerHTML = "";
+        tplData.forEach(item => {
+            const bgThumb = item.background
+                ? `<a href="${escapeHtml(item.background)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.background)}" alt="BG" style="width:60px; height:40px; object-fit:cover; border-radius:5px; border:1px solid #cbd5e1;"></a>`
+                : `<span style="color:#94a3b8; font-size:11px; font-style:italic;">Kosong</span>`;
 
-        data.forEach(item => {
-            const bgPreview = item.background
-                ? `<a href="${escapeHtml(item.background)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.background)}" alt="BG" style="width:52px; height:38px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1;"></a>`
-                : `<span style="color:#94a3b8; font-style:italic; font-size:11px;">Default</span>`;
+            const emblemThumb = item.emblem
+                ? `<a href="${escapeHtml(item.emblem)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.emblem)}" alt="Logo" style="width:42px; height:42px; object-fit:cover; border-radius:50%; border:2px solid #2563eb;"></a>`
+                : `<span style="font-size:20px;" title="Default">🎓</span>`;
 
-            const emblemPreview = item.emblem
-                ? `<a href="${escapeHtml(item.emblem)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.emblem)}" alt="Toga" style="width:40px; height:40px; object-fit:cover; border-radius:50%; border:2px solid #2563eb;"></a>`
-                : `<span style="font-size:20px;" title="Default Toga">🎓</span>`;
+            const safePk = escapeHtml(item.tampilanId);
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td><strong>${item.row}</strong></td>
+                <td><span class="pk-code">${safePk}</span></td>
+                <td><strong>${escapeHtml(item.nama || "-")}</strong></td>
+                <td>${bgThumb}</td>
+                <td>${emblemThumb}</td>
                 <td>
-                    <div><strong>${escapeHtml(item.mapel || "-")}</strong></div>
-                    <div style="font-size:11px; color:#64748b;">Token: <code>${escapeHtml(item.token || "-")}</code> • ${escapeHtml(item.namaSekolah || "Default")}</div>
-                </td>
-                <td>${bgPreview}</td>
-                <td>
-                    <button type="button" class="action-btn bg-pasang" onclick="prosesUploadBgKhusus(${item.row})">Pasang BG</button>
-                    <button type="button" class="action-btn bg-hapus" onclick="hapusBgKhusus(${item.row})">Kosongkan</button>
-                </td>
-                <td>${emblemPreview}</td>
-                <td>
-                    <button type="button" class="action-btn emblem-pasang" onclick="prosesUploadEmblemKhusus(${item.row})">Pasang Toga</button>
-                    <button type="button" class="action-btn bg-hapus" onclick="hapusEmblemKhusus(${item.row})">Reset</button>
+                    <button type="button" class="action-btn btn-apply" onclick="bukaModalApply('${safePk}')">Terapkan ke Token</button>
+                    <button type="button" class="action-btn btn-update-media" onclick="timpaMediaPk('${safePk}')">Ganti File PK</button>
+                    <button type="button" class="action-btn btn-del-tpl" onclick="hapusTampilanPk('${safePk}')">Hapus</button>
                 </td>
             `;
-            tableBody.appendChild(tr);
+            tbody.appendChild(tr);
         });
     } catch (err) {
         console.error(err);
-        tableBody.innerHTML = `<tr><td colspan="6" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Gagal memuat database tampilan.</td></tr>`;
     }
 }
 
-async function prosesUploadBgKhusus(row) {
-    try {
-        if (!row || isNaN(row)) return alert("Row tidak valid!");
-        if (!base64Image || typeof base64Image !== "string") {
-            return alert("Silakan pilih file background terlebih dahulu pada bagian '1. Pilih File Background Baru'!");
-        }
-
-        const sizeKB = Math.round((base64Image.length * 3) / 4 / 1024);
-        if (sizeKB > 2048) return alert("Ukuran gambar terlalu besar! Maksimal 2MB.");
-
-        if (!confirm(`Pasang file background baru ke baris ${row}?`)) return;
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
-
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "upload_bg",
-                row: row,
-                image: base64Image
-            }),
-            signal: controller.signal
-        });
-
-        clearTimeout(timeout);
-        const textResult = await res.text();
-        if (!res.ok) throw new Error(textResult || "Server error");
-
-        if (textResult.includes("SUCCESS")) {
-            alert(`Background baris ${row} berhasil diperbarui!`);
-            resetPickerBg();
-            loadData();
-        } else {
-            alert("Gagal upload background: " + textResult);
-        }
-    } catch (err) {
-        console.error(err);
-        alert(err.name === "AbortError" ? "Upload timeout!" : "Terjadi kesalahan saat mengunggah background.");
-    }
-}
-
-async function prosesUploadEmblemKhusus(row) {
-    try {
-        if (!row || isNaN(row)) return alert("Row tidak valid!");
-        if (!base64Emblem || typeof base64Emblem !== "string") {
-            return alert("Silakan pilih gambar logo/toga terlebih dahulu pada bagian '2. Pilih Gambar Logo / Toga Bulatan Baru'!");
-        }
-
-        const sizeKB = Math.round((base64Emblem.length * 3) / 4 / 1024);
-        if (sizeKB > 2048) return alert("Ukuran gambar terlalu besar! Maksimal 2MB.");
-
-        if (!confirm(`Pasang gambar logo/toga baru ke baris ${row}?`)) return;
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
-
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "upload_emblem",
-                row: row,
-                image: base64Emblem
-            }),
-            signal: controller.signal
-        });
-
-        clearTimeout(timeout);
-        const textResult = await res.text();
-        if (!res.ok) throw new Error(textResult || "Server error");
-
-        if (textResult.includes("SUCCESS")) {
-            alert(`Logo/toga baris ${row} berhasil diperbarui!`);
-            resetPickerEmblem();
-            loadData();
-        } else {
-            alert("Gagal upload logo/toga: " + textResult);
-        }
-    } catch (err) {
-        console.error(err);
-        alert(err.name === "AbortError" ? "Upload timeout!" : "Terjadi kesalahan saat mengunggah logo/toga.");
-    }
-}
-
-async function hapusBgKhusus(row) {
-    if (!confirm(`Kosongkan background pada baris ${row} dan kembalikan ke default?`)) return;
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete_bg", row: row })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert("Background berhasil dikembalikan ke default!");
-            loadData();
-        } else {
-            alert("Gagal: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung ke server.");
-    }
-}
-
-async function hapusEmblemKhusus(row) {
-    if (!confirm(`Kembalikan logo/toga pada baris ${row} ke ikon default (🎓)?`)) return;
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete_emblem", row: row })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert("Logo/toga berhasil direset ke default!");
-            loadData();
-        } else {
-            alert("Gagal: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung ke server.");
-    }
-}
-
-function bukaModalTheme() {
-    document.getElementById("themeModal").style.display = "flex";
-    renderGaleriBackground();
-}
-
-function tutupModalTheme() {
-    document.getElementById("themeModal").style.display = "none";
-}
-
-function renderGaleriBackground() {
-    const container = document.getElementById("galleryContainer");
-    if (!container) return;
-
-    const listBg = globalDataList.filter(item => item.background && item.background.trim() !== "");
-    if (listBg.length === 0) {
-        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #64748b; font-style: italic;">Belum ada file background tersimpan di server.</p>`;
+async function simpanTampilanMandiri() {
+    if (!base64Image && !base64Emblem) {
+        alert("Pilih minimal file Background atau Logo/Toga terlebih dahulu!");
         return;
     }
 
-    container.innerHTML = "";
-    listBg.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "gallery-card";
-        card.innerHTML = `
-            <img src="${escapeHtml(item.background)}" class="gallery-img" alt="Theme BG" onclick="pilihBackgroundKeBaris('${escapeHtml(item.background)}')">
-            <div style="font-size: 11px; font-weight: bold; color: #1e293b; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.mapel)}</div>
-            <div style="font-size: 10px; color: #64748b;">Baris ke-${item.row}</div>
-        `;
-        container.appendChild(card);
-    });
-}
+    if (base64Image) {
+        const kbBg = Math.round((base64Image.length * 3) / 4 / 1024);
+        if (kbBg > 2048) return alert("Ukuran file background maksimal 2MB.");
+    }
 
-async function pilihBackgroundKeBaris(urlBackground) {
-    if (globalDataList.length === 0) return alert("Tidak ada baris ujian aktif.");
+    if (base64Emblem) {
+        const kbEmb = Math.round((base64Emblem.length * 3) / 4 / 1024);
+        if (kbEmb > 2048) return alert("Ukuran file logo/toga maksimal 2MB.");
+    }
 
-    let pilihanTeks = "Pilih nomor baris ujian target:\n\n";
-    globalDataList.forEach(item => {
-        pilihanTeks += `[ Baris ${item.row} ] - ${item.mapel} (Token: ${item.token})\n`;
-    });
-
-    const inputRow = prompt(pilihanTeks + "\nMasukkan angka Baris target:");
-    if (!inputRow) return;
-
-    const targetRow = parseInt(inputRow.trim(), 10);
-    const validRow = globalDataList.find(i => i.row === targetRow);
-    if (!validRow) return alert("Nomor baris tidak valid!");
-
-    if (!confirm(`Pasang background terpilih ke Mapel: ${validRow.mapel} (Baris ${targetRow})?`)) return;
+    const btn = document.getElementById("btnSimpanTpl");
+    btn.disabled = true;
+    btn.innerText = "Mengunggah & Menyimpan ke Sheet TAMPILAN...";
 
     try {
-        const base64Converted = await getBase64FromImageUrl(urlBackground);
         const res = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
-                action: "upload_bg",
-                row: targetRow,
-                image: base64Converted
+                action: "add_tampilan",
+                nama: document.getElementById("namaTampilan").value.trim(),
+                background: base64Image,
+                emblem: base64Emblem
+            })
+        });
+
+        const rawText = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(rawText); } catch (e) {}
+
+        if (parsed && parsed.success) {
+            alert(`Berhasil disimpan ke sheet TAMPILAN!\nPrimary Key: ${parsed.tampilanId}`);
+            document.getElementById("namaTampilan").value = "";
+            resetPickerBg();
+            resetPickerEmblem();
+            loadTampilanDatabase();
+        } else if (rawText.includes("SUCCESS")) {
+            alert("Berhasil disimpan ke sheet TAMPILAN!");
+            document.getElementById("namaTampilan").value = "";
+            resetPickerBg();
+            resetPickerEmblem();
+            loadTampilanDatabase();
+        } else {
+            alert("Gagal menyimpan tampilan: " + rawText);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Terjadi gangguan jaringan saat mengunggah tampilan.");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan ke Database Tampilan (Buat Primary Key Baru)";
+    }
+}
+
+async function timpaMediaPk(tampilanId) {
+    if (!base64Image && !base64Emblem) {
+        alert("Pilih file background dan/atau logo/toga baru di bagian atas terlebih dahulu untuk mengganti file pada PK: " + tampilanId);
+        return;
+    }
+
+    if (!confirm(`Ganti file media pada Primary Key ${tampilanId} dengan file yang sedang dipilih?`)) return;
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "update_tampilan_media",
+                tampilanId: tampilanId,
+                background: base64Image,
+                emblem: base64Emblem
             })
         });
         const result = await res.text();
         if (result.includes("SUCCESS")) {
-            alert(`Berhasil memasang background ke Baris ${targetRow}!`);
-            tutupModalTheme();
-            loadData();
+            alert(`Media pada ${tampilanId} berhasil diperbarui!`);
+            resetPickerBg();
+            resetPickerEmblem();
+            loadTampilanDatabase();
         } else {
-            alert("Gagal memperbarui background: " + result);
+            alert("Gagal memperbarui media: " + result);
         }
     } catch (err) {
         console.error(err);
-        alert("Gagal memproses gambar background.");
+        alert("Gagal terhubung ke server.");
     }
 }
 
-async function getBase64FromImageUrl(url) {
-    const data = await fetch(url);
-    const blob = await data.blob();
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
+async function hapusTampilanPk(tampilanId) {
+    if (!confirm(`Hapus record tampilan ${tampilanId} beserta file Drive-nya?`)) return;
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "delete_tampilan",
+                tampilanId: tampilanId
+            })
+        });
+        const result = await res.text();
+        if (result.includes("SUCCESS")) {
+            alert(`Record tampilan ${tampilanId} berhasil dihapus.`);
+            loadTampilanDatabase();
+        } else {
+            alert("Gagal menghapus: " + result);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Gagal terhubung ke server.");
+    }
+}
+
+function bukaModalApply(tampilanId) {
+    selectedPkForApply = tampilanId;
+    document.getElementById("modalPkLabel").innerText = tampilanId;
+    document.getElementById("chkApplyAll").checked = false;
+
+    const listBox = document.getElementById("tokenListContainer");
+    if (!daftarTokenUjian.length) {
+        listBox.innerHTML = `<p style="text-align:center; color:#64748b; font-size:12px;">Belum ada token/sesi ujian di sheet SETTING.</p>`;
+    } else {
+        listBox.innerHTML = daftarTokenUjian.map(t => `
+            <label class="token-item">
+                <input type="checkbox" class="chk-token-target" value="${escapeHtml(t.token)}">
+                <span><strong>${escapeHtml(t.token)}</strong> — ${escapeHtml(t.mapel || "-")} (${escapeHtml(t.namaSekolah || "Default")})</span>
+            </label>
+        `).join("");
+    }
+
+    togglePilihTokenManual();
+    document.getElementById("applyModal").style.display = "flex";
+}
+
+function tutupModalApply() {
+    selectedPkForApply = "";
+    document.getElementById("applyModal").style.display = "none";
+}
+
+function togglePilihTokenManual() {
+    const isAll = document.getElementById("chkApplyAll").checked;
+    document.querySelectorAll(".chk-token-target").forEach(chk => {
+        chk.disabled = isAll;
+        if (isAll) chk.checked = false;
     });
 }
 
-loadData();
+async function eksekusiTerapkanTampilan() {
+    if (!selectedPkForApply) return;
+
+    const applyAll = document.getElementById("chkApplyAll").checked;
+    const selectedTokens = Array.from(document.querySelectorAll(".chk-token-target:checked")).map(el => el.value);
+
+    if (!applyAll && selectedTokens.length === 0) {
+        alert("Pilih minimal satu token atau centang 'Terapkan ke SEMUA Token / Sesi Ujian'!");
+        return;
+    }
+
+    const btn = document.getElementById("btnKonfirmasiApply");
+    btn.disabled = true;
+    btn.innerText = "Menerapkan...";
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "apply_tampilan_to_tokens",
+                tampilanId: selectedPkForApply,
+                tokens: selectedTokens,
+                applyAll: applyAll
+            })
+        });
+        const result = await res.text();
+        if (result.includes("SUCCESS")) {
+            alert(`Tampilan (${selectedPkForApply}) berhasil diterapkan ke token/sesi ujian!`);
+            tutupModalApply();
+            loadTampilanDatabase();
+        } else {
+            alert("Gagal menerapkan tampilan: " + result);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Terjadi gangguan jaringan saat menerapkan tampilan.");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Terapkan Sekarang";
+    }
+}
+
+loadTampilanDatabase();
 </script>
 </body>
 </html>
