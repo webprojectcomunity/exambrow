@@ -22,7 +22,7 @@
             padding: 22px;
             border-radius: 12px;
             width: 100%;
-            max-width: 1100px;
+            max-width: 1120px;
             margin: 0 auto;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
@@ -142,7 +142,7 @@
 
         table {
             width: 100%;
-            min-width: 760px;
+            min-width: 820px;
             border-collapse: collapse;
             font-size: 12.5px;
         }
@@ -182,16 +182,26 @@
             background: #eef2ff;
             color: #3730a3;
         }
+
+        .pk-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="top-nav">
-        <span class="mini-badge">Database Sheet: SETTING (Data Ujian)</span>
+        <span class="mini-badge">Database Sheet: SETTING (Data Ujian Mandiri)</span>
         <div class="nav-tabs">
-            <a href="siswa.html" class="nav-link-btn nav-active">📝 Data Ujian &amp; Sekolah</a>
-            <a href="admin_tampilan.html" class="nav-link-btn nav-secondary">🎨 Background &amp; Logo Toga →</a>
+            <a href="admin_ujian.html" class="nav-link-btn nav-active">📝 Data Ujian &amp; Sekolah</a>
+            <a href="admin_tampilan.html" class="nav-link-btn nav-secondary">🎨 Kelola Tampilan (Terpisah) →</a>
         </div>
     </div>
 
@@ -238,11 +248,12 @@
                     <th>Durasi</th>
                     <th>Token Ujian</th>
                     <th>Link Google Form</th>
+                    <th>PK Tampilan Aktif</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr><td colspan="7">Memuat data dari sheet SETTING...</td></tr>
+                <tr><td colspan="8">Memuat data dari sheet SETTING...</td></tr>
             </tbody>
         </table>
     </div>
@@ -279,12 +290,12 @@ async function loadData() {
         const data = await res.json();
 
         if (data.error) {
-            tableBody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
             return;
         }
 
         if (!Array.isArray(data) || data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="7">Belum ada data ujian di sheet SETTING.</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="8">Belum ada data ujian di sheet SETTING.</td></tr>`;
             return;
         }
 
@@ -294,6 +305,10 @@ async function loadData() {
                 ? `<strong>${escapeHtml(item.namaSekolah)}</strong>`
                 : `<span style="color:#94a3b8; font-style:italic;">Default</span>`;
 
+            const tplBadge = item.tampilanId
+                ? `<span class="pk-tag">${escapeHtml(item.tampilanId)}</span>`
+                : `<span style="color:#94a3b8; font-size:11px;">Belum dipasangkan</span>`;
+
             const tr = document.createElement("tr");
             tr.innerHTML = `
                 <td>${item.row}</td>
@@ -301,7 +316,8 @@ async function loadData() {
                 <td><strong>${escapeHtml(item.mapel)}</strong></td>
                 <td>${escapeHtml(item.durasi)} Menit</td>
                 <td><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold;">${escapeHtml(item.token)}</code></td>
-                <td style="font-size:11px; color:#475569; max-width:220px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
+                <td style="font-size:11px; color:#475569; max-width:200px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
+                <td>${tplBadge}</td>
                 <td>
                     <button type="button" class="action-btn edit" onclick="masukModeEdit(${item.row}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
                     <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${item.row})">Hapus</button>
@@ -311,7 +327,7 @@ async function loadData() {
         });
     } catch (err) {
         console.error(err);
-        tableBody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
     }
 }
 
@@ -386,7 +402,7 @@ function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB
 }
 
 async function hapusBarisTotal(row) {
-    if (!confirm(`Hapus baris data ${row} secara permanen?`)) return;
+    if (!confirm(`Hapus baris data ujian ${row} secara permanen?`)) return;
 
     try {
         const res = await fetch(API_URL, {
@@ -396,7 +412,7 @@ async function hapusBarisTotal(row) {
         });
         const result = await res.text();
         if (result.includes("SUCCESS")) {
-            alert("Baris data berhasil dihapus.");
+            alert("Baris data ujian berhasil dihapus.");
             if (editRow === row) resetForm();
             loadData();
         } else {
