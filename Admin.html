@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Admin Panel - Portal Ujian</title>
+    <title>Admin Data Ujian & Sekolah - Sheet SETTING</title>
     <style>
-        /* Reset & Base Styling */
         * { box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -23,7 +22,7 @@
             padding: 22px;
             border-radius: 12px;
             width: 100%;
-            max-width: 1140px;
+            max-width: 1100px;
             margin: 0 auto;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
@@ -34,24 +33,52 @@
             margin-top: 0;
         }
 
-        /* Top Nav Menu / Theme Button Bar */
         .top-nav {
             display: flex;
-            justify-content: flex-end;
-            margin-bottom: 14px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
         }
-        .theme-menu-btn {
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link-btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: background 0.2s ease, opacity 0.2s ease;
+        }
+
+        .nav-active {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .nav-secondary {
             background: #6f42c1;
             color: #ffffff;
-            width: auto;
-            padding: 9px 16px;
-            font-size: 13px;
-            margin-top: 0;
-            border-radius: 8px;
         }
-        .theme-menu-btn:hover { background: #5a32a3; }
+        .nav-secondary:hover { background: #5a32a3; }
 
-        /* Form Layout */
+        .form-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
         .form-group { margin-bottom: 12px; }
         label {
             font-size: 13px;
@@ -60,6 +87,7 @@
             display: block;
             margin-bottom: 5px;
         }
+
         input[type="text"],
         input[type="number"] {
             width: 100%;
@@ -67,28 +95,23 @@
             border-radius: 8px;
             border: 1px solid #cbd5e1;
             font-size: 14px;
+            background: #ffffff;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
+
         input[type="text"]:focus,
         input[type="number"]:focus {
             outline: none;
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
-        input[type="file"] {
-            width: 100%;
-            font-size: 12.5px;
-            color: #475569;
-        }
 
-        /* Responsif: Kolom bertumpuk di layar kecil */
         .row-inputs { display: flex; flex-direction: column; gap: 12px; }
         @media (min-width: 600px) {
             .row-inputs { flex-direction: row; }
             .row-inputs .form-group { flex: 1; }
         }
 
-        /* Tombol */
         button {
             width: 100%;
             padding: 12px;
@@ -109,78 +132,28 @@
         .cancel-btn { background: #6c757d; color: #ffffff; display: none; }
         .cancel-btn:hover:not(:disabled) { background: #5a6268; }
 
-        /* Preview Background & Emblem Form */
-        .media-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
-            margin: 16px 0;
-        }
-        @media (min-width: 680px) {
-            .media-grid { grid-template-columns: 1fr 1fr; }
-        }
-        .bg-management-box {
-            border: 1px solid #e2e8f0;
-            padding: 14px;
-            border-radius: 10px;
-            background: #f8fafc;
-        }
-        .preview {
-            width: 100%;
-            height: 120px;
-            background-size: cover;
-            background-position: center;
-            border-radius: 8px;
-            margin-top: 10px;
-            border: 1px dashed #94a3b8;
-            background-color: #e2e8f0;
-        }
-        .emblem-preview-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 120px;
-            margin-top: 10px;
-            border-radius: 8px;
-            border: 1px dashed #94a3b8;
-            background-color: #eff6ff;
-        }
-        .emblem-preview-circle {
-            width: 78px;
-            height: 78px;
-            border-radius: 50%;
-            background-size: cover;
-            background-position: center;
-            border: 2px solid #2563eb;
-            background-color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            overflow: hidden;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
-        }
-
-        /* Tabel Responsif dengan Scroll */
         .table-container {
             width: 100%;
             overflow-x: auto;
-            margin-top: 16px;
+            margin-top: 12px;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
         }
+
         table {
             width: 100%;
-            min-width: 820px;
+            min-width: 760px;
             border-collapse: collapse;
-            font-size: 12px;
+            font-size: 12.5px;
         }
+
         th, td {
             border: 1px solid #e2e8f0;
             padding: 10px 8px;
             text-align: center;
             vertical-align: middle;
         }
+
         th {
             background-color: #f8fafc;
             color: #334155;
@@ -199,163 +172,86 @@
         }
         .edit { background: #ffc107; color: #0f172a; }
         .delete { background: #dc3545; color: #ffffff; }
-        .bg-pasang { background: #17a2b8; color: #ffffff; }
-        .bg-hapus { background: #6c757d; color: #ffffff; }
-        .emblem-pasang { background: #2563eb; color: #ffffff; }
 
-        /* MODAL GALERI THEME / BACKGROUND */
-        #themeModal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.72);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
+        .mini-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #eef2ff;
+            color: #3730a3;
         }
-        .theme-modal-content {
-            background: #ffffff;
-            padding: 22px;
-            border-radius: 12px;
-            max-width: 720px;
-            width: 100%;
-            max-height: 85vh;
-            overflow-y: auto;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-        }
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-            gap: 14px;
-            margin-top: 14px;
-        }
-        .gallery-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #f8fafc;
-            text-align: center;
-            padding: 8px;
-        }
-        .gallery-img {
-            width: 100%;
-            height: 100px;
-            object-fit: cover;
-            border-radius: 6px;
-            cursor: pointer;
-            border: 1px solid #cbd5e1;
-        }
-        .gallery-img:hover { opacity: 0.85; }
     </style>
 </head>
-
 <body>
 
 <div class="container">
-    <!-- TOMBOL MENU THEME KHUSUS -->
     <div class="top-nav">
-        <button type="button" class="theme-menu-btn" onclick="bukaModalTheme()">🎨 Theme / Kelola Background</button>
+        <span class="mini-badge">Database Sheet: SETTING (Data Ujian)</span>
+        <div class="nav-tabs">
+            <a href="admin_ujian.html" class="nav-link-btn nav-active">📝 Data Ujian &amp; Sekolah</a>
+            <a href="admin_tampilan.html" class="nav-link-btn nav-secondary">🎨 Background &amp; Logo Toga →</a>
+        </div>
     </div>
 
-    <h2>Admin Panel</h2>
+    <h2>Kelola Data Ujian &amp; Sekolah</h2>
 
-    <!-- FORM UTAMA DOKUMEN / TEKS UJIAN -->
-    <div class="form-group">
-        <label for="namaSekolah">Nama Sekolah</label>
-        <input type="text" id="namaSekolah" placeholder="Contoh: SMAN 1 Nusantara">
-    </div>
-
-    <div class="form-group">
-        <label for="formLink">Link Google Form</label>
-        <input type="text" id="formLink" placeholder="Link Form...">
-    </div>
-
-    <div class="form-group">
-        <label for="token">Token Ujian</label>
-        <input type="text" id="token" placeholder="Contoh: uas2026">
-    </div>
-
-    <div class="row-inputs">
+    <div class="form-card">
         <div class="form-group">
-            <label for="mapel">Mata Pelajaran</label>
-            <input type="text" id="mapel" placeholder="Nama Mapel">
+            <label for="namaSekolah">Nama Sekolah</label>
+            <input type="text" id="namaSekolah" placeholder="Contoh: SMAN 1 Nusantara">
         </div>
+
         <div class="form-group">
-            <label for="durasi">Durasi (Menit)</label>
-            <input type="number" id="durasi" placeholder="Contoh: 90">
-        </div>
-    </div>
-
-    <!-- WIDGET PICKER FILE BACKGROUND & GAMBAR TOGA / EMBLEM -->
-    <div class="media-grid">
-        <div class="bg-management-box">
-            <label for="bgFile">Pilih File Background (Untuk Diunggah / Diganti via Tabel)</label>
-            <input type="file" id="bgFile" accept="image/*">
-            <div class="preview" id="preview"></div>
+            <label for="formLink">Link Google Form</label>
+            <input type="text" id="formLink" placeholder="https://docs.google.com/forms/...">
         </div>
 
-        <div class="bg-management-box">
-            <label for="emblemFile">Pilih Gambar Toga / Logo Bulatan (Untuk Diunggah / Diganti via Tabel)</label>
-            <input type="file" id="emblemFile" accept="image/*">
-            <div class="emblem-preview-wrap">
-                <div class="emblem-preview-circle" id="emblemPreview">🎓</div>
+        <div class="row-inputs">
+            <div class="form-group">
+                <label for="token">Token Ujian</label>
+                <input type="text" id="token" placeholder="Contoh: uas2026">
+            </div>
+            <div class="form-group">
+                <label for="mapel">Mata Pelajaran</label>
+                <input type="text" id="mapel" placeholder="Contoh: Matematika">
+            </div>
+            <div class="form-group">
+                <label for="durasi">Durasi (Menit)</label>
+                <input type="number" id="durasi" placeholder="Contoh: 90">
             </div>
         </div>
+
+        <button type="button" class="save-btn" id="btnSimpan" onclick="simpanDataTeks()">Simpan Data Ujian</button>
+        <button type="button" class="cancel-btn" id="btnBatal" onclick="resetForm()">Batal Edit</button>
     </div>
 
-    <button type="button" class="save-btn" id="btnSimpan" onclick="simpanDataTeks()">Simpan Data Baru</button>
-    <button type="button" class="cancel-btn" id="btnBatal" onclick="resetForm()">Batal</button>
-
-    <h3 style="margin-top: 24px;">Data Ujian Aktif</h3>
+    <h3>Daftar Konfigurasi Ujian (Sheet SETTING)</h3>
     <div class="table-container">
         <table>
             <thead>
                 <tr>
-                    <th>Sekolah</th>
-                    <th>Mapel</th>
+                    <th>Baris</th>
+                    <th>Nama Sekolah</th>
+                    <th>Mata Pelajaran</th>
                     <th>Durasi</th>
-                    <th>Token</th>
-                    <th>Link</th>
-                    <th>Background</th>
-                    <th>Toga / Emblem</th>
-                    <th>Aksi Teks</th>
+                    <th>Token Ujian</th>
+                    <th>Link Google Form</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr><td colspan="8">Memuat database...</td></tr>
+                <tr><td colspan="7">Memuat data dari sheet SETTING...</td></tr>
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- MODAL HALAMAN THEME / GALERI BACKGROUND -->
-<div id="themeModal">
-    <div class="theme-modal-content">
-        <h3 style="color: #6f42c1; margin-bottom: 5px;">Galeri Background (Theme Manager)</h3>
-        <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">Pilih salah satu gambar background yang tersedia di bawah ini untuk dipasang ke baris ujian tertentu.</p>
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0;">
-
-        <div id="galleryContainer" class="gallery-grid">
-            <p style="grid-column: 1 / -1; text-align: center; color: #64748b;">Memuat galeri background...</p>
-        </div>
-
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0 14px 0;">
-        <button type="button" onclick="tutupModalTheme()" style="background: #6c757d; color: #ffffff; width: 100%;">Tutup Galeri</button>
-    </div>
-</div>
-
 <script>
-// URL Web App Google Apps Script
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 
-let base64Image = "";
-let base64Emblem = "";
 let editRow = null;
-let globalDataList = [];
 
 function escapeHtml(str) {
     return String(str || "")
@@ -374,44 +270,6 @@ function decodeB64(b64) {
     return b64 ? decodeURIComponent(atob(b64)) : "";
 }
 
-function kompressGambarKeBase64(file, maxSize, quality, callback) {
-    const reader = new FileReader();
-    reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height) {
-                if (width > maxSize) {
-                    height *= maxSize / width;
-                    width = maxSize;
-                }
-            } else {
-                if (height > maxSize) {
-                    width *= maxSize / height;
-                    height = maxSize;
-                }
-            }
-
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const isPng = file.type === "image/png";
-            const compressed = isPng
-                ? canvas.toDataURL("image/png")
-                : canvas.toDataURL("image/jpeg", quality);
-            callback(compressed);
-        };
-        img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-
-// ================= AMBIL DATA UTAMA DARI SERVER =================
 async function loadData() {
     const tableBody = document.getElementById("tableBody");
     if (!tableBody) return;
@@ -421,61 +279,31 @@ async function loadData() {
         const data = await res.json();
 
         if (data.error) {
-            tableBody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
             return;
         }
 
         if (!Array.isArray(data) || data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="8">Belum ada data konfigurasi ujian di server.</td></tr>`;
-            globalDataList = [];
+            tableBody.innerHTML = `<tr><td colspan="7">Belum ada data ujian di sheet SETTING.</td></tr>`;
             return;
         }
 
-        globalDataList = data;
         tableBody.innerHTML = "";
-
         data.forEach(item => {
             const sekolahLabel = item.namaSekolah
                 ? `<strong>${escapeHtml(item.namaSekolah)}</strong>`
-                : `<span style="color:#94a3b8; font-style:italic; font-size:11px;">Default</span>`;
-
-            const bgManagementUI = `
-                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                    ${item.background
-                        ? `<a href="${escapeHtml(item.background)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.background)}" alt="BG" style="width:42px; height:42px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1;"></a>`
-                        : `<span style="color:#94a3b8; font-style:italic; font-size:11px;">Default</span>`
-                    }
-                    <div style="display: flex; gap: 3px; margin-top: 2px; flex-wrap: wrap; justify-content: center;">
-                        <button type="button" class="action-btn bg-pasang" onclick="prosesUploadBgKhusus(${item.row})" title="Pasang/Ganti Background Baris Ini">Pasang BG</button>
-                        <button type="button" class="action-btn bg-hapus" onclick="hapusBgKhusus(${item.row})" title="Kosongkan Background Baris Ini">Kosongkan BG</button>
-                    </div>
-                </div>
-            `;
-
-            const emblemManagementUI = `
-                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                    ${item.emblem
-                        ? `<a href="${escapeHtml(item.emblem)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.emblem)}" alt="Toga" style="width:42px; height:42px; object-fit:cover; border-radius:50%; border:2px solid #2563eb;"></a>`
-                        : `<span style="font-size:20px;" title="Default Toga">🎓</span>`
-                    }
-                    <div style="display: flex; gap: 3px; margin-top: 2px; flex-wrap: wrap; justify-content: center;">
-                        <button type="button" class="action-btn emblem-pasang" onclick="prosesUploadEmblemKhusus(${item.row})" title="Pasang/Ganti Gambar Toga Baris Ini">Pasang Toga</button>
-                        <button type="button" class="action-btn bg-hapus" onclick="hapusEmblemKhusus(${item.row})" title="Kembalikan Toga ke Default">Reset</button>
-                    </div>
-                </div>
-            `;
+                : `<span style="color:#94a3b8; font-style:italic;">Default</span>`;
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
+                <td>${item.row}</td>
                 <td>${sekolahLabel}</td>
                 <td><strong>${escapeHtml(item.mapel)}</strong></td>
                 <td>${escapeHtml(item.durasi)} Menit</td>
                 <td><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold;">${escapeHtml(item.token)}</code></td>
-                <td style="font-size:11px; color:#475569; max-width:165px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
-                <td>${bgManagementUI}</td>
-                <td>${emblemManagementUI}</td>
+                <td style="font-size:11px; color:#475569; max-width:220px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
                 <td>
-                    <button type="button" class="action-btn edit" onclick="masukModeEdit(${item.row}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit Teks</button>
+                    <button type="button" class="action-btn edit" onclick="masukModeEdit(${item.row}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
                     <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${item.row})">Hapus</button>
                 </td>
             `;
@@ -483,133 +311,10 @@ async function loadData() {
         });
     } catch (err) {
         console.error(err);
-        tableBody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Gagal memuat data. Periksa koneksi internet / izin Web App.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
     }
 }
 
-// ================= FUNGSI KONTROL MENU THEME MODAL =================
-function bukaModalTheme() {
-    const modal = document.getElementById("themeModal");
-    modal.style.display = "flex";
-    renderGaleriBackground();
-}
-
-function tutupModalTheme() {
-    const modal = document.getElementById("themeModal");
-    modal.style.display = "none";
-}
-
-function renderGaleriBackground() {
-    const container = document.getElementById("galleryContainer");
-    if (!container) return;
-
-    const listBg = globalDataList.filter(item => item.background && item.background.trim() !== "");
-
-    if (listBg.length === 0) {
-        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #64748b; font-style: italic;">Belum ada file background tersimpan di server. Silakan unggah background melalui tabel utama terlebih dahulu.</p>`;
-        return;
-    }
-
-    container.innerHTML = "";
-    listBg.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "gallery-card";
-        card.innerHTML = `
-            <img src="${escapeHtml(item.background)}" class="gallery-img" alt="Theme BG" title="Klik untuk pasang ke mapel" onclick="pilihBackgroundKeBaris('${escapeHtml(item.background)}')">
-            <div style="font-size: 11px; font-weight: bold; color: #1e293b; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.mapel)}</div>
-            <div style="font-size: 10px; color: #64748b;">Baris ke-${item.row}</div>
-        `;
-        container.appendChild(card);
-    });
-}
-
-async function pilihBackgroundKeBaris(urlBackground) {
-    if (globalDataList.length === 0) {
-        alert("Tidak ada data baris ujian aktif.");
-        return;
-    }
-
-    let pilihanTeks = "Pilih baris ujian (Mapel) yang ingin dipasangi background ini:\n\n";
-    globalDataList.forEach(item => {
-        pilihanTeks += `[ Baris ${item.row} ] - ${item.mapel} (Token: ${item.token})\n`;
-    });
-
-    const inputRow = prompt(pilihanTeks + "\nMasukkan angka Baris target:");
-    if (!inputRow) return;
-
-    const targetRow = parseInt(inputRow.trim(), 10);
-    const validRow = globalDataList.find(i => i.row === targetRow);
-
-    if (!validRow) {
-        alert("Nomor baris tidak valid atau tidak ditemukan di daftar ujian aktif!");
-        return;
-    }
-
-    if (!confirm(`Pasang background terpilih ke Mapel: ${validRow.mapel} (Baris ${targetRow})?`)) {
-        return;
-    }
-
-    try {
-        const base64Converted = await getBase64FromImageUrl(urlBackground);
-        const responsePayload = {
-            action: "upload_bg",
-            row: targetRow,
-            image: base64Converted
-        };
-
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(responsePayload)
-        });
-
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert(`Berhasil memasang background ke ${validRow.mapel} (Baris ${targetRow})!`);
-            tutupModalTheme();
-            loadData();
-        } else {
-            alert("Gagal memperbarui background: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal memproses gambar background dari server.");
-    }
-}
-
-async function getBase64FromImageUrl(url) {
-    const data = await fetch(url);
-    const blob = await data.blob();
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-    });
-}
-
-// ================= PREVIEW & AUTO COMPRESS GAMBAR (LOKAL) =================
-document.getElementById("bgFile").addEventListener("change", function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    kompressGambarKeBase64(file, 1280, 0.75, function(compressed) {
-        base64Image = compressed;
-        document.getElementById("preview").style.backgroundImage = `url(${base64Image})`;
-    });
-});
-
-document.getElementById("emblemFile").addEventListener("change", function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    kompressGambarKeBase64(file, 512, 0.85, function(compressed) {
-        base64Emblem = compressed;
-        const previewEl = document.getElementById("emblemPreview");
-        previewEl.style.backgroundImage = `url(${base64Emblem})`;
-        previewEl.innerText = "";
-    });
-});
-
-// ================= SIMPAN / UPDATE TEKS & NAMA SEKOLAH =================
 async function simpanDataTeks() {
     const namaSekolah = document.getElementById("namaSekolah").value.trim();
     const formLink = document.getElementById("formLink").value.trim();
@@ -618,7 +323,7 @@ async function simpanDataTeks() {
     const durasi = document.getElementById("durasi").value.trim();
 
     if (!formLink || !token || !mapel || !durasi) {
-        alert("Mohon lengkapi semua bidang data teks terlebih dahulu!");
+        alert("Mohon lengkapi Link Google Form, Token Ujian, Mata Pelajaran, dan Durasi!");
         return;
     }
 
@@ -632,9 +337,7 @@ async function simpanDataTeks() {
         formLink: formLink,
         token: token,
         mapel: mapel,
-        durasi: durasi,
-        image: editRow ? "" : base64Image,
-        emblem: editRow ? "" : base64Emblem
+        durasi: durasi
     };
 
     if (editRow) {
@@ -650,7 +353,7 @@ async function simpanDataTeks() {
         const result = await res.text();
 
         if (result.includes("SUCCESS")) {
-            alert(editRow ? "Data teks & nama sekolah berhasil diperbarui!" : "Konfigurasi ujian baru berhasil disimpan!");
+            alert(editRow ? "Data ujian & sekolah berhasil diperbarui!" : "Data ujian baru berhasil disimpan ke sheet SETTING!");
             resetForm();
             loadData();
         } else {
@@ -661,14 +364,12 @@ async function simpanDataTeks() {
         alert("Terjadi gangguan jaringan saat menyimpan data.");
     } finally {
         btnSimpan.disabled = false;
-        btnSimpan.innerText = editRow ? `Update Teks Data (Baris ${editRow})` : "Simpan Data Baru";
+        btnSimpan.innerText = editRow ? `Update Data Ujian (Baris ${editRow})` : "Simpan Data Ujian";
     }
 }
 
-// ================= MASUK MODE EDIT TEKS DATA =================
 function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB64) {
     editRow = row;
-
     document.getElementById("mapel").value = decodeB64(mapelB64);
     document.getElementById("durasi").value = decodeB64(durasiB64);
     document.getElementById("token").value = decodeB64(tokenB64);
@@ -676,7 +377,7 @@ function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB
     document.getElementById("namaSekolah").value = decodeB64(sekolahB64);
 
     const btnSimpan = document.getElementById("btnSimpan");
-    btnSimpan.innerText = "Update Teks Data (Baris " + row + ")";
+    btnSimpan.innerText = `Update Data Ujian (Baris ${row})`;
     btnSimpan.style.background = "#ffc107";
     btnSimpan.style.color = "#0f172a";
 
@@ -684,170 +385,8 @@ function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// ================= LOGIKA KHUSUS: UPLOAD/UPDATE BACKGROUND BARIS SPESIFIK =================
-async function prosesUploadBgKhusus(row) {
-    try {
-        if (!row || isNaN(row)) {
-            alert("Row tidak valid!");
-            return;
-        }
-
-        if (!base64Image || typeof base64Image !== "string") {
-            alert("Silakan pilih file gambar terlebih dahulu melalui bidang 'Pilih File Background'!");
-            return;
-        }
-
-        const sizeKB = Math.round((base64Image.length * 3) / 4 / 1024);
-        if (sizeKB > 2048) {
-            alert("Ukuran gambar terlalu besar! Maksimal 2MB.");
-            return;
-        }
-
-        if (!confirm(`Apakah Anda yakin ingin memasang background ini untuk baris ${row}?`)) {
-            return;
-        }
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
-
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "upload_bg",
-                row: row,
-                image: base64Image
-            }),
-            signal: controller.signal
-        });
-
-        clearTimeout(timeout);
-
-        const textResult = await res.text();
-        if (!res.ok) throw new Error(textResult || "Server error");
-
-        if (textResult.includes("SUCCESS")) {
-            alert(`Sukses mengunggah background untuk baris ${row}!`);
-            base64Image = "";
-            document.getElementById("bgFile").value = "";
-            document.getElementById("preview").style.backgroundImage = "";
-            loadData();
-        } else {
-            alert("Gagal upload. Respon server: " + textResult);
-        }
-    } catch (err) {
-        console.error("UPLOAD ERROR:", err);
-        alert(err.name === "AbortError" ? "Upload timeout!" : "Terjadi kesalahan jaringan atau server gagal merespon.");
-    }
-}
-
-// ================= LOGIKA KHUSUS: UPLOAD/UPDATE GAMBAR TOGA / EMBLEM BARIS SPESIFIK =================
-async function prosesUploadEmblemKhusus(row) {
-    try {
-        if (!row || isNaN(row)) {
-            alert("Row tidak valid!");
-            return;
-        }
-
-        if (!base64Emblem || typeof base64Emblem !== "string") {
-            alert("Silakan pilih gambar toga/logo terlebih dahulu melalui bidang 'Pilih Gambar Toga / Logo Bulatan'!");
-            return;
-        }
-
-        const sizeKB = Math.round((base64Emblem.length * 3) / 4 / 1024);
-        if (sizeKB > 2048) {
-            alert("Ukuran gambar terlalu besar! Maksimal 2MB.");
-            return;
-        }
-
-        if (!confirm(`Apakah Anda yakin ingin memasang gambar toga/logo ini untuk baris ${row}?`)) {
-            return;
-        }
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
-
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "upload_emblem",
-                row: row,
-                image: base64Emblem
-            }),
-            signal: controller.signal
-        });
-
-        clearTimeout(timeout);
-
-        const textResult = await res.text();
-        if (!res.ok) throw new Error(textResult || "Server error");
-
-        if (textResult.includes("SUCCESS")) {
-            alert(`Sukses memasang gambar toga/logo untuk baris ${row}!`);
-            base64Emblem = "";
-            document.getElementById("emblemFile").value = "";
-            const previewEl = document.getElementById("emblemPreview");
-            previewEl.style.backgroundImage = "";
-            previewEl.innerText = "🎓";
-            loadData();
-        } else {
-            alert("Gagal upload toga. Respon server: " + textResult);
-        }
-    } catch (err) {
-        console.error("UPLOAD EMBLEM ERROR:", err);
-        alert(err.name === "AbortError" ? "Upload timeout!" : "Terjadi kesalahan jaringan atau server gagal merespon.");
-    }
-}
-
-// ================= KOSONGKAN BACKGROUND / EMBLEM BARIS SPESIFIK =================
-async function hapusBgKhusus(row) {
-    if (!confirm(`Apakah Anda yakin ingin menghapus background pada baris ${row} dan mengembalikannya ke default?`)) return;
-
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete_bg", row: row })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert("Background berhasil dikembalikan ke default!");
-            loadData();
-        } else {
-            alert("Gagal: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung dengan server cloud.");
-    }
-}
-
-async function hapusEmblemKhusus(row) {
-    if (!confirm(`Kembalikan gambar toga/logo pada baris ${row} ke ikon default (🎓)?`)) return;
-
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete_emblem", row: row })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert("Gambar toga/logo berhasil dikembalikan ke default!");
-            loadData();
-        } else {
-            alert("Gagal: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung dengan server cloud.");
-    }
-}
-
-// ================= TOTAL HAPUS BARIS DATA =================
 async function hapusBarisTotal(row) {
-    if (!confirm(`PERINGATAN: Menghapus baris data ${row} secara total? File gambar terikat juga akan dibersihkan otomatis.`)) return;
+    if (!confirm(`Hapus baris data ${row} secara permanen?`)) return;
 
     try {
         const res = await fetch(API_URL, {
@@ -857,48 +396,35 @@ async function hapusBarisTotal(row) {
         });
         const result = await res.text();
         if (result.includes("SUCCESS")) {
-            alert("Seluruh data baris berhasil dimusnahkan!");
+            alert("Baris data berhasil dihapus.");
             if (editRow === row) resetForm();
             loadData();
         } else {
-            alert("Gagal: " + result);
+            alert("Gagal menghapus: " + result);
         }
     } catch (err) {
         console.error(err);
-        alert("Gagal berkomunikasi dengan server.");
+        alert("Gagal terhubung dengan server.");
     }
 }
 
-// ================= RESET / BERSIHKAN FORM INTERFACE =================
 function resetForm() {
     document.getElementById("namaSekolah").value = "";
     document.getElementById("formLink").value = "";
     document.getElementById("token").value = "";
     document.getElementById("mapel").value = "";
     document.getElementById("durasi").value = "";
-    document.getElementById("preview").style.backgroundImage = "";
-    document.getElementById("bgFile").value = "";
-    document.getElementById("emblemFile").value = "";
-
-    const previewEl = document.getElementById("emblemPreview");
-    previewEl.style.backgroundImage = "";
-    previewEl.innerText = "🎓";
 
     const btnSimpan = document.getElementById("btnSimpan");
-    if (btnSimpan) {
-        btnSimpan.innerText = "Simpan Data Baru";
-        btnSimpan.style.background = "#007bff";
-        btnSimpan.style.color = "#ffffff";
-    }
-    document.getElementById("btnBatal").style.display = "none";
+    btnSimpan.innerText = "Simpan Data Ujian";
+    btnSimpan.style.background = "#007bff";
+    btnSimpan.style.color = "#ffffff";
 
-    base64Image = "";
-    base64Emblem = "";
+    document.getElementById("btnBatal").style.display = "none";
     editRow = null;
 }
 
 loadData();
 </script>
-
 </body>
 </html>
