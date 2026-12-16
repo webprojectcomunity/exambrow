@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login & Registrasi Administrator - Portal Ujian</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 16px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.32);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .brand-badge {
+            display: inline-block;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            letter-spacing: 0.4px;
+        }
+        .brand-header h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+            color: #0f172a;
+        }
+        .brand-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .tab-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+        }
+
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        .form-group { margin-bottom: 14px; }
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .pass-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .pass-wrapper input { padding-right: 42px; }
+        .eye-btn {
+            position: absolute;
+            right: 8px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 4px 7px;
+            border-radius: 6px;
+        }
+        .eye-btn:hover { background: #e2e8f0; }
+
+        .security-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .security-box label {
+            color: #92400e;
+        }
+        .security-hint {
+            font-size: 11px;
+            color: #b45309;
+            margin-top: 4px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #ffffff;
+            background: #0f172a;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+            margin-top: 4px;
+        }
+        .submit-btn.register { background: #0d9488; }
+        .submit-btn:hover:not(:disabled) { opacity: 0.94; }
+        .submit-btn:active:not(:disabled) { transform: scale(0.99); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .alert-msg {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-card">
+    <div class="brand-header">
+        <span class="brand-badge">ADMINISTRATOR CONTROL PANEL</span>
+        <h2>Portal Admin Ujian</h2>
+        <p>Masuk atau daftarkan akun administrator resmi</p>
+    </div>
+
+    <div class="tab-switcher">
+        <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">🔐 Login Admin</button>
+        <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">📝 Daftar Manual</button>
+    </div>
+
+    <div id="alertBox" class="alert-msg"></div>
+
+    <!-- FORM LOGIN ADMIN -->
+    <form id="formLogin" class="form-section active" onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+            <label for="loginUser">Username / Email Admin</label>
+            <input type="text" id="loginUser" placeholder="Masukkan username atau email admin" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+            <label for="loginPass">Password Admin</label>
+            <div class="pass-wrapper">
+                <input type="password" id="loginPass" placeholder="Masukkan password admin" required autocomplete="current-password">
+                <button type="button" class="eye-btn" onclick="togglePass('loginPass')" title="Lihat Password">👁️</button>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btnLoginSubmit">Masuk ke Dashboard Admin →</button>
+    </form>
+
+    <!-- FORM DAFTAR MANUAL ADMIN -->
+    <form id="formRegister" class="form-section" onsubmit="handleAdminRegister(event)">
+        <div class="form-group">
+            <label for="regNama">Nama Lengkap Admin</label>
+            <input type="text" id="regNama" placeholder="Contoh: Nanda Destria" required>
+        </div>
+
+        <div class="form-group">
+            <label for="regUser">Username / Email Login</label>
+            <input type="text" id="regUser" placeholder="Contoh: admin@sekolah.sch.id" required>
+        </div>
+
+        <div class="form-group">
+            <label for="regPass">Password Baru (Minimal 4 Karakter)</label>
+            <div class="pass-wrapper">
+                <input type="password" id="regPass" placeholder="Buat password admin" required>
+                <button type="button" class="eye-btn" onclick="togglePass('regPass')" title="Lihat Password">👁️</button>
+            </div>
+        </div>
+
+        <div class="security-box">
+            <label for="regSecurityToken">🔑 Token Keamanan Registrasi Admin</label>
+            <input type="password" id="regSecurityToken" placeholder="Masukkan token otorisasi (7 digit)" required>
+            <div class="security-hint">Wajib memasukkan token keamanan resmi untuk membuat akun admin baru.</div>
+        </div>
+
+        <button type="submit" class="submit-btn register" id="btnRegSubmit">Daftarkan Akun Admin</button>
+    </form>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+const ADMIN_SECURITY_TOKEN = "2102123";
+const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LOCAL_ADMIN_DB_KEY = "EXAMBROW_ADMIN_USERS_DB";
+
+// Jika sesi admin masih aktif, langsung arahkan ke dshboard_admin.html
+(function checkExistingSession() {
+    try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.loggedIn === true) {
+                window.location.replace("dshboard_admin.html");
+            }
+        }
+    } catch (e) {}
+})();
+
+function switchAuthTab(mode) {
+    hideAlert();
+    const isLogin = mode === "login";
+    document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
+    document.getElementById("tabRegisterBtn").classList.toggle("active", !isLogin);
+    document.getElementById("formLogin").classList.toggle("active", isLogin);
+    document.getElementById("formRegister").classList.toggle("active", !isLogin);
+}
+
+function togglePass(inputId) {
+    const el = document.getElementById(inputId);
+    el.type = el.type === "password" ? "text" : "password";
+}
+
+function showAlert(msg, type) {
+    const box = document.getElementById("alertBox");
+    box.textContent = msg;
+    box.className = "alert-msg " + (type === "success" ? "alert-success" : "alert-error");
+    box.style.display = "block";
+}
+
+function hideAlert() {
+    const box = document.getElementById("alertBox");
+    box.style.display = "none";
+}
+
+function getLocalAdmins() {
+    try {
+        const raw = localStorage.getItem(LOCAL_ADMIN_DB_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveLocalAdmin(adminObj) {
+    const list = getLocalAdmins();
+    const idx = list.findIndex(u => u.username.toLowerCase() === adminObj.username.toLowerCase());
+    if (idx !== -1) {
+        list[idx] = adminObj;
+    } else {
+        list.push(adminObj);
+    }
+    localStorage.setItem(LOCAL_ADMIN_DB_KEY, JSON.stringify(list));
+}
+
+function startAdminSession(nama, username) {
+    const sessionData = {
+        loggedIn: true,
+        nama: nama || username,
+        username: username,
+        loginAt: new Date().toISOString()
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+    window.location.href = "dshboard_admin.html";
+}
+
+async function handleAdminRegister(e) {
+    e.preventDefault();
+    hideAlert();
+
+    const nama = document.getElementById("regNama").value.trim();
+    const username = document.getElementById("regUser").value.trim();
+    const password = document.getElementById("regPass").value;
+    const tokenInput = document.getElementById("regSecurityToken").value.trim();
+
+    if (!nama || !username || !password || !tokenInput) {
+        showAlert("Semua kolom termasuk Token Keamanan wajib diisi!", "error");
+        return;
+    }
+
+    if (password.length < 4) {
+        showAlert("Password minimal 4 karakter!", "error");
+        return;
+    }
+
+    // Validasi ketat token keamanan 2102123
+    if (tokenInput !== ADMIN_SECURITY_TOKEN) {
+        showAlert("AKSES DITOLAK: Token keamanan registrasi admin tidak valid!", "error");
+        document.getElementById("regSecurityToken").value = "";
+        document.getElementById("regSecurityToken").focus();
+        return;
+    }
+
+    const btn = document.getElementById("btnRegSubmit");
+    btn.disabled = true;
+    btn.textContent = "Mendaftarkan Akun...";
+
+    const newAdmin = {
+        nama: nama,
+        username: username,
+        password: password,
+        createdAt: new Date().toISOString()
+    };
+
+    try {
+        // Sinkronisasi ke Google Apps Script (Sheet ADMIN_AUTH) jika endpoint tersedia
+        try {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "admin_register",
+                    nama: nama,
+                    username: username,
+                    password: password,
+                    securityToken: tokenInput
+                })
+            });
+            const txt = await res.text();
+            if (txt.startsWith("ERROR:")) {
+                showAlert(txt.replace("ERROR:", "").trim(), "error");
+                btn.disabled = false;
+                btn.textContent = "Daftarkan Akun Admin";
+                return;
+            }
+        } catch (netErr) {
+            // Tetap simpan ke penyimpanan lokal browser jika mode offline / CORS redirect
+        }
+
+        saveLocalAdmin(newAdmin);
+        showAlert("Registrasi admin berhasil! Silakan login menggunakan akun baru Anda.", "success");
+
+        document.getElementById("formRegister").reset();
+        setTimeout(() => {
+            switchAuthTab("login");
+            document.getElementById("loginUser").value = username;
+            document.getElementById("loginPass").focus();
+            showAlert("Akun berhasil dibuat. Silakan klik Masuk ke Dashboard Admin.", "success");
+        }, 900);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Daftarkan Akun Admin";
+    }
+}
+
+async function handleAdminLogin(e) {
+    e.preventDefault();
+    hideAlert();
+
+    const username = document.getElementById("loginUser").value.trim();
+    const password = document.getElementById("loginPass").value;
+
+    if (!username || !password) {
+        showAlert("Username dan password wajib diisi!", "error");
+        return;
+    }
+
+    const btn = document.getElementById("btnLoginSubmit");
+    btn.disabled = true;
+    btn.textContent = "Memverifikasi Akun...";
+
+    try {
+        // 1. Cek ke server Google Apps Script (Sheet ADMIN_AUTH) terlebih dahulu
+        try {
+            const res = await fetch(`${API_URL}?action=admin_login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&_t=${Date.now()}`);
+            const data = await res.json();
+            if (data && data.success === true) {
+                startAdminSession(data.nama || username, data.username || username);
+                return;
+            }
+            if (data && data.success === false && !String(data.error || "").includes("Action")) {
+                // Cek fallback lokal sebelum menolak
+            }
+        } catch (serverErr) {}
+
+        // 2. Cek database lokal browser (hasil daftar manual)
+        const localAdmins = getLocalAdmins();
+        const found = localAdmins.find(
+            u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+        );
+
+        if (found) {
+            startAdminSession(found.nama, found.username);
+            return;
+        }
+
+        showAlert("Login gagal! Username/password tidak ditemukan atau belum terdaftar.", "error");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Dashboard Admin →";
+    }
+}
+</script>
+</body>
+</html>
