@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin Akun Guru - Sheet GURU_AUTH</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f4f9;
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #1e293b;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #0f172a;
+            margin-top: 0;
+        }
+
+        .top-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link-btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: background 0.2s ease, opacity 0.2s ease;
+        }
+
+        .nav-active {
+            background: #0d9488;
+            color: #ffffff;
+        }
+
+        .nav-ujian {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        .nav-ujian:hover { background: #1e293b; }
+
+        .nav-tampilan {
+            background: #6f42c1;
+            color: #ffffff;
+        }
+        .nav-tampilan:hover { background: #5a32a3; }
+
+        .form-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        .row-inputs { display: flex; flex-direction: column; gap: 12px; }
+        @media (min-width: 680px) {
+            .row-inputs { flex-direction: row; }
+            .row-inputs .form-group { flex: 1; }
+        }
+
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrap input {
+            padding-right: 42px;
+        }
+        .toggle-pass-btn {
+            position: absolute;
+            right: 8px;
+            width: auto;
+            margin: 0;
+            padding: 5px 8px;
+            background: transparent;
+            color: #475569;
+            font-size: 14px;
+            border-radius: 6px;
+        }
+        .toggle-pass-btn:hover { background: #e2e8f0; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 6px;
+            transition: opacity 0.2s ease, background 0.2s ease, transform 0.1s ease;
+        }
+        button:hover:not(:disabled) { opacity: 0.95; }
+        button:active:not(:disabled) { transform: scale(0.99); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .save-btn { background: #0d9488; color: #ffffff; }
+        .save-btn:hover:not(:disabled) { background: #0f766e; }
+        .cancel-btn { background: #6c757d; color: #ffffff; display: none; }
+        .cancel-btn:hover:not(:disabled) { background: #5a6268; }
+
+        .toolbar-search {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .search-input {
+            max-width: 340px;
+            padding: 9px 12px !important;
+            font-size: 13px !important;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 820px;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .action-btn {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 11px;
+            margin: 2px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .edit { background: #ffc107; color: #0f172a; }
+        .delete { background: #dc3545; color: #ffffff; }
+        .peek-btn { background: #e2e8f0; color: #334155; padding: 4px 8px; font-size: 11px; }
+
+        .mini-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #ccfbf1;
+            color: #115e59;
+        }
+
+        .status-ok {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-warn {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-nav">
+        <span class="mini-badge">Database Sheet: GURU_AUTH (Akun &amp; Token Pengawas)</span>
+        <div class="nav-tabs">
+            <a href="siswa.html" class="nav-link-btn nav-ujian">📝 Data Ujian</a>
+            <a href="admin_tampilan.html" class="nav-link-btn nav-tampilan">🎨 Kelola Tampilan</a>
+            <a href="admin_guru.html" class="nav-link-btn nav-active">👨‍🏫 Akun Guru (GURU_AUTH)</a>
+        </div>
+    </div>
+
+    <h2>Kelola Akun Guru &amp; Password Token</h2>
+
+    <div class="form-card">
+        <div class="row-inputs">
+            <div class="form-group">
+                <label for="tokenGuru">Token Ujian (Primary Key Guru)</label>
+                <input type="text" id="tokenGuru" list="tokenSuggestions" placeholder="Pilih atau ketik token (contoh: KWN01)">
+                <datalist id="tokenSuggestions"></datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="namaGuru">Nama Guru / Pengawas</label>
+                <input type="text" id="namaGuru" placeholder="Contoh: Budi Santoso, S.Pd">
+            </div>
+
+            <div class="form-group">
+                <label for="passwordGuru">Password Login Guru (Min. 4 Karakter)</label>
+                <div class="password-wrap">
+                    <input type="password" id="passwordGuru" placeholder="Masukkan password guru">
+                    <button type="button" class="toggle-pass-btn" onclick="toggleInputPassword()" title="Tampilkan / Sembunyikan Password">👁️</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="save-btn" id="btnSimpanGuru" onclick="simpanAkunGuru()">Simpan Akun Guru</button>
+        <button type="button" class="cancel-btn" id="btnBatalGuru" onclick="resetFormGuru()">Batal Edit</button>
+    </div>
+
+    <div class="toolbar-search">
+        <h3 style="margin:0;">Daftar Akun Guru (Sheet GURU_AUTH)</h3>
+        <input type="text" id="searchGuru" class="search-input" placeholder="Cari nama guru, token, atau mapel..." oninput="renderTabelGuru()">
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Token Ujian</th>
+                    <th>Nama Guru / Pengawas</th>
+                    <th>Password</th>
+                    <th>Info Sesi Ujian (SETTING)</th>
+                    <th>Tanggal Update</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tableGuruBody">
+                <tr><td colspan="7">Memuat data dari sheet GURU_AUTH...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+
+let editRowGuru = null;
+let allGuruList = [];
+let revealedRows = {};
+
+function escapeHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function encodeB64(val) {
+    return btoa(encodeURIComponent(val || ""));
+}
+
+function decodeB64(b64) {
+    return b64 ? decodeURIComponent(atob(b64)) : "";
+}
+
+function formatTanggalIndo(rawDate) {
+    if (!rawDate) return "-";
+    const d = new Date(rawDate);
+    if (isNaN(d.getTime())) return String(rawDate);
+    return d.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function toggleInputPassword() {
+    const inp = document.getElementById("passwordGuru");
+    inp.type = inp.type === "password" ? "text" : "password";
+}
+
+function toggleRowPassword(row) {
+    revealedRows[row] = !revealedRows[row];
+    renderTabelGuru();
+}
+
+async function kirimPostAppsScript(payload) {
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        return { ok: true, text: text, opaque: false };
+    } catch (err) {
+        await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        return { ok: true, text: "SENT_NO_CORS", opaque: true };
+    }
+}
+
+async function loadAllDataGuru() {
+    const tbody = document.getElementById("tableGuruBody");
+    if (!tbody) return;
+
+    try {
+        const [resGuru, resSetting] = await Promise.all([
+            fetch(`${API_URL}?action=all_guru&_t=${Date.now()}`),
+            fetch(`${API_URL}?action=all&_t=${Date.now()}`)
+        ]);
+
+        const dataGuru = await resGuru.json();
+        const dataSetting = await resSetting.json();
+
+        const datalist = document.getElementById("tokenSuggestions");
+        if (datalist && Array.isArray(dataSetting)) {
+            datalist.innerHTML = dataSetting.map(s =>
+                `<option value="${escapeHtml(s.token)}">${escapeHtml(s.mapel || "-")} - ${escapeHtml(s.namaSekolah || "Default")}</option>`
+            ).join("");
+        }
+
+        if (dataGuru.error) {
+            tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml(dataGuru.error)}</td></tr>`;
+            return;
+        }
+
+        allGuruList = Array.isArray(dataGuru) ? dataGuru : [];
+        renderTabelGuru();
+    } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AUTH.</td></tr>`;
+    }
+}
+
+function renderTabelGuru() {
+    const tbody = document.getElementById("tableGuruBody");
+    if (!tbody) return;
+
+    const keyword = (document.getElementById("searchGuru").value || "").toLowerCase().trim();
+    const filtered = allGuruList.filter(item => {
+        if (!keyword) return true;
+        return (
+            String(item.token || "").toLowerCase().includes(keyword) ||
+            String(item.namaGuru || "").toLowerCase().includes(keyword) ||
+            String(item.mapel || "").toLowerCase().includes(keyword) ||
+            String(item.namaSekolah || "").toLowerCase().includes(keyword)
+        );
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7">${keyword ? "Data tidak ditemukan sesuai kata kunci pencarian." : "Belum ada akun guru di sheet GURU_AUTH."}</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = "";
+    filtered.forEach((item, index) => {
+        const nomorUrut = index + 1;
+        const barisSheet = item.row;
+        const isShown = Boolean(revealedRows[barisSheet]);
+        const passDisplay = isShown
+            ? `<code style="background:#fef9c3; padding:2px 6px; border-radius:4px; font-weight:700;">${escapeHtml(item.password)}</code>`
+            : `<span style="letter-spacing:2px; color:#64748b;">••••••••</span>`;
+
+        const infoSesiHtml = item.tokenValid
+            ? `<div><span class="status-ok">Terhubung</span> <strong>${escapeHtml(item.mapel || "-")}</strong></div>
+               <div style="font-size:11px; color:#64748b;">${escapeHtml(item.namaSekolah || "Default")}</div>`
+            : `<span class="status-warn" title="Token belum ada di sheet SETTING">Token belum ada di SETTING</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
+            <td><code style="background:#f1f5f9; padding:3px 7px; border-radius:4px; font-weight:700;">${escapeHtml(item.token)}</code></td>
+            <td><strong>${escapeHtml(item.namaGuru || "-")}</strong></td>
+            <td>
+                ${passDisplay}
+                <button type="button" class="action-btn peek-btn" onclick="toggleRowPassword(${barisSheet})" title="Lihat / Sembunyikan Password">${isShown ? "🙈" : "👁️"}</button>
+            </td>
+            <td>${infoSesiHtml}</td>
+            <td style="font-size:11.5px; color:#475569;">${escapeHtml(formatTanggalIndo(item.tanggalDaftar))}</td>
+            <td>
+                <button type="button" class="action-btn edit" onclick="masukModeEditGuru(${barisSheet}, '${encodeB64(item.token)}', '${encodeB64(item.namaGuru)}', '${encodeB64(item.password)}')">Edit</button>
+                <button type="button" class="action-btn delete" onclick="hapusAkunGuru(${barisSheet}, '${encodeB64(item.namaGuru)}', '${encodeB64(item.token)}')">Hapus</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+async function simpanAkunGuru() {
+    const token = document.getElementById("tokenGuru").value.trim().replace(/\s+/g, "");
+    const namaGuru = document.getElementById("namaGuru").value.trim();
+    const password = document.getElementById("passwordGuru").value;
+
+    if (!token || !namaGuru || !password) {
+        alert("Mohon lengkapi Token Ujian, Nama Guru, dan Password!");
+        return;
+    }
+
+    if (password.length < 4) {
+        alert("Password minimal 4 karakter!");
+        return;
+    }
+
+    const btnSimpan = document.getElementById("btnSimpanGuru");
+    const isEditing = Boolean(editRowGuru);
+    const targetRow = editRowGuru;
+
+    btnSimpan.disabled = true;
+    btnSimpan.innerText = "Memproses...";
+
+    const payload = {
+        action: isEditing ? "guru_update" : "guru_add",
+        token: token,
+        namaGuru: namaGuru,
+        password: password
+    };
+
+    if (isEditing) {
+        payload.row = targetRow;
+    }
+
+    try {
+        const resp = await kirimPostAppsScript(payload);
+
+        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
+            alert("Respon Server: " + resp.text);
+            return;
+        }
+
+        alert(isEditing ? "Data akun guru berhasil diperbarui!" : "Akun guru baru berhasil disimpan ke sheet GURU_AUTH!");
+        resetFormGuru();
+        setTimeout(loadAllDataGuru, 900);
+    } catch (err) {
+        console.error(err);
+        alert("Terjadi gangguan jaringan saat menyimpan akun guru.");
+    } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.innerText = "Simpan Akun Guru";
+    }
+}
+
+function masukModeEditGuru(row, tokenB64, namaB64, passB64) {
+    editRowGuru = row;
+    document.getElementById("tokenGuru").value = decodeB64(tokenB64);
+    document.getElementById("namaGuru").value = decodeB64(namaB64);
+    document.getElementById("passwordGuru").value = decodeB64(passB64);
+
+    const btnSimpan = document.getElementById("btnSimpanGuru");
+    btnSimpan.innerText = `Update Akun Guru (Baris Sheet ${row})`;
+    btnSimpan.style.background = "#ffc107";
+    btnSimpan.style.color = "#0f172a";
+
+    document.getElementById("btnBatalGuru").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function hapusAkunGuru(row, namaB64, tokenB64) {
+    const nama = decodeB64(namaB64);
+    const token = decodeB64(tokenB64);
+    if (!confirm(`Hapus akun guru "${nama}" (Token: ${token}) secara permanen dari GURU_AUTH?`)) return;
+
+    try {
+        const resp = await kirimPostAppsScript({
+            action: "guru_delete",
+            row: row
+        });
+
+        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
+            alert("Gagal menghapus akun guru: " + resp.text);
+            return;
+        }
+
+        alert("Akun guru berhasil dihapus.");
+        if (editRowGuru === row) resetFormGuru();
+        setTimeout(loadAllDataGuru, 900);
+    } catch (err) {
+        console.error(err);
+        alert("Gagal terhubung ke server.");
+    }
+}
+
+function resetFormGuru() {
+    document.getElementById("tokenGuru").value = "";
+    document.getElementById("namaGuru").value = "";
+    document.getElementById("passwordGuru").value = "";
+    document.getElementById("passwordGuru").type = "password";
+
+    const btnSimpan = document.getElementById("btnSimpanGuru");
+    btnSimpan.innerText = "Simpan Akun Guru";
+    btnSimpan.style.background = "#0d9488";
+    btnSimpan.style.color = "#ffffff";
+
+    document.getElementById("btnBatalGuru").style.display = "none";
+    editRowGuru = null;
+}
+
+loadAllDataGuru();
+</script>
+</body>
+</html>
