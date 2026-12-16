@@ -53,7 +53,7 @@ body.default-school-bg::before {
     pointer-events: none;
 }
 
-/* SPLIT CARD CONTAINER (DESAIN UTAMA SEPERTI REFERENSI) */
+/* SPLIT CARD CONTAINER */
 .split-card {
     display: grid;
     grid-template-columns: 1.05fr 1fr;
@@ -81,7 +81,6 @@ body.default-school-bg::before {
     overflow: hidden;
 }
 
-/* Aksen visual bangunan & lanskap sekolah di panel kiri */
 .left-panel::before {
     content: "";
     position: absolute;
@@ -297,7 +296,7 @@ button:disabled {
     text-transform: uppercase;
     padding: 12px 16px;
     margin-top: 4px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
 }
 
@@ -308,6 +307,20 @@ button:disabled {
 
 .btn-start-exam:hover:not(:disabled) {
     background: var(--success-hover);
+}
+
+.btn-clear-history {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    margin-bottom: 10px;
+    padding: 9px 14px;
+    font-size: 12.5px;
+}
+
+.btn-clear-history:hover:not(:disabled) {
+    background: #e2e8f0;
+    color: #0f172a;
 }
 
 /* INFO IDENTITAS SISWA */
@@ -511,14 +524,14 @@ iframe {
             <div class="school-emblem school-emblem-box" aria-hidden="true">🎓</div>
             <h2>Portal Ujian Siswa</h2>
             <p class="school-sub school-sub-name">SMAN 1 Nusantara</p>
-            <p class="school-caption"> Sesi Siswa</p>
+            <p class="school-caption">Uji Coba • Sesi Siswa</p>
         </div>
 
         <div class="form-group">
             <label for="nama">Nama Lengkap</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">👤</span>
-                <input type="text" id="nama" placeholder="Masukkan Nama Lengkap">
+                <input type="text" id="nama" placeholder="Masukkan Nama Lengkap" autocomplete="off">
             </div>
         </div>
 
@@ -526,7 +539,7 @@ iframe {
             <label for="nis">NIS (Nomor Induk Siswa)</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🪪</span>
-                <input type="text" id="nis" placeholder="Masukkan NIS (Contoh: 246810)">
+                <input type="text" id="nis" placeholder="Masukkan NIS (Contoh: 246810)" autocomplete="off">
             </div>
         </div>
 
@@ -534,7 +547,7 @@ iframe {
             <label for="kelas">Kelas</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🏫</span>
-                <input type="text" id="kelas" placeholder="Contoh: XII MIPA 1">
+                <input type="text" id="kelas" placeholder="Contoh: XII MIPA 1" autocomplete="off">
             </div>
         </div>
 
@@ -588,11 +601,12 @@ iframe {
             <label for="token-input">Token Ujian</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🔑</span>
-                <input type="text" id="token-input" placeholder="Masukkan Token Ujian">
+                <input type="text" id="token-input" placeholder="Masukkan Token Ujian" autocomplete="off">
             </div>
         </div>
 
         <button id="btn-login-token" class="btn-primary-uppercase btn-start-exam" onclick="verifikasiToken()">MULAI UJIAN →</button>
+        <button id="btn-clear-history" type="button" class="btn-clear-history" onclick="clearHistorySiswa(true)">🗑️ Clear History &amp; Ganti Siswa</button>
 
         <div class="security-footer-note">
             <span>🔒</span>
@@ -622,7 +636,7 @@ iframe {
 
 <!-- MODAL KONFIRMASI & PERINGATAN BERTINGKAT -->
 <div id="quizModalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 9999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
-    
+
     <div id="popupSesi1" style="display: block; background: white; padding: 25px; border-radius: 14px; max-width: 450px; width: 100%; box-shadow: 0 14px 32px rgba(0,0,0,0.3); text-align: center; animation: modalSwoosh 0.3s ease;">
         <div style="font-size: 48px; margin-bottom: 10px;">📝</div>
         <h3 style="margin-top: 0; color: #0f172a; font-size: 20px;">Konfirmasi Data Ujian</h3>
@@ -653,16 +667,11 @@ iframe {
         <button id="btn-mulai-resmi" onclick="mulaiUjianResmi()" style="width: 100%; padding: 14px; background: #16a34a; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 6px 14px rgba(22,163,74,0.3);">Saya Paham</button>
     </div>
 </div>
-    
+
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 
-    // Variables Global
-    let CHART_INDIKATOR = null;
-    let CHART_KELAS = null;
-    let DATABASE_SISWA = [];
-    let IS_LOCKED_GLOBAL = false; 
-
+    let IS_LOCKED_GLOBAL = false;
     let VALID_TOKEN = "";
     let FORM_LINK = "";
     let DATA_LOADED = false;
@@ -678,13 +687,83 @@ iframe {
     let batasLebarMinimal = 0;
     let batasTinggiMinimal = 0;
 
-    // Variabel Alur Validasi Modal Terbuka
+    // Variabel Alur Validasi Modal Terbuka & Primary Key Token
     let linkFormUjianAktif = "";
     let tokenUjianAktif = "";
 
     // Variabel Penampung Engine Waktu Mundur
     let sisaWaktuDetik = 0;
     let intervalTimer = null;
+
+    function cleanTokenDisplay(val) {
+        return (val || "").toString().trim().replace(/\s+/g, "");
+    }
+
+    function normalizeToken(val) {
+        return cleanTokenDisplay(val).toLowerCase();
+    }
+
+    function getTokenPrimaryKey() {
+        return cleanTokenDisplay(tokenUjianAktif || localStorage.getItem("token_ujian") || "");
+    }
+
+    // --- CLEAR HISTORY SISWA UNTUK GANTI PESERTA ---
+    function clearHistorySiswa(mintaKonfirmasi = false) {
+        if (mintaKonfirmasi) {
+            const yakin = confirm("Bersihkan history siswa saat ini agar siswa berikutnya dapat menginput identitas baru?");
+            if (!yakin) return;
+        }
+
+        if (intervalTimer) {
+            clearInterval(intervalTimer);
+            intervalTimer = null;
+        }
+
+        ujianBerjalan = false;
+        batasPelanggaran = 3;
+        sedangMemulihkanFullscreen = false;
+        sedangMemprosesVerifikasi = false;
+        sedangMengakhiriUjian = false;
+        linkFormUjianAktif = "";
+        tokenUjianAktif = "";
+        sisaWaktuDetik = 0;
+
+        localStorage.removeItem("nama");
+        localStorage.removeItem("nis");
+        localStorage.removeItem("kelas");
+        localStorage.removeItem("token_ujian");
+        localStorage.removeItem("is_blocked");
+
+        ["nama", "nis", "kelas", "token-input"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.value = "";
+                if (!IS_LOCKED_GLOBAL) {
+                    el.disabled = false;
+                }
+            }
+        });
+
+        const infoSiswa = document.getElementById("info-siswa");
+        if (infoSiswa) infoSiswa.innerHTML = "";
+
+        const quizModal = document.getElementById("quizModalOverlay");
+        if (quizModal) quizModal.style.setProperty("display", "none", "important");
+
+        const customModal = document.getElementById("custom-modal");
+        if (customModal) customModal.style.display = "none";
+
+        const examPopup = document.getElementById("exam-popup");
+        if (examPopup) examPopup.style.display = "none";
+
+        const loginContainer = document.getElementById("login-container");
+        if (loginContainer) loginContainer.style.display = "none";
+
+        const identitasBox = document.getElementById("identitas-box");
+        if (identitasBox) identitasBox.style.display = "grid";
+
+        setTimeout(() => document.getElementById("nama")?.focus(), 100);
+    }
 
     // --- HELPER: TERAPKAN BACKGROUND DINAMIS ---
     function terapkanBackground(urlBg) {
@@ -767,7 +846,7 @@ iframe {
 
             oscillator.type = "sine";
             oscillator.frequency.value = frekuensi;
-            
+
             gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
             gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durasi / 1000);
 
@@ -788,16 +867,16 @@ iframe {
         }, 300);
     }
 
-    // --- 🔥 FUNGSI SINKRONISASI TOMBOL TOGEL DASHBOARD REAL-TIME ---
+    // --- FUNGSI SINKRONISASI TOMBOL TOGEL DASHBOARD REAL-TIME ---
     async function sinkronisasiStatusPortal() {
-        const inputToken = document.getElementById("token-input"); 
-        const btnLogin = document.getElementById("btn-login-token"); 
+        const inputToken = document.getElementById("token-input");
+        const btnLogin = document.getElementById("btn-login-token");
 
         try {
             const response = await fetch(`${API_URL}?action=get_lock_status`);
             const data = await response.json();
 
-            if (data.locked) { 
+            if (data.locked) {
                 IS_LOCKED_GLOBAL = true;
                 if (inputToken) {
                     inputToken.disabled = true;
@@ -859,7 +938,7 @@ iframe {
                 return;
             }
 
-            VALID_TOKEN = (data.token || "").toString().trim().replace(/\s+/g, "").toLowerCase();
+            VALID_TOKEN = normalizeToken(data.token || "");
             FORM_LINK = data.formLink || "";
 
             if (FORM_LINK && !data.error) {
@@ -875,10 +954,10 @@ iframe {
             terapkanIdentitasSekolah(data.namaSekolah, data.emblem);
 
             DATA_LOADED = true;
-            
+
             const nis = localStorage.getItem("nis");
             if (nis) {
-                periksaStatusServer(nis);
+                periksaStatusServer(nis, getTokenPrimaryKey());
             }
         })
         .catch(err => {
@@ -921,32 +1000,33 @@ iframe {
     });
 
     // --- METHOD: PERIKSA STATUS AKTIF/BLOKIR DARI GOOGLE SHEET ---
-    function periksaStatusServer(nis) {
-        fetch(`${API_URL}?action=check_status&nis=${nis}`)
+    function periksaStatusServer(nis, tokenKey = "") {
+        const tokenParam = tokenKey ? `&token=${encodeURIComponent(tokenKey)}` : "";
+        fetch(`${API_URL}?action=check_status&nis=${encodeURIComponent(nis)}${tokenParam}`)
         .then(res => res.json())
         .then(res => {
             const inputToken = document.getElementById("token-input");
-            const btnLogin = document.getElementById("btn-login-token"); 
+            const btnLogin = document.getElementById("btn-login-token");
 
             const statusServer = (res.status || "").toString().trim().toLowerCase();
             const catatanServer = (res.catatan || "").toString().trim().toLowerCase();
 
             if (
-                statusServer === "tidak aktif" || 
-                statusServer === "terblokir" || 
-                catatanServer.includes("kecurangan") || 
-                catatanServer.includes("selesai") || 
+                statusServer === "tidak aktif" ||
+                statusServer === "terblokir" ||
+                catatanServer.includes("kecurangan") ||
+                catatanServer.includes("selesai") ||
                 catatanServer.includes("habis")
             ) {
                 localStorage.setItem("is_blocked", "true");
-                
+
                 if (inputToken) {
                     inputToken.disabled = true;
                     inputToken.value = "";
                     inputToken.placeholder = "AKSES DIKUNCI - HUBUNGI PENGAWAS";
                 }
                 if (btnLogin) btnLogin.disabled = true;
-                
+
                 alert("Akses Anda sedang dinonaktifkan/diblokir oleh pengawas atau sistem telah mencatat sesi Anda berakhir.");
             } else {
                 localStorage.removeItem("is_blocked");
@@ -993,7 +1073,7 @@ iframe {
         localStorage.setItem("kelas", kelas);
 
         tampilToken();
-        periksaStatusServer(nis); 
+        periksaStatusServer(nis, getTokenPrimaryKey());
     }
 
     // --- METHOD: TAMPIL IDENTITAS ---
@@ -1005,7 +1085,7 @@ iframe {
             "<strong>Nama:</strong> " + localStorage.getItem("nama") + "<br>" +
             "<strong>NIS:</strong> " + localStorage.getItem("nis") + "<br>" +
             "<strong>Kelas:</strong> " + localStorage.getItem("kelas");
-            
+
         const inputToken = document.getElementById("token-input");
         const btnLogin = document.getElementById("btn-login-token");
 
@@ -1023,7 +1103,7 @@ iframe {
         }
     }
 
-    // --- 🛑 CORE INTEGRATION: VERIFIKASI TOKEN 🛑 ---
+    // --- CORE INTEGRATION: VERIFIKASI TOKEN ---
     function verifikasiToken() {
         if (sedangMemprosesVerifikasi) return;
 
@@ -1033,17 +1113,17 @@ iframe {
         }
 
         if (localStorage.getItem("is_blocked") === "true") {
-            alert("Akses Anda terkunci. Silakan minta pengawas untuk mengaktifkan status Anda.");
+            alert("Akses Anda terkunci. Silakan minta pengawas untuk mengaktifkan status Anda atau klik Clear History untuk siswa berikutnya.");
             return;
         }
 
         const nis = localStorage.getItem("nis");
         const namaSiswa = localStorage.getItem("nama");
         const inputTokenEl = document.getElementById("token-input");
-        const inputToken = inputTokenEl.value
-            .toString().trim().replace(/\s+/g, "").toLowerCase();
+        const rawTokenInput = cleanTokenDisplay(inputTokenEl.value);
+        const normTokenInput = normalizeToken(rawTokenInput);
 
-        if (!inputToken) {
+        if (!normTokenInput) {
             alert("Token tidak boleh kosong!");
             inputTokenEl.focus();
             return;
@@ -1057,17 +1137,17 @@ iframe {
             setTombolLoading("btn-login-token", false);
         };
 
-        fetch(`${API_URL}?action=check_status&nis=${nis}`)
+        fetch(`${API_URL}?action=check_status&nis=${encodeURIComponent(nis)}&token=${encodeURIComponent(normTokenInput)}`)
         .then(res => res.json())
         .then(res => {
             const statusServer = (res.status || "").toString().trim().toLowerCase();
             const catatanServer = (res.catatan || "").toString().trim().toLowerCase();
 
             if (
-                statusServer === "tidak aktif" || 
-                statusServer === "terblokir" || 
-                catatanServer.includes("kecurangan") || 
-                catatanServer.includes("selesai") || 
+                statusServer === "tidak aktif" ||
+                statusServer === "terblokir" ||
+                catatanServer.includes("kecurangan") ||
+                catatanServer.includes("selesai") ||
                 catatanServer.includes("habis")
             ) {
                 localStorage.setItem("is_blocked", "true");
@@ -1083,7 +1163,7 @@ iframe {
                 return;
             }
 
-            return fetch(`${API_URL}?action=latest&token=${inputToken}&nis=${nis}&_t=${Date.now()}`)
+            return fetch(`${API_URL}?action=latest&token=${encodeURIComponent(normTokenInput)}&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`)
                 .then(res => res.json())
                 .then(config => {
                     if (config.error) {
@@ -1112,8 +1192,10 @@ iframe {
 
                     terapkanIdentitasSekolah(config.namaSekolah, config.emblem);
 
+                    const primaryKeyToken = cleanTokenDisplay(config.token || rawTokenInput);
                     linkFormUjianAktif = config.formLink;
-                    tokenUjianAktif = inputToken;
+                    tokenUjianAktif = primaryKeyToken;
+                    localStorage.setItem("token_ujian", primaryKeyToken);
                     sisaWaktuDetik = durasiMenit * 60;
 
                     document.getElementById("modalMapel").innerText = config.mapel || "Mata Pelajaran";
@@ -1152,12 +1234,19 @@ iframe {
             return;
         }
 
+        const primaryKeyToken = getTokenPrimaryKey();
+        if (!primaryKeyToken) {
+            alert("Token sesi ujian tidak ditemukan, silakan masukkan token kembali.");
+            batalUjian();
+            return;
+        }
+
         setTombolLoading("btn-mulai-resmi", true, "Menyiapkan Ujian...");
 
         document.getElementById("quizModalOverlay").style.setProperty("display", "none", "important");
         document.getElementById("gform-iframe").src = linkFormUjianAktif;
 
-        kirimDataSiswa(tokenUjianAktif);
+        kirimDataSiswa(primaryKeyToken);
 
         document.getElementById("login-container").style.display = "none";
         document.getElementById("exam-popup").style.display = "block";
@@ -1229,6 +1318,7 @@ iframe {
         formData.append("action", "blokir_siswa");
         formData.append("nis", localStorage.getItem("nis"));
         formData.append("nama", localStorage.getItem("nama"));
+        formData.append("token", getTokenPrimaryKey());
         formData.append("alasan", "Waktu pengerjaan ujian telah habis (Sistem Keluar Otomatis)");
         formData.append("sisa_waktu", "00:00:00");
 
@@ -1240,6 +1330,9 @@ iframe {
                 <h2 style="color: #dc2626; margin-top: 10px;">WAKTU UJIAN HABIS</h2>
                 <p style="color: #334155; font-weight: bold;">Sistem telah menutup lembar pengerjaan Anda secara otomatis.</p>
                 <p style="color: #64748b;">Seluruh log durasi dan status presensi Anda telah diamankan ke server.</p>
+                <div style="max-width: 260px; margin: 20px auto 0 auto;">
+                    <button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">🗑️ Clear History untuk Siswa Berikutnya</button>
+                </div>
             </div>
         `;
         document.getElementById('login-container').style.display = 'grid';
@@ -1247,17 +1340,19 @@ iframe {
         fetch(API_URL, { method: "POST", body: formData })
         .then(() => console.log("Log sinkronisasi sukses."))
         .catch(err => console.error(err));
-        
+
         alert("Waktu pengerjaan Anda telah habis! Sistem menutup halaman ujian secara otomatis.");
     }
 
     function kirimDataSiswa(token) {
+        const primaryKeyToken = cleanTokenDisplay(token || getTokenPrimaryKey());
+
         const formData = new URLSearchParams();
         formData.append("action", "add_siswa");
         formData.append("nama", localStorage.getItem("nama"));
         formData.append("nis", localStorage.getItem("nis"));
         formData.append("kelas", localStorage.getItem("kelas"));
-        formData.append("token", token);
+        formData.append("token", primaryKeyToken);
         formData.append("catatan", "Memulai Ujian");
 
         fetch(API_URL, { method: "POST", body: formData })
@@ -1268,7 +1363,7 @@ iframe {
         let elem = document.documentElement;
         if (elem.requestFullscreen) {
             elem.requestFullscreen().catch(err => console.log(err));
-        } else if (elem.webkitRequestFullscreen) { 
+        } else if (elem.webkitRequestFullscreen) {
             elem.webkitRequestFullscreen();
         }
     }
@@ -1332,7 +1427,7 @@ iframe {
         sedangMemulihkanFullscreen = true;
         masukFullscreen();
 
-        setTimeout(() => { 
+        setTimeout(() => {
             const lebarAsli = window.innerWidth || document.documentElement.clientWidth;
             const tinggiAsli = window.innerHeight || document.documentElement.clientHeight;
             batasLebarMinimal = lebarAsli * 0.85;
@@ -1343,9 +1438,9 @@ iframe {
 
     function portalTerkunci() {
         ujianBerjalan = false;
-        window.onbeforeunload = null; 
+        window.onbeforeunload = null;
         if (intervalTimer) clearInterval(intervalTimer);
-        
+
         mainkanSuaraBip(1200, 1500);
         localStorage.setItem("is_blocked", "true");
 
@@ -1358,6 +1453,7 @@ iframe {
         formData.append("action", "blokir_siswa");
         formData.append("nis", localStorage.getItem("nis"));
         formData.append("nama", localStorage.getItem("nama"));
+        formData.append("token", getTokenPrimaryKey());
         formData.append("alasan", "Kecurangan Layar Ganda / Split-Screen / Kehilangan Fokus Berulang");
         formData.append("sisa_waktu", teksSisaWaktu);
 
@@ -1368,7 +1464,7 @@ iframe {
             }
             document.getElementById('exam-popup').innerHTML = '';
             document.getElementById('exam-popup').style.display = 'none';
-            
+
             tampilToken();
             alert(`Akses Anda telah diblokir! Sisa waktu terakhir Anda (${teksSisaWaktu}) telah disimpan ke server.`);
         })
@@ -1380,6 +1476,7 @@ iframe {
         formData.append("action", "blokir_siswa");
         formData.append("nis", localStorage.getItem("nis"));
         formData.append("nama", localStorage.getItem("nama"));
+        formData.append("token", getTokenPrimaryKey());
         formData.append("alasan", "Ditolak masuk karena akumulasi waktu log pengerjaan telah habis");
         formData.append("sisa_waktu", "00:00:00");
 
@@ -1409,9 +1506,10 @@ iframe {
         localStorage.setItem("is_blocked", "true");
 
         const formData = new URLSearchParams();
-        formData.append("action", "blokir_siswa"); 
+        formData.append("action", "blokir_siswa");
         formData.append("nis", localStorage.getItem("nis"));
         formData.append("nama", localStorage.getItem("nama"));
+        formData.append("token", getTokenPrimaryKey());
         formData.append("alasan", "Telah menyelesaikan ujian");
         formData.append("sisa_waktu", "00:00:00");
 
@@ -1424,7 +1522,10 @@ iframe {
                 <div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;">
                     <h2 style="color: #16a34a; margin-top: 10px;">UJIAN SELESAI</h2>
                     <p style="color: #334155;">Terima kasih, data ujian Anda telah disimpan.</p>
-                    <p style="color: #64748b;">Silakan menutup halaman ini dengan tenang.</p>
+                    <p style="color: #64748b;">Silakan klik tombol di bawah jika siswa berikutnya akan menggunakan perangkat ini.</p>
+                    <div style="max-width: 260px; margin: 20px auto 0 auto;">
+                        <button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">🗑️ Clear History untuk Siswa Berikutnya</button>
+                    </div>
                 </div>
             `;
             document.getElementById('login-container').style.display = 'grid';
@@ -1433,11 +1534,14 @@ iframe {
             console.error(err);
             document.getElementById('exam-popup').innerHTML = '';
             document.getElementById('exam-popup').style.display = 'none';
-            
+
             document.getElementById('login-container').innerHTML = `
                 <div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;">
                     <h2 style="color: #16a34a; margin-top: 10px;">UJIAN SELESAI</h2>
                     <p style="color: #334155;">Data lokal disimpan, namun gagal sinkronisasi ke server. Hubungi pengawas untuk verifikasi.</p>
+                    <div style="max-width: 260px; margin: 20px auto 0 auto;">
+                        <button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">🗑️ Clear History untuk Siswa Berikutnya</button>
+                    </div>
                 </div>
             `;
             document.getElementById('login-container').style.display = 'grid';
