@@ -246,15 +246,30 @@ const ALLOWED_MODULES = ["Admin.html", "admin_guru.html", "admin_tampilan.html",
     }
 })();
 
+function bersihkanSisaTokenGuru() {
+    try {
+        sessionStorage.removeItem("GURU_SESSION");
+    } catch (_) {}
+}
+
+function getModuleUrl(fileName) {
+    if (fileName === "siswa.html") {
+        bersihkanSisaTokenGuru();
+        return "siswa.html?role=admin";
+    }
+    return fileName;
+}
+
 // 2. BUKA HALAMAN MODUL DI DALAM DASHBOARD
 function bukaModul(fileName) {
     if (!ALLOWED_MODULES.includes(fileName)) return;
 
     const frame = document.getElementById("moduleFrame");
     const newTabLink = document.getElementById("openNewTabLink");
+    const targetUrl = getModuleUrl(fileName);
 
-    frame.src = fileName;
-    newTabLink.href = fileName;
+    frame.src = targetUrl;
+    newTabLink.href = targetUrl;
     sessionStorage.setItem(LAST_MODULE_KEY, fileName);
 
     ALLOWED_MODULES.forEach(mod => {
@@ -268,7 +283,8 @@ function bukaModul(fileName) {
 function reloadModulAktif() {
     const frame = document.getElementById("moduleFrame");
     if (frame) {
-        frame.src = frame.src;
+        const currentMod = sessionStorage.getItem(LAST_MODULE_KEY) || "Admin.html";
+        frame.src = getModuleUrl(currentMod);
     }
 }
 
@@ -277,6 +293,7 @@ function logoutAdmin() {
     if (!confirm("Apakah Anda yakin ingin keluar (Logout) dari sesi Admin?")) return;
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(LAST_MODULE_KEY);
+    bersihkanSisaTokenGuru();
     window.location.replace("login_admin.html");
 }
 
