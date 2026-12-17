@@ -414,7 +414,7 @@ let linkFormUjianAktif = "";
 let tokenUjianAktif = "";
 let sisaWaktuDetik = 0;
 let intervalTimer = null;
-let intervalSplitWatch = null;
+let intervalKeamananWatch = null;
 let ujianBerjalan = false;
 let batasPelanggaran = 3;
 let sedangMemulihkanFullscreen = false;
@@ -468,6 +468,46 @@ function terapkanIdentitasSekolah(namaSekolah, emblemUrl) {
             box.innerHTML = "🎓";
         }
     });
+}
+
+function mainkanSuaraBip(durasi = 400, frekuensi = 1000) {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frekuensi;
+
+        gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durasi / 1000);
+
+        oscillator.connect(gainNode);
+        oscillator.connect(audioCtx.destination);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + durasi / 1000);
+    } catch (e) {
+        console.error("Gagal memicu osilator audio otomatis.", e);
+    }
+}
+
+function picuAlarmKecurangan() {
+    mainkanSuaraBip(250, 1100);
+    setTimeout(() => {
+        mainkanSuaraBip(450, 1300);
+    }, 300);
+}
+
+function hentikanSemuaInterval() {
+    if (intervalTimer) {
+        clearInterval(intervalTimer);
+        intervalTimer = null;
+    }
+    if (intervalKeamananWatch) {
+        clearInterval(intervalKeamananWatch);
+        intervalKeamananWatch = null;
+    }
 }
 
 window.addEventListener("DOMContentLoaded", function () {
@@ -634,17 +674,27 @@ function cekSedangSplitScreen() {
     return (lebarSekarang < batasLebarMinimal || tinggiSekarang < batasTinggiMinimal);
 }
 
-function mulaiPengawasanSplitScreen() {
-    if (intervalSplitWatch) clearInterval(intervalSplitWatch);
-    intervalSplitWatch = setInterval(() => {
+function mulaiPengawasanKeamanan() {
+    if (intervalKeamananWatch) clearInterval(intervalKeamananWatch);
+    intervalKeamananWatch = setInterval(() => {
         if (!ujianBerjalan) {
-            clearInterval(intervalSplitWatch);
+            clearInterval(intervalKeamananWatch);
             return;
         }
+        if (sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
+
         if (cekSedangSplitScreen()) {
-            catatPelanggaran("Terdeteksi pembagian layar (Split Screen) masih aktif!");
+            catatPelanggaran("Terdeteksi pembagian layar (Split Screen) atau pengecilan ukuran layar!");
+            return;
         }
-    }, 1500);
+
+        const iframeEl = document.getElementById("gform-iframe");
+        const fokusDiIframe = iframeEl && document.activeElement === iframeEl;
+
+        if (document.hidden || (!document.hasFocus() && !fokusDiIframe)) {
+            catatPelanggaran("Terdeteksi berpindah ke jendela atau aplikasi lain (Alt+Tab) atau kehilangan fokus ujian!");
+        }
+    }, 1200);
 }
 
 function mulaiUjianResmi() {
@@ -675,11 +725,12 @@ function mulaiUjianResmi() {
     batasPelanggaran = 3;
     sedangMenampilkanModalPelanggaran = false;
     sedangMemulihkanFullscreen = false;
+    pelanggaranTerakhirTimestamp = 0;
     ujianBerjalan = true;
 
     masukFullscreen();
     jalankanEngineTimer();
-    mulaiPengawasanSplitScreen();
+    mulaiPengawasanKeamanan();
 }
 
 function jalankanEngineTimer() {
@@ -716,9 +767,20 @@ function masukFullscreen() {
 }
 
 document.addEventListener("visibilitychange", function () {
-    if (document.hidden && ujianBerjalan) {
+    if (document.hidden && ujianBerjalan && !sedangMemulihkanFullscreen && !sedangMenampilkanModalPelanggaran) {
         catatPelanggaran("Terdeteksi meminimalkan halaman, membuka aplikasi lain, atau berpindah tab!");
     }
+});
+
+window.addEventListener("blur", function () {
+    if (!ujianBerjalan || sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
+    setTimeout(() => {
+        const iframeEl = document.getElementById("gform-iframe");
+        const fokusDiIframe = iframeEl && document.activeElement === iframeEl;
+        if (ujianBerjalan && !sedangMemulihkanFullscreen && !sedangMenampilkanModalPelanggaran && !document.hasFocus() && !fokusDiIframe) {
+            catatPelanggaran("Terdeteksi berpindah ke jendela atau aplikasi lain (Alt+Tab / pindah window)!");
+        }
+    }, 180);
 });
 
 function handleFullscreenChange() {
@@ -745,6 +807,8 @@ function catatPelanggaran(alasan) {
 
     if (batasPelanggaran > 0) batasPelanggaran--;
 
+    picuAlarmKecurangan();
+
     if (batasPelanggaran > 0) {
         sedangMenampilkanModalPelanggaran = true;
         document.getElementById("modal-message").innerText = alasan;
@@ -763,9 +827,9 @@ function catatPelanggaran(alasan) {
 function tutupModalPeringatan() {
     document.getElementById("custom-modal").style.display = "none";
     sedangMemulihkanFullscreen = true;
+    window.focus();
     masukFullscreen();
 
-    // Pertahankan patokan layar penuh awal agar split-screen yang belum ditutup tetap terdeteksi
     const lebarRef = lebarPenuhAwal || Math.max(window.innerWidth || 0, screen.availWidth || 0);
     const tinggiRef = tinggiPenuhAwal || Math.max(window.innerHeight || 0, screen.availHeight || 0);
     hitungAmbangLayar(lebarRef, tinggiRef);
@@ -774,18 +838,18 @@ function tutupModalPeringatan() {
         sedangMemulihkanFullscreen = false;
         sedangMenampilkanModalPelanggaran = false;
 
-        // Jika siswa masih berada di split-screen saat menutup modal, langsung catat pelanggaran berikutnya
         if (cekSedangSplitScreen()) {
             catatPelanggaran("Pembagi layar (Split Screen) belum ditutup setelah peringatan!");
         }
-    }, 650);
+    }, 700);
 }
 
 function kirimBlokir(alasan, sisaTeks) {
-    if (intervalTimer) clearInterval(intervalTimer);
-    if (intervalSplitWatch) clearInterval(intervalSplitWatch);
+    hentikanSemuaInterval();
     window.onbeforeunload = null;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+    }
 
     const formData = new URLSearchParams();
     formData.append("action", "blokir_siswa");
@@ -808,6 +872,17 @@ function konfirmasiSelesai() {
     ujianBerjalan = false;
     kirimBlokir("Telah menyelesaikan ujian", "00:00:00");
 }
+
+document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && ["c", "v", "u", "s", "p"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+    }
+    if (e.key === "F12") e.preventDefault();
+});
+
+document.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+});
 
 window.onbeforeunload = function () {
     if (ujianBerjalan) return "Ujian sedang berlangsung!";
