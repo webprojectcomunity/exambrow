@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Admin Data Ujian & Sekolah - Sheet SETTING</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -145,7 +146,7 @@
 
         table {
             width: 100%;
-            min-width: 820px;
+            min-width: 860px;
             border-collapse: collapse;
             font-size: 12.5px;
         }
@@ -173,6 +174,7 @@
             cursor: pointer;
             font-weight: 700;
         }
+        .qr-btn { background: #0d9488; color: #ffffff; }
         .edit { background: #ffc107; color: #0f172a; }
         .delete { background: #dc3545; color: #ffffff; }
 
@@ -194,6 +196,75 @@
             font-weight: 700;
             background: #f3e8ff;
             color: #6b21a8;
+        }
+
+        /* MODAL BARCODE / QR JPEG */
+        .qr-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .qr-modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 430px;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .qr-modal-card h3 {
+            margin-bottom: 6px;
+            font-size: 18px;
+        }
+        .qr-meta {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            text-align: left;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .qr-preview-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            margin-bottom: 12px;
+            min-height: 220px;
+        }
+        .qr-link-preview {
+            width: 100%;
+            font-size: 11.5px !important;
+            padding: 8px 10px !important;
+            background: #f1f5f9 !important;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+        .qr-modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-dl-jpg {
+            background: #16a34a;
+            color: #ffffff;
+            margin-top: 0;
+        }
+        .btn-close-qr {
+            background: #64748b;
+            color: #ffffff;
+            margin-top: 0;
         }
     </style>
 </head>
@@ -262,9 +333,24 @@
     </div>
 </div>
 
+<!-- MODAL GENERATE BARCODE / QR JPEG -->
+<div id="qrModal" class="qr-modal-backdrop" onclick="if(event.target === this) tutupModalBarcode()">
+    <div class="qr-modal-card">
+        <h3>Barcode Token Ujian Siswa</h3>
+        <div id="qrMetaInfo" class="qr-meta">-</div>
+        <div id="qrCodeRender" class="qr-preview-box"></div>
+        <input type="text" id="qrTargetUrl" class="qr-link-preview" readonly onclick="this.select()">
+        <div class="qr-modal-actions">
+            <button type="button" class="btn-dl-jpg" onclick="downloadBarcodeJpeg()">⬇️ Download JPEG (.jpg)</button>
+            <button type="button" class="btn-close-qr" onclick="tutupModalBarcode()">Tutup</button>
+        </div>
+    </div>
+</div>
+
 <script>
 const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LOGIN_ADMIN_URL = "login_admin.html";
+const STUDENT_QR_PAGE = "ujian_barcode.html";
 
 function isAdminLoggedIn() {
     try {
@@ -302,6 +388,7 @@ window.addEventListener("pageshow", function () {
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 
 let editRow = null;
+let currentQrData = null;
 
 function escapeHtml(str) {
     return String(str || "")
@@ -318,6 +405,122 @@ function encodeB64(val) {
 
 function decodeB64(b64) {
     return b64 ? decodeURIComponent(atob(b64)) : "";
+}
+
+function buildStudentBarcodeUrl(token, formLink) {
+    const baseUrl = new URL(STUDENT_QR_PAGE, window.location.href);
+    baseUrl.searchParams.set("token", String(token || "").trim());
+    if (formLink) {
+        baseUrl.searchParams.set("form", String(formLink || "").trim());
+    }
+    return baseUrl.toString();
+}
+
+function bukaModalBarcode(tokenB64, mapelB64, sekolahB64, durasiB64, formLinkB64) {
+    const token = decodeB64(tokenB64).trim();
+    const mapel = decodeB64(mapelB64).trim() || "Mata Pelajaran";
+    const sekolah = decodeB64(sekolahB64).trim() || "SMAN 1 Nusantara";
+    const durasi = decodeB64(durasiB64).trim() || "-";
+    const formLink = decodeB64(formLinkB64).trim();
+
+    if (!token) {
+        alert("Token ujian kosong, tidak dapat membuat barcode.");
+        return;
+    }
+
+    const scanUrl = buildStudentBarcodeUrl(token, formLink);
+    currentQrData = { token, mapel, sekolah, durasi, scanUrl };
+
+    document.getElementById("qrMetaInfo").innerHTML = `
+        <strong>Sekolah:</strong> ${escapeHtml(sekolah)}<br>
+        <strong>Mapel:</strong> ${escapeHtml(mapel)} (${escapeHtml(durasi)} Menit)<br>
+        <strong>Token Terkunci:</strong> <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;font-weight:700;">${escapeHtml(token)}</code>
+    `;
+    document.getElementById("qrTargetUrl").value = scanUrl;
+
+    const qrBox = document.getElementById("qrCodeRender");
+    qrBox.innerHTML = "";
+
+    if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, {
+            text: scanUrl,
+            width: 196,
+            height: 196,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } else {
+        qrBox.innerHTML = `<span style="color:#dc2626;font-size:12px;">Library QRCode gagal dimuat. Periksa koneksi internet.</span>`;
+    }
+
+    document.getElementById("qrModal").style.display = "flex";
+}
+
+function tutupModalBarcode() {
+    document.getElementById("qrModal").style.display = "none";
+}
+
+function downloadBarcodeJpeg() {
+    if (!currentQrData) return;
+
+    const qrBox = document.getElementById("qrCodeRender");
+    const qrCanvas = qrBox.querySelector("canvas");
+    const qrImg = qrBox.querySelector("img");
+
+    const drawToJpeg = (sourceEl) => {
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = 480;
+        outCanvas.height = 560;
+        const ctx = outCanvas.getContext("2d");
+
+        // Latar belakang putih bersih untuk format JPEG
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+        // Bingkai & header informasi
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("KARTU BARCODE UJIAN SISWA", outCanvas.width / 2, 42);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 15px Arial, sans-serif";
+        ctx.fillText(`${currentQrData.sekolah} • ${currentQrData.mapel}`, outCanvas.width / 2, 70);
+
+        ctx.fillStyle = "#0d9488";
+        ctx.font = "bold 16px Arial, sans-serif";
+        ctx.fillText(`TOKEN: ${currentQrData.token}`, outCanvas.width / 2, 98);
+
+        // Gambar QR di tengah
+        const qrSize = 280;
+        const qrX = (outCanvas.width - qrSize) / 2;
+        const qrY = 122;
+        ctx.drawImage(sourceEl, qrX, qrY, qrSize, qrSize);
+
+        // Catatan di bagian bawah
+        ctx.fillStyle = "#475569";
+        ctx.font = "13px Arial, sans-serif";
+        ctx.fillText("Scan barcode lalu isi Nama, NIS & Kelas saja", outCanvas.width / 2, 434);
+        ctx.fillText("(Token sudah otomatis terpasang)", outCanvas.width / 2, 454);
+
+        const jpegDataUrl = outCanvas.toDataURL("image/jpeg", 0.95);
+        const link = document.createElement("a");
+        const safeToken = currentQrData.token.replace(/[^a-zA-Z0-9_-]/g, "_");
+        link.download = `Barcode_Ujian_${safeToken}.jpg`;
+        link.href = jpegDataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    if (qrCanvas) {
+        drawToJpeg(qrCanvas);
+    } else if (qrImg && qrImg.complete) {
+        drawToJpeg(qrImg);
+    } else {
+        alert("Barcode belum siap diunduh, tunggu sebentar lalu coba lagi.");
+    }
 }
 
 async function kirimPostAppsScript(payload) {
@@ -383,6 +586,7 @@ async function loadData() {
                 <td style="font-size:11px; color:#475569; max-width:200px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
                 <td>${tplBadge}</td>
                 <td>
+                    <button type="button" class="action-btn qr-btn" onclick="bukaModalBarcode('${encodeB64(item.token)}', '${encodeB64(item.mapel)}', '${encodeB64(item.namaSekolah)}', '${encodeB64(item.durasi)}', '${encodeB64(item.formLink)}')">Barcode</button>
                     <button type="button" class="action-btn edit" onclick="masukModeEdit(${barisSheet}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
                     <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${barisSheet}, ${nomorUrut})">Hapus</button>
                 </td>
