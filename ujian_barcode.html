@@ -414,10 +414,16 @@ let linkFormUjianAktif = "";
 let tokenUjianAktif = "";
 let sisaWaktuDetik = 0;
 let intervalTimer = null;
+let intervalSplitWatch = null;
 let ujianBerjalan = false;
 let batasPelanggaran = 3;
 let sedangMemulihkanFullscreen = false;
 let sedangMengakhiriUjian = false;
+let sedangMenampilkanModalPelanggaran = false;
+let pelanggaranTerakhirTimestamp = 0;
+
+let lebarPenuhAwal = 0;
+let tinggiPenuhAwal = 0;
 let batasLebarMinimal = 0;
 let batasTinggiMinimal = 0;
 
@@ -614,6 +620,33 @@ function lanjutKeSesi2() {
     document.getElementById("popupSesi2").style.display = "block";
 }
 
+function hitungAmbangLayar(lebarRef, tinggiRef) {
+    batasLebarMinimal = lebarRef * 0.85;
+    batasTinggiMinimal = tinggiRef * 0.85;
+}
+
+function cekSedangSplitScreen() {
+    if (!ujianBerjalan || sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) {
+        return false;
+    }
+    const lebarSekarang = window.innerWidth || document.documentElement.clientWidth;
+    const tinggiSekarang = window.innerHeight || document.documentElement.clientHeight;
+    return (lebarSekarang < batasLebarMinimal || tinggiSekarang < batasTinggiMinimal);
+}
+
+function mulaiPengawasanSplitScreen() {
+    if (intervalSplitWatch) clearInterval(intervalSplitWatch);
+    intervalSplitWatch = setInterval(() => {
+        if (!ujianBerjalan) {
+            clearInterval(intervalSplitWatch);
+            return;
+        }
+        if (cekSedangSplitScreen()) {
+            catatPelanggaran("Terdeteksi pembagian layar (Split Screen) masih aktif!");
+        }
+    }, 1500);
+}
+
 function mulaiUjianResmi() {
     if (!linkFormUjianAktif || !tokenUjianAktif) {
         alert("Data sesi ujian tidak ditemukan.");
@@ -635,14 +668,18 @@ function mulaiUjianResmi() {
     document.getElementById("identitas-barcode-box").style.display = "none";
     document.getElementById("exam-popup").style.display = "block";
 
-    const lebarAsli = window.innerWidth || document.documentElement.clientWidth;
-    const tinggiAsli = window.innerHeight || document.documentElement.clientHeight;
-    batasLebarMinimal = lebarAsli * 0.85;
-    batasTinggiMinimal = tinggiAsli * 0.85;
+    lebarPenuhAwal = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, screen.availWidth || 0);
+    tinggiPenuhAwal = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, screen.availHeight || 0);
+    hitungAmbangLayar(lebarPenuhAwal, tinggiPenuhAwal);
 
+    batasPelanggaran = 3;
+    sedangMenampilkanModalPelanggaran = false;
+    sedangMemulihkanFullscreen = false;
     ujianBerjalan = true;
+
     masukFullscreen();
     jalankanEngineTimer();
+    mulaiPengawasanSplitScreen();
 }
 
 function jalankanEngineTimer() {
@@ -684,25 +721,38 @@ document.addEventListener("visibilitychange", function () {
     }
 });
 
+function handleFullscreenChange() {
+    if (!ujianBerjalan || sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        catatPelanggaran("Terdeteksi keluar dari mode layar penuh (Fullscreen)!");
+    }
+}
+document.addEventListener("fullscreenchange", handleFullscreenChange);
+document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+
 window.addEventListener("resize", function () {
-    if (!ujianBerjalan || sedangMemulihkanFullscreen) return;
-    const lebarSekarang = window.innerWidth || document.documentElement.clientWidth;
-    const tinggiSekarang = window.innerHeight || document.documentElement.clientHeight;
-    if (lebarSekarang < batasLebarMinimal || tinggiSekarang < batasTinggiMinimal) {
+    if (cekSedangSplitScreen()) {
         catatPelanggaran("Terdeteksi pembagian layar (Split Screen) atau pengecilan ukuran layar!");
     }
 });
 
 function catatPelanggaran(alasan) {
-    if (!ujianBerjalan) return;
+    if (!ujianBerjalan || sedangMenampilkanModalPelanggaran) return;
+
+    const sekarang = Date.now();
+    if (sekarang - pelanggaranTerakhirTimestamp < 900) return;
+    pelanggaranTerakhirTimestamp = sekarang;
+
     if (batasPelanggaran > 0) batasPelanggaran--;
 
     if (batasPelanggaran > 0) {
+        sedangMenampilkanModalPelanggaran = true;
         document.getElementById("modal-message").innerText = alasan;
         document.getElementById("modal-chance").innerText = batasPelanggaran;
         document.getElementById("custom-modal").style.display = "flex";
     } else {
         ujianBerjalan = false;
+        sedangMenampilkanModalPelanggaran = false;
         const jam = Math.floor(sisaWaktuDetik / 3600).toString().padStart(2, "0");
         const menit = Math.floor((sisaWaktuDetik % 3600) / 60).toString().padStart(2, "0");
         const detik = (sisaWaktuDetik % 60).toString().padStart(2, "0");
@@ -714,17 +764,26 @@ function tutupModalPeringatan() {
     document.getElementById("custom-modal").style.display = "none";
     sedangMemulihkanFullscreen = true;
     masukFullscreen();
+
+    // Pertahankan patokan layar penuh awal agar split-screen yang belum ditutup tetap terdeteksi
+    const lebarRef = lebarPenuhAwal || Math.max(window.innerWidth || 0, screen.availWidth || 0);
+    const tinggiRef = tinggiPenuhAwal || Math.max(window.innerHeight || 0, screen.availHeight || 0);
+    hitungAmbangLayar(lebarRef, tinggiRef);
+
     setTimeout(() => {
-        const lebarAsli = window.innerWidth || document.documentElement.clientWidth;
-        const tinggiAsli = window.innerHeight || document.documentElement.clientHeight;
-        batasLebarMinimal = lebarAsli * 0.85;
-        batasTinggiMinimal = tinggiAsli * 0.85;
         sedangMemulihkanFullscreen = false;
-    }, 600);
+        sedangMenampilkanModalPelanggaran = false;
+
+        // Jika siswa masih berada di split-screen saat menutup modal, langsung catat pelanggaran berikutnya
+        if (cekSedangSplitScreen()) {
+            catatPelanggaran("Pembagi layar (Split Screen) belum ditutup setelah peringatan!");
+        }
+    }, 650);
 }
 
 function kirimBlokir(alasan, sisaTeks) {
     if (intervalTimer) clearInterval(intervalTimer);
+    if (intervalSplitWatch) clearInterval(intervalSplitWatch);
     window.onbeforeunload = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 
