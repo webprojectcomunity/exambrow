@@ -682,6 +682,8 @@ iframe {
     let sedangMemulihkanFullscreen = false;
     let sedangMemprosesVerifikasi = false;
     let sedangMengakhiriUjian = false;
+    let sedangMenampilkanModalPelanggaran = false;
+    let pelanggaranTerakhirTimestamp = 0;
 
     // Variabel Baseline untuk Rekaman Dimensi Layar Aman
     let batasLebarMinimal = 0;
@@ -691,9 +693,10 @@ iframe {
     let linkFormUjianAktif = "";
     let tokenUjianAktif = "";
 
-    // Variabel Penampung Engine Waktu Mundur
+    // Variabel Penampung Engine Waktu Mundur & Pemantau Fokus
     let sisaWaktuDetik = 0;
     let intervalTimer = null;
+    let intervalFokusWatch = null;
 
     function cleanTokenDisplay(val) {
         return (val || "").toString().trim().replace(/\s+/g, "");
@@ -707,6 +710,17 @@ iframe {
         return cleanTokenDisplay(tokenUjianAktif || localStorage.getItem("token_ujian") || "");
     }
 
+    function hentikanPemantauKeamanan() {
+        if (intervalTimer) {
+            clearInterval(intervalTimer);
+            intervalTimer = null;
+        }
+        if (intervalFokusWatch) {
+            clearInterval(intervalFokusWatch);
+            intervalFokusWatch = null;
+        }
+    }
+
     // --- CLEAR HISTORY SISWA UNTUK GANTI PESERTA ---
     function clearHistorySiswa(mintaKonfirmasi = false) {
         if (mintaKonfirmasi) {
@@ -714,16 +728,14 @@ iframe {
             if (!yakin) return;
         }
 
-        if (intervalTimer) {
-            clearInterval(intervalTimer);
-            intervalTimer = null;
-        }
+        hentikanPemantauKeamanan();
 
         ujianBerjalan = false;
         batasPelanggaran = 3;
         sedangMemulihkanFullscreen = false;
         sedangMemprosesVerifikasi = false;
         sedangMengakhiriUjian = false;
+        sedangMenampilkanModalPelanggaran = false;
         linkFormUjianAktif = "";
         tokenUjianAktif = "";
         sisaWaktuDetik = 0;
@@ -851,7 +863,7 @@ iframe {
             gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durasi / 1000);
 
             oscillator.connect(gainNode);
-            oscillator.connect(audioCtx.destination);
+            gainNode.connect(audioCtx.destination);
 
             oscillator.start();
             oscillator.stop(audioCtx.currentTime + durasi / 1000);
@@ -1227,6 +1239,28 @@ iframe {
         document.getElementById("popupSesi2").style.display = "block";
     }
 
+    function mulaiPengawasanFokus() {
+        if (intervalFokusWatch) clearInterval(intervalFokusWatch);
+        intervalFokusWatch = setInterval(() => {
+            if (!ujianBerjalan) {
+                clearInterval(intervalFokusWatch);
+                return;
+            }
+            if (sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
+
+            const lebarSekarang = window.innerWidth || document.documentElement.clientWidth;
+            const tinggiSekarang = window.innerHeight || document.documentElement.clientHeight;
+            if (lebarSekarang < batasLebarMinimal || tinggiSekarang < batasTinggiMinimal) {
+                catatPelanggaran("Terdeteksi pembagian layar (Split Screen) atau pengecilan area kerja browser!");
+                return;
+            }
+
+            if (document.hidden || !document.hasFocus()) {
+                catatPelanggaran("Terdeteksi berpindah jendela/aplikasi lain (Alt+Tab) atau kehilangan fokus ujian!");
+            }
+        }, 1200);
+    }
+
     function mulaiUjianResmi() {
         if (!linkFormUjianAktif) {
             alert("Tautan soal bermasalah, silakan ulangi proses input token.");
@@ -1256,9 +1290,15 @@ iframe {
         batasLebarMinimal = lebarAsli * 0.85;
         batasTinggiMinimal = tinggiAsli * 0.85;
 
+        batasPelanggaran = 3;
+        sedangMenampilkanModalPelanggaran = false;
+        sedangMemulihkanFullscreen = false;
+        pelanggaranTerakhirTimestamp = 0;
         ujianBerjalan = true;
+
         masukFullscreen();
         jalankanEngineTimer();
+        mulaiPengawasanFokus();
         setTombolLoading("btn-mulai-resmi", false);
     }
 
@@ -1307,6 +1347,7 @@ iframe {
     }
 
     function eksekusiWaktuHabisOtomatis() {
+        hentikanPemantauKeamanan();
         window.onbeforeunload = null;
         if (document.fullscreenElement || document.webkitFullscreenElement) {
             document.exitFullscreen().catch(() => {});
@@ -1370,13 +1411,22 @@ iframe {
 
     // --- ANTI-CURANG PROTEKSI ---
     document.addEventListener("visibilitychange", function() {
-        if (document.hidden && ujianBerjalan) {
+        if (document.hidden && ujianBerjalan && !sedangMemulihkanFullscreen && !sedangMenampilkanModalPelanggaran) {
             catatPelanggaran("Terdeteksi meminimalkan halaman, membuka aplikasi lain, atau berpindah tab!");
         }
     });
 
+    window.addEventListener("blur", function() {
+        if (!ujianBerjalan || sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
+        setTimeout(() => {
+            if (ujianBerjalan && !sedangMemulihkanFullscreen && !sedangMenampilkanModalPelanggaran && !document.hasFocus()) {
+                catatPelanggaran("Terdeteksi berpindah ke jendela atau aplikasi lain (Alt+Tab / pindah window)!");
+            }
+        }, 150);
+    });
+
     function checkFullscreenExit() {
-        if (sedangMemulihkanFullscreen) return;
+        if (sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
         if (!document.fullscreenElement && !document.webkitFullscreenElement && ujianBerjalan) {
             catatPelanggaran("Terdeteksi keluar dari mode layar penuh (Fullscreen)!");
         }
@@ -1385,7 +1435,7 @@ iframe {
     document.addEventListener('webkitfullscreenchange', checkFullscreenExit);
 
     window.addEventListener('resize', function() {
-        if (!ujianBerjalan || sedangMemulihkanFullscreen) return;
+        if (!ujianBerjalan || sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
         let lebarSekarang = window.innerWidth || document.documentElement.clientWidth;
         let tinggiSekarang = window.innerHeight || document.documentElement.clientHeight;
 
@@ -1395,12 +1445,17 @@ iframe {
     });
 
     document.addEventListener('mouseleave', function() {
-        if (!ujianBerjalan) return;
+        if (!ujianBerjalan || sedangMemulihkanFullscreen || sedangMenampilkanModalPelanggaran) return;
         catatPelanggaran("Kursor meninggalkan area ujian! Jangan mencoba membuka aplikasi lain.");
     });
 
     function catatPelanggaran(alasan) {
-        if (!ujianBerjalan) return;
+        if (!ujianBerjalan || sedangMenampilkanModalPelanggaran) return;
+
+        const sekarang = Date.now();
+        if (sekarang - pelanggaranTerakhirTimestamp < 900) return;
+        pelanggaranTerakhirTimestamp = sekarang;
+
         if (batasPelanggaran > 0) {
             batasPelanggaran--;
         }
@@ -1408,6 +1463,7 @@ iframe {
         picuAlarmKecurangan();
 
         if (batasPelanggaran > 0) {
+            sedangMenampilkanModalPelanggaran = true;
             const modalMsg = document.getElementById('modal-message');
             const modalChance = document.getElementById('modal-chance');
             const modal = document.getElementById('custom-modal');
@@ -1416,6 +1472,7 @@ iframe {
             if (modalChance) modalChance.innerText = batasPelanggaran;
             if (modal) modal.style.display = 'flex';
         } else {
+            sedangMenampilkanModalPelanggaran = false;
             portalTerkunci();
         }
     }
@@ -1425,21 +1482,19 @@ iframe {
         if (modal) modal.style.display = 'none';
 
         sedangMemulihkanFullscreen = true;
+        window.focus();
         masukFullscreen();
 
         setTimeout(() => {
-            const lebarAsli = window.innerWidth || document.documentElement.clientWidth;
-            const tinggiAsli = window.innerHeight || document.documentElement.clientHeight;
-            batasLebarMinimal = lebarAsli * 0.85;
-            batasTinggiMinimal = tinggiAsli * 0.85;
             sedangMemulihkanFullscreen = false;
-        }, 600);
+            sedangMenampilkanModalPelanggaran = false;
+        }, 700);
     }
 
     function portalTerkunci() {
         ujianBerjalan = false;
         window.onbeforeunload = null;
-        if (intervalTimer) clearInterval(intervalTimer);
+        hentikanPemantauKeamanan();
 
         mainkanSuaraBip(1200, 1500);
         localStorage.setItem("is_blocked", "true");
@@ -1497,7 +1552,7 @@ iframe {
 
         ujianBerjalan = false;
         window.onbeforeunload = null;
-        if (intervalTimer) clearInterval(intervalTimer);
+        hentikanPemantauKeamanan();
 
         if (document.fullscreenElement) {
             document.exitFullscreen().catch(() => {});
