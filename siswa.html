@@ -19,7 +19,7 @@
                     Manajemen status kelulusan &amp; blokir peserta
                 </p>
             </div>
-            <p class="text-xs text-slate-500 hidden sm:block">Filter otomatis sesuai Token sesi</p>
+            <p id="filter-mode-label" class="text-xs text-slate-500 hidden sm:block">Filter otomatis sesuai Token sesi</p>
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60 flex flex-col md:flex-row gap-3">
@@ -85,12 +85,10 @@
     </div>
 
     <script>
-        // ======================================
-        // KONFIGURASI API & TOKEN SESI GURU
-        // ======================================
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
         let databaseSiswa = [];
         let ACTIVE_GURU_TOKEN = "";
+        let IS_ADMIN_VIEW = false;
 
         function normalizeToken(val) {
             return (val || "").toString().trim().replace(/\s+/g, "").toLowerCase();
@@ -105,10 +103,50 @@
                 .replace(/'/g, "&#39;");
         }
 
+        function hasActiveAdminSession() {
+            try {
+                const rawAdmin = sessionStorage.getItem("EXAMBROW_ADMIN_SESSION");
+                if (rawAdmin) {
+                    const parsed = JSON.parse(rawAdmin);
+                    if (parsed && parsed.loggedIn === true) return true;
+                }
+            } catch (_) {}
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentRaw = window.parent.sessionStorage.getItem("EXAMBROW_ADMIN_SESSION");
+                    if (parentRaw) {
+                        const parentParsed = JSON.parse(parentRaw);
+                        if (parentParsed && parentParsed.loggedIn === true) return true;
+                    }
+                }
+            } catch (_) {}
+
+            return false;
+        }
+
         function resolveGuruToken() {
             const params = new URLSearchParams(window.location.search);
-            let token = normalizeToken(params.get("token") || "");
+            const roleParam = (params.get("role") || "").toLowerCase().trim();
+            const tokenParam = normalizeToken(params.get("token") || "");
 
+            IS_ADMIN_VIEW = (roleParam === "admin") || (!tokenParam && hasActiveAdminSession());
+
+            const infoEl = document.getElementById("token-session-info");
+            const modeLabel = document.getElementById("filter-mode-label");
+
+            if (IS_ADMIN_VIEW) {
+                ACTIVE_GURU_TOKEN = "";
+                if (infoEl) {
+                    infoEl.innerHTML = `Mode <strong class="text-indigo-600">Administrator</strong>: menampilkan seluruh peserta ujian dari semua token/sesi.`;
+                }
+                if (modeLabel) {
+                    modeLabel.textContent = "Akses penuh semua token (Admin)";
+                }
+                return;
+            }
+
+            let token = tokenParam;
             if (!token) {
                 try {
                     const rawSession = sessionStorage.getItem("GURU_SESSION");
@@ -120,11 +158,15 @@
             }
 
             ACTIVE_GURU_TOKEN = token;
-            const infoEl = document.getElementById("token-session-info");
             if (infoEl) {
                 infoEl.innerHTML = ACTIVE_GURU_TOKEN
                     ? `Menampilkan peserta untuk Token sesi: <strong class="font-mono text-indigo-600">${escapeHtml(ACTIVE_GURU_TOKEN)}</strong>`
                     : "Manajemen status kelulusan &amp; blokir peserta";
+            }
+            if (modeLabel) {
+                modeLabel.textContent = ACTIVE_GURU_TOKEN
+                    ? "Filter otomatis sesuai Token sesi"
+                    : "Menampilkan seluruh peserta";
             }
         }
 
@@ -156,9 +198,6 @@
             });
         }
 
-        // ======================================
-        // LOAD DATA SISWA REALTIME
-        // ======================================
         async function muatDataSiswa() {
             const tbody = document.getElementById("tabel");
             tbody.innerHTML = `
@@ -170,7 +209,7 @@
             `;
 
             try {
-                const tokenQuery = ACTIVE_GURU_TOKEN
+                const tokenQuery = (!IS_ADMIN_VIEW && ACTIVE_GURU_TOKEN)
                     ? `&token=${encodeURIComponent(ACTIVE_GURU_TOKEN)}`
                     : "";
                 const response = await fetch(`${WEB_APP_URL}?action=all_siswa${tokenQuery}`);
@@ -203,9 +242,6 @@
             }
         }
 
-        // ======================================
-        // RENDER DATA KE TABEL
-        // ======================================
         function render(data) {
             const tbody = document.getElementById("tabel");
             tbody.innerHTML = "";
@@ -263,9 +299,6 @@
             });
         }
 
-        // ======================================
-        // LOGIC LIVE FILTER (CARI, KELAS & STATUS)
-        // ======================================
         function jalankanFilter() {
             const keyword = document.getElementById("cari").value.toLowerCase().trim();
             const kelasTarget = (document.getElementById("kelas").value || "").toLowerCase().trim();
@@ -290,9 +323,6 @@
             render(hasilFilter);
         }
 
-        // ======================================
-        // EVENT EDIT SISWA VIA PROMPT
-        // ======================================
         async function editSiswa(row) {
             const nama = prompt("Masukkan nama baru siswa:");
             if (!nama || nama.trim() === "") return;
@@ -311,9 +341,6 @@
             }
         }
 
-        // ======================================
-        // EVENT HAPUS SISWA
-        // ======================================
         async function hapusSiswa(row) {
             if (!confirm("Apakah Anda yakin ingin menghapus data siswa ini secara permanen?")) return;
 
@@ -330,9 +357,6 @@
             }
         }
 
-        // ======================================
-        // EVENT BLOKIR SISWA
-        // ======================================
         async function blokir(encodedNama, encodedNis) {
             const nama = decodeURIComponent(encodedNama || "");
             const nis = decodeURIComponent(encodedNis || "");
@@ -352,9 +376,6 @@
             }
         }
 
-        // ======================================
-        // EVENT UNLOCK SISWA
-        // ======================================
         async function unlock(encodedNis) {
             const nis = decodeURIComponent(encodedNis || "");
 
