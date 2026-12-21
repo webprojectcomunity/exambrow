@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Admin Akun Guru - Sheet GURU_AUTH</title>
+    <title>Admin Akun Guru - Sheet GURU_AKUN</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -60,21 +60,10 @@
             transition: background 0.2s ease, opacity 0.2s ease;
         }
 
-        .nav-active {
-            background: #0d9488;
-            color: #ffffff;
-        }
-
-        .nav-ujian {
-            background: #0f172a;
-            color: #ffffff;
-        }
+        .nav-active { background: #0d9488; color: #ffffff; }
+        .nav-ujian { background: #0f172a; color: #ffffff; }
         .nav-ujian:hover { background: #1e293b; }
-
-        .nav-tampilan {
-            background: #6f42c1;
-            color: #ffffff;
-        }
+        .nav-tampilan { background: #6f42c1; color: #ffffff; }
         .nav-tampilan:hover { background: #5a32a3; }
 
         .form-card {
@@ -95,6 +84,7 @@
         }
 
         input[type="text"],
+        input[type="email"],
         input[type="password"] {
             width: 100%;
             padding: 10px 12px;
@@ -106,6 +96,7 @@
         }
 
         input[type="text"]:focus,
+        input[type="email"]:focus,
         input[type="password"]:focus {
             outline: none;
             border-color: #0d9488;
@@ -113,7 +104,7 @@
         }
 
         .row-inputs { display: flex; flex-direction: column; gap: 12px; }
-        @media (min-width: 680px) {
+        @media (min-width: 780px) {
             .row-inputs { flex-direction: row; }
             .row-inputs .form-group { flex: 1; }
         }
@@ -123,9 +114,7 @@
             display: flex;
             align-items: center;
         }
-        .password-wrap input {
-            padding-right: 42px;
-        }
+        .password-wrap input { padding-right: 42px; }
         .toggle-pass-btn {
             position: absolute;
             right: 8px;
@@ -225,23 +214,10 @@
             color: #115e59;
         }
 
-        .status-ok {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-size: 10.5px;
-            font-weight: 700;
-            background: #dcfce7;
-            color: #166534;
-        }
-        .status-warn {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-size: 10.5px;
-            font-weight: 700;
-            background: #fef3c7;
-            color: #92400e;
+        .source-note {
+            font-size: 11.5px;
+            color: #64748b;
+            margin-bottom: 10px;
         }
     </style>
 </head>
@@ -249,22 +225,27 @@
 
 <div class="container">
     <div class="top-nav">
-        <span class="mini-badge">Database Sheet: GURU_AUTH (Akun &amp; Token Pengawas)</span>
+        <span class="mini-badge" id="sheetBadge">Database Sheet: GURU_AKUN (Akun Guru)</span>
         <div class="nav-tabs">
             <a href="siswa.html" class="nav-link-btn nav-ujian">📝 Data Ujian</a>
             <a href="admin_tampilan.html" class="nav-link-btn nav-tampilan">🎨 Kelola Tampilan</a>
-            <a href="admin_guru.html" class="nav-link-btn nav-active">👨‍🏫 Akun Guru (GURU_AUTH)</a>
+            <a href="admin_guru.html" class="nav-link-btn nav-active">👨‍🏫 Akun Guru (GURU_AKUN)</a>
         </div>
     </div>
 
-    <h2>Kelola Akun Guru &amp; Password Token</h2>
+    <h2>Kelola Akun Guru (Sheet GURU_AKUN)</h2>
+    <p class="source-note" id="sourceNote">Menampilkan data akun dari sheet <strong>GURU_AKUN</strong> (Username, Email, Nama Guru, Password, Tanggal Daftar).</p>
 
     <div class="form-card">
         <div class="row-inputs">
             <div class="form-group">
-                <label for="tokenGuru">Token Ujian (Primary Key Guru)</label>
-                <input type="text" id="tokenGuru" list="tokenSuggestions" placeholder="Pilih atau ketik token (contoh: KWN01)">
-                <datalist id="tokenSuggestions"></datalist>
+                <label for="usernameGuru">Username</label>
+                <input type="text" id="usernameGuru" placeholder="Contoh: budi_santoso">
+            </div>
+
+            <div class="form-group">
+                <label for="emailGuru">Email</label>
+                <input type="email" id="emailGuru" placeholder="Contoh: budi@sekolah.sch.id">
             </div>
 
             <div class="form-group">
@@ -286,8 +267,8 @@
     </div>
 
     <div class="toolbar-search">
-        <h3 style="margin:0;">Daftar Akun Guru (Sheet GURU_AUTH)</h3>
-        <input type="text" id="searchGuru" class="search-input" placeholder="Cari nama guru, token, atau mapel..." oninput="renderTabelGuru()">
+        <h3 style="margin:0;">Daftar Akun Guru (Sheet GURU_AKUN)</h3>
+        <input type="text" id="searchGuru" class="search-input" placeholder="Cari username, email, atau nama guru..." oninput="renderTabelGuru()">
     </div>
 
     <div class="table-container">
@@ -295,16 +276,16 @@
             <thead>
                 <tr>
                     <th>No</th>
-                    <th>Token Ujian</th>
+                    <th>Username</th>
+                    <th>Email</th>
                     <th>Nama Guru / Pengawas</th>
                     <th>Password</th>
-                    <th>Info Sesi Ujian (SETTING)</th>
-                    <th>Tanggal Update</th>
+                    <th>Tanggal Daftar</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
             <tbody id="tableGuruBody">
-                <tr><td colspan="7">Memuat data dari sheet GURU_AUTH...</td></tr>
+                <tr><td colspan="7">Memuat data dari sheet GURU_AKUN...</td></tr>
             </tbody>
         </table>
     </div>
@@ -316,6 +297,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV
 let editRowGuru = null;
 let allGuruList = [];
 let revealedRows = {};
+let activeMode = "guru_akun"; // "guru_akun" | "guru_auth_fallback"
 
 function escapeHtml(str) {
     return String(str || "")
@@ -377,36 +359,60 @@ async function kirimPostAppsScript(payload) {
     }
 }
 
+function normalisasiItemGuruAkun(item, idx) {
+    return {
+        row: Number(item.row) || (idx + 2),
+        username: String(item.username || item.token || "").trim(),
+        email: String(item.email || "").trim(),
+        namaGuru: String(item.namaGuru || item.nama || "").trim(),
+        password: item.password == null ? "" : String(item.password),
+        tanggalDaftar: item.tanggalDaftar || item.tanggal || ""
+    };
+}
+
 async function loadAllDataGuru() {
     const tbody = document.getElementById("tableGuruBody");
+    const note = document.getElementById("sourceNote");
     if (!tbody) return;
 
     try {
-        const [resGuru, resSetting] = await Promise.all([
-            fetch(`${API_URL}?action=all_guru&_t=${Date.now()}`),
-            fetch(`${API_URL}?action=all&_t=${Date.now()}`)
-        ]);
+        const res = await fetch(`${API_URL}?action=all_guru_akun&_t=${Date.now()}`);
+        const data = await res.json();
 
-        const dataGuru = await resGuru.json();
-        const dataSetting = await resSetting.json();
-
-        const datalist = document.getElementById("tokenSuggestions");
-        if (datalist && Array.isArray(dataSetting)) {
-            datalist.innerHTML = dataSetting.map(s =>
-                `<option value="${escapeHtml(s.token)}">${escapeHtml(s.mapel || "-")} - ${escapeHtml(s.namaSekolah || "Default")}</option>`
-            ).join("");
-        }
-
-        if (dataGuru.error) {
-            tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml(dataGuru.error)}</td></tr>`;
+        if (Array.isArray(data)) {
+            activeMode = "guru_akun";
+            allGuruList = data.map(normalisasiItemGuruAkun);
+            if (note) {
+                note.innerHTML = 'Menampilkan data akun dari sheet <strong>GURU_AKUN</strong> (Username, Email, Nama Guru, Password, Tanggal Daftar).';
+            }
+            renderTabelGuru();
             return;
         }
 
-        allGuruList = Array.isArray(dataGuru) ? dataGuru : [];
-        renderTabelGuru();
+        // Fallback jika Apps Script belum punya action all_guru_akun
+        const resFallback = await fetch(`${API_URL}?action=all_guru&_t=${Date.now()}`);
+        const dataFallback = await resFallback.json();
+        if (Array.isArray(dataFallback)) {
+            activeMode = "guru_auth_fallback";
+            allGuruList = dataFallback.map((item, idx) => ({
+                row: Number(item.row) || (idx + 2),
+                username: String(item.token || "").trim(),
+                email: "-",
+                namaGuru: String(item.namaGuru || "").trim(),
+                password: item.password == null ? "" : String(item.password),
+                tanggalDaftar: item.tanggalDaftar || ""
+            }));
+            if (note) {
+                note.innerHTML = 'Endpoint <code>all_guru_akun</code> belum tersedia di <code>code.gs</code>; sementara menampilkan <strong>GURU_AUTH</strong>. Tambahkan handler <code>GURU_AKUN</code> di <code>code.gs</code> untuk CRUD penuh.';
+            }
+            renderTabelGuru();
+            return;
+        }
+
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml((data && data.error) || "Format data tidak dikenali.")}</td></tr>`;
     } catch (err) {
         console.error(err);
-        tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AUTH.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AKUN.</td></tr>`;
     }
 }
 
@@ -418,15 +424,14 @@ function renderTabelGuru() {
     const filtered = allGuruList.filter(item => {
         if (!keyword) return true;
         return (
-            String(item.token || "").toLowerCase().includes(keyword) ||
-            String(item.namaGuru || "").toLowerCase().includes(keyword) ||
-            String(item.mapel || "").toLowerCase().includes(keyword) ||
-            String(item.namaSekolah || "").toLowerCase().includes(keyword)
+            String(item.username || "").toLowerCase().includes(keyword) ||
+            String(item.email || "").toLowerCase().includes(keyword) ||
+            String(item.namaGuru || "").toLowerCase().includes(keyword)
         );
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">${keyword ? "Data tidak ditemukan sesuai kata kunci pencarian." : "Belum ada akun guru di sheet GURU_AUTH."}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${keyword ? "Data tidak ditemukan sesuai kata kunci pencarian." : "Belum ada akun guru di sheet GURU_AKUN."}</td></tr>`;
         return;
     }
 
@@ -439,25 +444,20 @@ function renderTabelGuru() {
             ? `<code style="background:#fef9c3; padding:2px 6px; border-radius:4px; font-weight:700;">${escapeHtml(item.password)}</code>`
             : `<span style="letter-spacing:2px; color:#64748b;">••••••••</span>`;
 
-        const infoSesiHtml = item.tokenValid
-            ? `<div><span class="status-ok">Terhubung</span> <strong>${escapeHtml(item.mapel || "-")}</strong></div>
-               <div style="font-size:11px; color:#64748b;">${escapeHtml(item.namaSekolah || "Default")}</div>`
-            : `<span class="status-warn" title="Token belum ada di sheet SETTING">Token belum ada di SETTING</span>`;
-
         const tr = document.createElement("tr");
         tr.innerHTML = `
             <td title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
-            <td><code style="background:#f1f5f9; padding:3px 7px; border-radius:4px; font-weight:700;">${escapeHtml(item.token)}</code></td>
+            <td><code style="background:#f1f5f9; padding:3px 7px; border-radius:4px; font-weight:700;">${escapeHtml(item.username || "-")}</code></td>
+            <td>${escapeHtml(item.email || "-")}</td>
             <td><strong>${escapeHtml(item.namaGuru || "-")}</strong></td>
             <td>
                 ${passDisplay}
                 <button type="button" class="action-btn peek-btn" onclick="toggleRowPassword(${barisSheet})" title="Lihat / Sembunyikan Password">${isShown ? "🙈" : "👁️"}</button>
             </td>
-            <td>${infoSesiHtml}</td>
             <td style="font-size:11.5px; color:#475569;">${escapeHtml(formatTanggalIndo(item.tanggalDaftar))}</td>
             <td>
-                <button type="button" class="action-btn edit" onclick="masukModeEditGuru(${barisSheet}, '${encodeB64(item.token)}', '${encodeB64(item.namaGuru)}', '${encodeB64(item.password)}')">Edit</button>
-                <button type="button" class="action-btn delete" onclick="hapusAkunGuru(${barisSheet}, '${encodeB64(item.namaGuru)}', '${encodeB64(item.token)}')">Hapus</button>
+                <button type="button" class="action-btn edit" onclick="masukModeEditGuru(${barisSheet}, '${encodeB64(item.username)}', '${encodeB64(item.email)}', '${encodeB64(item.namaGuru)}', '${encodeB64(item.password)}')">Edit</button>
+                <button type="button" class="action-btn delete" onclick="hapusAkunGuru(${barisSheet}, '${encodeB64(item.namaGuru)}', '${encodeB64(item.username)}')">Hapus</button>
             </td>
         `;
         tbody.appendChild(tr);
@@ -465,12 +465,13 @@ function renderTabelGuru() {
 }
 
 async function simpanAkunGuru() {
-    const token = document.getElementById("tokenGuru").value.trim().replace(/\s+/g, "");
+    const username = document.getElementById("usernameGuru").value.trim();
+    const email = document.getElementById("emailGuru").value.trim();
     const namaGuru = document.getElementById("namaGuru").value.trim();
     const password = document.getElementById("passwordGuru").value;
 
-    if (!token || !namaGuru || !password) {
-        alert("Mohon lengkapi Token Ujian, Nama Guru, dan Password!");
+    if ((!username && !email) || !namaGuru || !password) {
+        alert("Mohon lengkapi Username/Email, Nama Guru, dan Password!");
         return;
     }
 
@@ -481,31 +482,45 @@ async function simpanAkunGuru() {
 
     const btnSimpan = document.getElementById("btnSimpanGuru");
     const isEditing = Boolean(editRowGuru);
-    const targetRow = editRowGuru;
 
     btnSimpan.disabled = true;
     btnSimpan.innerText = "Memproses...";
 
-    const payload = {
-        action: isEditing ? "guru_update" : "guru_add",
-        token: token,
-        namaGuru: namaGuru,
-        password: password
-    };
-
-    if (isEditing) {
-        payload.row = targetRow;
-    }
+    const payload = activeMode === "guru_auth_fallback"
+        ? {
+            action: isEditing ? "guru_update" : "guru_add",
+            token: username || email,
+            namaGuru: namaGuru,
+            password: password,
+            ...(isEditing ? { row: editRowGuru } : {})
+        }
+        : {
+            action: isEditing ? "guru_akun_update" : "guru_akun_register",
+            username: username || email,
+            email: email,
+            namaGuru: namaGuru,
+            password: password,
+            ...(isEditing ? { row: editRowGuru } : {})
+        };
 
     try {
         const resp = await kirimPostAppsScript(payload);
 
-        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
-            alert("Respon Server: " + resp.text);
-            return;
+        if (!resp.opaque && resp.text) {
+            if (resp.text.startsWith("ERROR")) {
+                alert("Respon Server: " + resp.text);
+                return;
+            }
+            try {
+                const parsed = JSON.parse(resp.text);
+                if (parsed && parsed.success === false) {
+                    alert(parsed.message || "Gagal menyimpan akun guru.");
+                    return;
+                }
+            } catch (_) {}
         }
 
-        alert(isEditing ? "Data akun guru berhasil diperbarui!" : "Akun guru baru berhasil disimpan ke sheet GURU_AUTH!");
+        alert(isEditing ? "Data akun guru berhasil diperbarui!" : "Akun guru baru berhasil disimpan ke sheet GURU_AKUN!");
         resetFormGuru();
         setTimeout(loadAllDataGuru, 900);
     } catch (err) {
@@ -517,9 +532,11 @@ async function simpanAkunGuru() {
     }
 }
 
-function masukModeEditGuru(row, tokenB64, namaB64, passB64) {
+function masukModeEditGuru(row, userB64, emailB64, namaB64, passB64) {
     editRowGuru = row;
-    document.getElementById("tokenGuru").value = decodeB64(tokenB64);
+    document.getElementById("usernameGuru").value = decodeB64(userB64);
+    const emailVal = decodeB64(emailB64);
+    document.getElementById("emailGuru").value = emailVal === "-" ? "" : emailVal;
     document.getElementById("namaGuru").value = decodeB64(namaB64);
     document.getElementById("passwordGuru").value = decodeB64(passB64);
 
@@ -532,16 +549,14 @@ function masukModeEditGuru(row, tokenB64, namaB64, passB64) {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function hapusAkunGuru(row, namaB64, tokenB64) {
+async function hapusAkunGuru(row, namaB64, userB64) {
     const nama = decodeB64(namaB64);
-    const token = decodeB64(tokenB64);
-    if (!confirm(`Hapus akun guru "${nama}" (Token: ${token}) secara permanen dari GURU_AUTH?`)) return;
+    const username = decodeB64(userB64);
+    if (!confirm(`Hapus akun guru "${nama}" (${username}) secara permanen dari GURU_AKUN?`)) return;
 
     try {
-        const resp = await kirimPostAppsScript({
-            action: "guru_delete",
-            row: row
-        });
+        const action = activeMode === "guru_auth_fallback" ? "guru_delete" : "guru_akun_delete";
+        const resp = await kirimPostAppsScript({ action, row });
 
         if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
             alert("Gagal menghapus akun guru: " + resp.text);
@@ -558,7 +573,8 @@ async function hapusAkunGuru(row, namaB64, tokenB64) {
 }
 
 function resetFormGuru() {
-    document.getElementById("tokenGuru").value = "";
+    document.getElementById("usernameGuru").value = "";
+    document.getElementById("emailGuru").value = "";
     document.getElementById("namaGuru").value = "";
     document.getElementById("passwordGuru").value = "";
     document.getElementById("passwordGuru").type = "password";
