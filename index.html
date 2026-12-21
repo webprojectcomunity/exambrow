@@ -510,7 +510,7 @@ iframe {
 
         <div class="hero-copy">
             <h1>Asesmen Daring</h1>
-            <p>Silakan masukkan data identitas Anda untuk memulai sesi ujian terproteksi.</p>
+            <p>Silakan masukkan NIS terlebih dahulu untuk mengisi Nama dan Kelas secara otomatis, lalu lanjutkan ke token ujian.</p>
         </div>
 
         <div class="left-footer">
@@ -528,14 +528,6 @@ iframe {
         </div>
 
         <div class="form-group">
-            <label for="nama">Nama Lengkap</label>
-            <div class="input-icon-wrap">
-                <span class="input-icon" aria-hidden="true">👤</span>
-                <input type="text" id="nama" placeholder="Masukkan Nama Lengkap" autocomplete="off">
-            </div>
-        </div>
-
-        <div class="form-group">
             <label for="nis">NIS (Nomor Induk Siswa)</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🪪</span>
@@ -544,10 +536,18 @@ iframe {
         </div>
 
         <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <div class="input-icon-wrap">
+                <span class="input-icon" aria-hidden="true">👤</span>
+                <input type="text" id="nama" placeholder="Otomatis terisi dari NIS" autocomplete="off">
+            </div>
+        </div>
+
+        <div class="form-group">
             <label for="kelas">Kelas</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🏫</span>
-                <input type="text" id="kelas" placeholder="Contoh: XII MIPA 1" autocomplete="off">
+                <input type="text" id="kelas" placeholder="Otomatis terisi dari NIS" autocomplete="off">
             </div>
         </div>
 
@@ -698,6 +698,11 @@ iframe {
     let intervalTimer = null;
     let intervalFokusWatch = null;
 
+    // Variabel Auto-Fill NIS
+    let lookupDebounceTimer = null;
+    let lastLookedUpNis = "";
+    let cachedRiwayatSiswa = null;
+
     function cleanTokenDisplay(val) {
         return (val || "").toString().trim().replace(/\s+/g, "");
     }
@@ -721,6 +726,71 @@ iframe {
         }
     }
 
+    // --- AUTO-FILL NAMA & KELAS DARI NIS (DATA_SISWA -> FALLBACK all_siswa) ---
+    function setAutoFillHint(textMsg, isMatch = false) {
+        let hint = document.getElementById("nisLookupHint");
+        if (!hint) {
+            const nisInput = document.getElementById("nis");
+            if (!nisInput) return;
+            hint = document.createElement("div");
+            hint.id = "nisLookupHint";
+            hint.style.fontSize = "11.5px";
+            hint.style.marginTop = "4px";
+            hint.style.fontWeight = "600";
+            nisInput.closest(".form-group").appendChild(hint);
+        }
+        hint.textContent = textMsg;
+        hint.style.color = isMatch ? "#15803d" : "#64748b";
+    }
+
+    async function lookupSiswaByNis(nisValue, force = false) {
+        const nis = (nisValue || "").toString().trim();
+        const namaEl = document.getElementById("nama");
+        const kelasEl = document.getElementById("kelas");
+
+        if (!nis) {
+            lastLookedUpNis = "";
+            setAutoFillHint("");
+            return;
+        }
+
+        if (!force && nis === lastLookedUpNis) return;
+        lastLookedUpNis = nis;
+
+        setAutoFillHint("Mencari NIS di database DATA_SISWA...", false);
+
+        try {
+            const res = await fetch(`${API_URL}?action=lookup_siswa&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`);
+            const data = await res.json();
+
+            if (data && data.found) {
+                if (namaEl) namaEl.value = data.nama || "";
+                if (kelasEl) kelasEl.value = data.kelas || "";
+                setAutoFillHint(`✓ Otomatis terisi dari DATA_SISWA: ${data.nama} (${data.kelas})`, true);
+                return;
+            }
+
+            // Fallback ke riwayat all_siswa jika NIS belum terdaftar di DATA_SISWA
+            if (!Array.isArray(cachedRiwayatSiswa)) {
+                const resRiwayat = await fetch(`${API_URL}?action=all_siswa&_t=${Date.now()}`);
+                const listRiwayat = await resRiwayat.json();
+                cachedRiwayatSiswa = Array.isArray(listRiwayat) ? listRiwayat : [];
+            }
+
+            const match = [...cachedRiwayatSiswa].reverse().find(r => String(r.nis || "").trim() === nis);
+            if (match && match.nama) {
+                if (namaEl) namaEl.value = match.nama || "";
+                if (kelasEl) kelasEl.value = match.kelas || "";
+                setAutoFillHint(`✓ Otomatis terisi dari riwayat ujian: ${match.nama} (${match.kelas || "-"})`, true);
+                return;
+            }
+
+            setAutoFillHint("NIS belum terdaftar di DATA_SISWA; isi Nama & Kelas manual jika perlu.", false);
+        } catch (_) {
+            setAutoFillHint("Tidak dapat memeriksa NIS otomatis saat ini.", false);
+        }
+    }
+
     // --- CLEAR HISTORY SISWA UNTUK GANTI PESERTA ---
     function clearHistorySiswa(mintaKonfirmasi = false) {
         if (mintaKonfirmasi) {
@@ -739,6 +809,8 @@ iframe {
         linkFormUjianAktif = "";
         tokenUjianAktif = "";
         sisaWaktuDetik = 0;
+        lastLookedUpNis = "";
+        setAutoFillHint("");
 
         localStorage.removeItem("nama");
         localStorage.removeItem("nis");
@@ -774,7 +846,7 @@ iframe {
         const identitasBox = document.getElementById("identitas-box");
         if (identitasBox) identitasBox.style.display = "grid";
 
-        setTimeout(() => document.getElementById("nama")?.focus(), 100);
+        setTimeout(() => document.getElementById("nis")?.focus(), 100);
     }
 
     // --- HELPER: TERAPKAN BACKGROUND DINAMIS ---
@@ -976,6 +1048,21 @@ iframe {
             console.error("Gagal sinkronisasi data:", err);
         });
 
+        // Listener Auto-Fill NIS
+        const nisInput = document.getElementById("nis");
+        if (nisInput) {
+            nisInput.addEventListener("input", function () {
+                clearTimeout(lookupDebounceTimer);
+                lookupDebounceTimer = setTimeout(() => lookupSiswaByNis(nisInput.value), 350);
+            });
+            nisInput.addEventListener("change", function () {
+                lookupSiswaByNis(nisInput.value, true);
+            });
+            nisInput.addEventListener("blur", function () {
+                lookupSiswaByNis(nisInput.value, true);
+            });
+        }
+
         ["nama", "nis", "kelas"].forEach(id => {
             const el = document.getElementById(id);
             if (el) {
@@ -1007,7 +1094,7 @@ iframe {
         } else {
             document.getElementById("identitas-box").style.display = "grid";
             document.getElementById("login-container").style.display = "none";
-            setTimeout(() => document.getElementById("nama")?.focus(), 100);
+            setTimeout(() => document.getElementById("nis")?.focus(), 100);
         }
     });
 
@@ -1064,14 +1151,14 @@ iframe {
         const nis = nisInput.value.trim();
         const kelas = kelasInput.value.trim();
 
-        if (!nama) {
-            alert("Nama lengkap wajib diisi!");
-            namaInput.focus();
-            return;
-        }
         if (!nis) {
             alert("NIS wajib diisi!");
             nisInput.focus();
+            return;
+        }
+        if (!nama) {
+            alert("Nama lengkap wajib diisi!");
+            namaInput.focus();
             return;
         }
         if (!kelas) {
