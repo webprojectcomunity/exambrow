@@ -298,7 +298,7 @@ iframe { width: 100%; height: 100%; border: none; }
 
         <div class="hero-copy">
             <h1>Asesmen Daring</h1>
-            <p>Token ujian sudah otomatis terbaca dari barcode. Cukup lengkapi identitas Anda untuk memulai ujian.</p>
+            <p>Token ujian sudah otomatis terbaca dari barcode. Masukkan NIS untuk mengisi Nama dan Kelas secara otomatis, lalu mulai ujian.</p>
         </div>
 
         <div class="left-footer">
@@ -320,14 +320,6 @@ iframe { width: 100%; height: 100%; border: none; }
         </div>
 
         <div class="form-group">
-            <label for="nama">Nama Lengkap</label>
-            <div class="input-icon-wrap">
-                <span class="input-icon" aria-hidden="true">👤</span>
-                <input type="text" id="nama" placeholder="Masukkan Nama Lengkap" autocomplete="off">
-            </div>
-        </div>
-
-        <div class="form-group">
             <label for="nis">NIS (Nomor Induk Siswa)</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🪪</span>
@@ -336,10 +328,18 @@ iframe { width: 100%; height: 100%; border: none; }
         </div>
 
         <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <div class="input-icon-wrap">
+                <span class="input-icon" aria-hidden="true">👤</span>
+                <input type="text" id="nama" placeholder="Otomatis terisi dari NIS" autocomplete="off">
+            </div>
+        </div>
+
+        <div class="form-group">
             <label for="kelas">Kelas</label>
             <div class="input-icon-wrap">
                 <span class="input-icon" aria-hidden="true">🏫</span>
-                <input type="text" id="kelas" placeholder="Contoh: XII MIPA 1" autocomplete="off">
+                <input type="text" id="kelas" placeholder="Otomatis terisi dari NIS" autocomplete="off">
             </div>
         </div>
 
@@ -422,6 +422,8 @@ let sedangMengakhiriUjian = false;
 let sedangMenampilkanModalPelanggaran = false;
 let pelanggaranTerakhirTimestamp = 0;
 let masaJedaFullscreenSampai = 0;
+let lookupDebounceTimer = null;
+let lastLookedUpNis = "";
 
 let lebarPenuhAwal = 0;
 let tinggiPenuhAwal = 0;
@@ -477,6 +479,72 @@ function terapkanIdentitasSekolah(namaSekolah, emblemUrl) {
             box.innerHTML = "🎓";
         }
     });
+}
+
+function setAutoFillHint(textMsg, isMatch = false) {
+    let hint = document.getElementById("nisLookupHint");
+    if (!hint) {
+        const nisInput = document.getElementById("nis");
+        if (!nisInput) return;
+        hint = document.createElement("div");
+        hint.id = "nisLookupHint";
+        hint.style.fontSize = "11.5px";
+        hint.style.marginTop = "4px";
+        hint.style.fontWeight = "600";
+        nisInput.closest(".form-group").appendChild(hint);
+    }
+    hint.textContent = textMsg;
+    hint.style.color = isMatch ? "#15803d" : "#64748b";
+}
+
+async function lookupSiswaByNis(nisValue, force = false) {
+    const nis = (nisValue || "").toString().trim();
+    const namaEl = document.getElementById("nama");
+    const kelasEl = document.getElementById("kelas");
+
+    if (!nis) {
+        lastLookedUpNis = "";
+        setAutoFillHint("");
+        return;
+    }
+
+    if (!force && nis === lastLookedUpNis) return;
+    lastLookedUpNis = nis;
+
+    setAutoFillHint("Mencari NIS di database DATA_SISWA...", false);
+
+    try {
+        const res = await fetch(`${API_URL}?action=lookup_siswa&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`);
+        const data = await res.json();
+
+        if (data && data.found) {
+            if (namaEl) namaEl.value = data.nama || "";
+            if (kelasEl) kelasEl.value = data.kelas || "";
+            setAutoFillHint(`✓ Otomatis terisi dari DATA_SISWA: ${data.nama} (${data.kelas})`, true);
+            return;
+        }
+
+        // Fallback ke riwayat all_siswa jika NIS belum ada di DATA_SISWA
+        const riwayatUrl = BARCODE_TOKEN_NORM
+            ? `${API_URL}?action=all_siswa&token=${encodeURIComponent(BARCODE_TOKEN_NORM)}&_t=${Date.now()}`
+            : `${API_URL}?action=all_siswa&_t=${Date.now()}`;
+        const resRiwayat = await fetch(riwayatUrl);
+        const listRiwayat = await resRiwayat.json();
+
+        if (Array.isArray(listRiwayat)) {
+            const match = [...listRiwayat].reverse().find(r => String(r.nis || "").trim() === nis);
+            if (match && match.nama) {
+                if (namaEl) namaEl.value = match.nama || "";
+                if (kelasEl) kelasEl.value = match.kelas || "";
+                setAutoFillHint(`✓ Otomatis terisi dari riwayat ujian: ${match.nama} (${match.kelas || "-"})`, true);
+                return;
+            }
+        }
+
+        setAutoFillHint("NIS belum terdaftar di DATA_SISWA; isi Nama & Kelas manual jika perlu.", false);
+    } catch (_) {
+        setAutoFillHint("Tidak dapat memeriksa NIS otomatis saat ini.", false);
+    }
 }
 
 function mainkanSuaraBip(durasi = 400, frekuensi = 1000) {
@@ -567,7 +635,21 @@ window.addEventListener("DOMContentLoaded", function () {
         })
         .catch(() => {});
 
-    ["nama", "nis", "kelas"].forEach(id => {
+    const nisInput = document.getElementById("nis");
+    if (nisInput) {
+        nisInput.addEventListener("input", function () {
+            clearTimeout(lookupDebounceTimer);
+            lookupDebounceTimer = setTimeout(() => lookupSiswaByNis(nisInput.value), 350);
+        });
+        nisInput.addEventListener("change", function () {
+            lookupSiswaByNis(nisInput.value, true);
+        });
+        nisInput.addEventListener("blur", function () {
+            lookupSiswaByNis(nisInput.value, true);
+        });
+    }
+
+    ["nis", "nama", "kelas"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener("keydown", function (e) {
@@ -591,7 +673,7 @@ function prosesMasukDenganBarcode() {
     const kelas = document.getElementById("kelas").value.trim();
 
     if (!nama || !nis || !kelas) {
-        alert("Mohon lengkapi Nama Lengkap, NIS, dan Kelas terlebih dahulu!");
+        alert("Mohon lengkapi NIS, Nama Lengkap, dan Kelas terlebih dahulu!");
         return;
     }
 
