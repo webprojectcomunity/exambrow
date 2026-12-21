@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Import & Kelola Data Siswa (Excel)</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --success: #059669;
+  --danger: #e11d48;
+  --warning: #d97706;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  margin-bottom: 18px;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-warning { background: var(--warning); color: #fff; }
+.btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+.file-input {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.status-msg {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.search-input {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 13px;
+  min-width: 240px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: #f8fafc;
+  font-weight: 700;
+}
+
+.pill-nis {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: monospace;
+  font-weight: 700;
+}
+
+/* MODAL EDIT */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  z-index: 50;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 22px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+}
+
+.form-group { margin-bottom: 12px; }
+label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+input[type="text"] {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Import &amp; Kelola Data Siswa</h1>
+      <p>Download template Excel (NIS, Nama, Kelas), import ke sheet <strong>DATA_SISWA</strong>, serta edit atau hapus data siswa.</p>
+    </div>
+    <div class="actions-row">
+      <a href="guru.html" class="btn btn-outline">← Kembali ke Dashboard Guru</a>
+      <a href="ujian_barcode.html" target="_blank" class="btn btn-outline">Buka Ujian Barcode</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="actions-row">
+      <button type="button" class="btn btn-primary" onclick="downloadTemplateExcel()">⬇️ Download Template Excel (.xlsx)</button>
+      <input type="file" id="excelFileInput" class="file-input" accept=".xlsx,.xls,.csv" onchange="handleFileSelected(event)">
+      <button type="button" id="btnImportSimpan" class="btn btn-success" onclick="simpanImportKeSpreadsheet()" disabled>📥 Import ke Spreadsheet (0 data)</button>
+      <button type="button" class="btn btn-outline" onclick="muatMasterSiswa()">🔄 Refresh Data</button>
+    </div>
+    <div id="statusMsg" class="status-msg">Siap. Unduh template, isi NIS, Nama, Kelas secara manual, lalu pilih file untuk diimport.</div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <h3 style="margin:0;">Daftar Master Siswa (Sheet: DATA_SISWA)</h3>
+      <input type="text" id="searchInput" class="search-input" placeholder="Cari NIS, Nama, atau Kelas..." oninput="renderTabel()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NIS</th>
+            <th>Nama Siswa</th>
+            <th>Kelas</th>
+            <th>Token Ref</th>
+            <th>Update Terakhir</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySiswa">
+          <tr><td colspan="7" style="text-align:center;color:var(--muted);">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div id="editModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 style="margin:0 0 14px;">Edit Data Siswa</h3>
+    <form onsubmit="submitEditSiswa(event)">
+      <input type="hidden" id="editRow">
+      <div class="form-group">
+        <label for="editNis">NIS</label>
+        <input type="text" id="editNis" required>
+      </div>
+      <div class="form-group">
+        <label for="editNama">Nama Lengkap</label>
+        <input type="text" id="editNama" required>
+      </div>
+      <div class="form-group">
+        <label for="editKelas">Kelas</label>
+        <input type="text" id="editKelas" required>
+      </div>
+      <div class="form-group">
+        <label for="editToken">Token Referensi (Opsional)</label>
+        <input type="text" id="editToken">
+      </div>
+      <div class="actions-row" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+const SESSION_KEY = "saas_guru_session_v1";
+
+let parsedImportRows = [];
+let masterSiswaList = [];
+let guruSession = null;
+
+function getGuruId() {
+  if (guruSession && guruSession.guruId) return guruSession.guruId;
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (raw) {
+      guruSession = JSON.parse(raw);
+      return guruSession.guruId || "";
+    }
+  } catch (_) {}
+  return "";
+}
+
+function downloadTemplateExcel() {
+  const sampleData = [
+    { NIS: "246810", Nama: "Ahmad Fauzi", Kelas: "XII MIPA 1" },
+    { NIS: "246811", Nama: "Nadia Putri", Kelas: "XII MIPA 1" }
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleData, { header: ["NIS", "Nama", "Kelas"] });
+  ws["!cols"] = [{ wch: 16 }, { wch: 30 }, { wch: 18 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Template_Siswa");
+  XLSX.writeFile(wb, "template_data_siswa.xlsx");
+}
+
+function handleFileSelected(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (evt) {
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const wb = XLSX.read(data, { type: "array" });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+      parsedImportRows = jsonRows
+        .map(r => {
+          const nis = String(r.NIS ?? r.nis ?? r.Nis ?? "").trim();
+          const nama = String(r.Nama ?? r.nama ?? r.Nama_Siswa ?? r["Nama Siswa"] ?? "").trim();
+          const kelas = String(r.Kelas ?? r.kelas ?? "").trim();
+          return { nis, nama, kelas };
+        })
+        .filter(item => item.nis && item.nama && item.kelas);
+
+      const btn = document.getElementById("btnImportSimpan");
+      btn.disabled = parsedImportRows.length === 0;
+      btn.textContent = `📥 Import ke Spreadsheet (${parsedImportRows.length} data)`;
+
+      document.getElementById("statusMsg").textContent = parsedImportRows.length
+        ? `File terbaca: ${parsedImportRows.length} baris valid siap diimport.`
+        : "Tidak ada baris valid. Pastikan kolom Excel berisi NIS, Nama, dan Kelas.";
+    } catch (err) {
+      alert("Gagal membaca file Excel: " + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+async function simpanImportKeSpreadsheet() {
+  if (!parsedImportRows.length) return;
+  const btn = document.getElementById("btnImportSimpan");
+  btn.disabled = true;
+  btn.textContent = "Mengimport...";
+
+  try {
+    const body = new URLSearchParams({
+      action: "import_siswa_batch",
+      items: JSON.stringify(parsedImportRows),
+      guruPemilik: getGuruId()
+    });
+    const res = await fetch(API_URL, { method: "POST", body });
+    const data = await res.json();
+    if (!data.success) {
+      alert(data.message || "Gagal mengimport data.");
+      return;
+    }
+    document.getElementById("statusMsg").textContent = data.message;
+    parsedImportRows = [];
+    document.getElementById("excelFileInput").value = "";
+    btn.textContent = "📥 Import ke Spreadsheet (0 data)";
+    await muatMasterSiswa();
+  } catch (err) {
+    alert("Terjadi kesalahan saat import ke server.");
+  } finally {
+    btn.disabled = parsedImportRows.length === 0;
+  }
+}
+
+async function muatMasterSiswa() {
+  const tbody = document.getElementById("tbodySiswa");
+  try {
+    const res = await fetch(`${API_URL}?action=master_siswa_list&_t=${Date.now()}`);
+    const list = await res.json();
+    masterSiswaList = Array.isArray(list) ? list : [];
+    renderTabel();
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--danger);">Gagal memuat data siswa.</td></tr>`;
+  }
+}
+
+function renderTabel() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const tbody = document.getElementById("tbodySiswa");
+
+  const filtered = masterSiswaList.filter(item => {
+    if (!q) return true;
+    return [item.nis, item.nama, item.kelas, item.token]
+      .some(v => (v || "").toString().toLowerCase().includes(q));
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data siswa di sheet DATA_SISWA.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((item, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><span class="pill-nis">${item.nis}</span></td>
+      <td><strong>${item.nama}</strong></td>
+      <td>${item.kelas}</td>
+      <td>${item.token || "-"}</td>
+      <td>${item.updatedAt || "-"}</td>
+      <td>
+        <button type="button" class="btn btn-warning btn-sm" onclick="openEditModal(${item.row})">Edit</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="hapusMasterSiswa(${item.row}, '${item.nis}')">Hapus</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function openEditModal(row) {
+  const item = masterSiswaList.find(r => r.row === row);
+  if (!item) return;
+  document.getElementById("editRow").value = item.row;
+  document.getElementById("editNis").value = item.nis;
+  document.getElementById("editNama").value = item.nama;
+  document.getElementById("editKelas").value = item.kelas;
+  document.getElementById("editToken").value = item.token || "";
+  document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditModal() {
+  document.getElementById("editModal").style.display = "none";
+}
+
+async function submitEditSiswa(e) {
+  e.preventDefault();
+  const body = new URLSearchParams({
+    action: "master_siswa_update",
+    row: document.getElementById("editRow").value,
+    nis: document.getElementById("editNis").value.trim(),
+    nama: document.getElementById("editNama").value.trim(),
+    kelas: document.getElementById("editKelas").value.trim(),
+    token: document.getElementById("editToken").value.trim(),
+    guruPemilik: getGuruId()
+  });
+
+  try {
+    const res = await fetch(API_URL, { method: "POST", body });
+    const txt = await res.text();
+    if (!txt.includes("SUCCESS")) {
+      alert(txt || "Gagal memperbarui data.");
+      return;
+    }
+    closeEditModal();
+    await muatMasterSiswa();
+  } catch (err) {
+    alert("Kesalahan jaringan saat update.");
+  }
+}
+
+async function hapusMasterSiswa(row, nis) {
+  if (!confirm(`Hapus data siswa NIS ${nis}?`)) return;
+  try {
+    const body = new URLSearchParams({ action: "master_siswa_delete", row: String(row) });
+    const res = await fetch(API_URL, { method: "POST", body });
+    const txt = await res.text();
+    if (!txt.includes("SUCCESS")) {
+      alert(txt || "Gagal menghapus data.");
+      return;
+    }
+    await muatMasterSiswa();
+  } catch (err) {
+    alert("Kesalahan jaringan saat hapus.");
+  }
+}
+
+window.addEventListener("DOMContentLoaded", muatMasterSiswa);
+</script>
+</body>
+</html>
