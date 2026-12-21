@@ -214,10 +214,12 @@
             color: #115e59;
         }
 
-        .source-note {
-            font-size: 11.5px;
-            color: #64748b;
-            margin-bottom: 10px;
+        .status-msg {
+            margin-top: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0f766e;
+            min-height: 18px;
         }
     </style>
 </head>
@@ -225,7 +227,7 @@
 
 <div class="container">
     <div class="top-nav">
-        <span class="mini-badge" id="sheetBadge">Database Sheet: GURU_AKUN (Akun Guru)</span>
+        <span class="mini-badge">Database Sheet: GURU_AKUN</span>
         <div class="nav-tabs">
             <a href="siswa.html" class="nav-link-btn nav-ujian">📝 Data Ujian</a>
             <a href="admin_tampilan.html" class="nav-link-btn nav-tampilan">🎨 Kelola Tampilan</a>
@@ -234,7 +236,6 @@
     </div>
 
     <h2>Kelola Akun Guru (Sheet GURU_AKUN)</h2>
-    <p class="source-note" id="sourceNote">Menampilkan data akun dari sheet <strong>GURU_AKUN</strong> (Username, Email, Nama Guru, Password, Tanggal Daftar).</p>
 
     <div class="form-card">
         <div class="row-inputs">
@@ -264,6 +265,7 @@
 
         <button type="button" class="save-btn" id="btnSimpanGuru" onclick="simpanAkunGuru()">Simpan Akun Guru</button>
         <button type="button" class="cancel-btn" id="btnBatalGuru" onclick="resetFormGuru()">Batal Edit</button>
+        <div class="status-msg" id="statusMsg"></div>
     </div>
 
     <div class="toolbar-search">
@@ -297,7 +299,6 @@ const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV
 let editRowGuru = null;
 let allGuruList = [];
 let revealedRows = {};
-let activeMode = "guru_akun"; // "guru_akun" | "guru_auth_fallback"
 
 function escapeHtml(str) {
     return String(str || "")
@@ -309,11 +310,22 @@ function escapeHtml(str) {
 }
 
 function encodeB64(val) {
-    return btoa(encodeURIComponent(val || ""));
+    const bytes = new TextEncoder().encode(String(val || ""));
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
 }
 
 function decodeB64(b64) {
-    return b64 ? decodeURIComponent(atob(b64)) : "";
+    if (!b64) return "";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
 }
 
 function formatTanggalIndo(rawDate) {
@@ -327,6 +339,13 @@ function formatTanggalIndo(rawDate) {
         hour: "2-digit",
         minute: "2-digit"
     });
+}
+
+function setStatusMsg(msg, isError = false) {
+    const el = document.getElementById("statusMsg");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.style.color = isError ? "#dc2626" : "#0f766e";
 }
 
 function toggleInputPassword() {
@@ -359,57 +378,29 @@ async function kirimPostAppsScript(payload) {
     }
 }
 
-function normalisasiItemGuruAkun(item, idx) {
-    return {
-        row: Number(item.row) || (idx + 2),
-        username: String(item.username || item.token || "").trim(),
-        email: String(item.email || "").trim(),
-        namaGuru: String(item.namaGuru || item.nama || "").trim(),
-        password: item.password == null ? "" : String(item.password),
-        tanggalDaftar: item.tanggalDaftar || item.tanggal || ""
-    };
-}
-
 async function loadAllDataGuru() {
     const tbody = document.getElementById("tableGuruBody");
-    const note = document.getElementById("sourceNote");
     if (!tbody) return;
 
     try {
         const res = await fetch(`${API_URL}?action=all_guru_akun&_t=${Date.now()}`);
         const data = await res.json();
 
-        if (Array.isArray(data)) {
-            activeMode = "guru_akun";
-            allGuruList = data.map(normalisasiItemGuruAkun);
-            if (note) {
-                note.innerHTML = 'Menampilkan data akun dari sheet <strong>GURU_AKUN</strong> (Username, Email, Nama Guru, Password, Tanggal Daftar).';
-            }
-            renderTabelGuru();
+        if (!Array.isArray(data)) {
+            tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml((data && data.error) || "Endpoint all_guru_akun belum tersedia di kode.gs.")}</td></tr>`;
             return;
         }
 
-        // Fallback jika Apps Script belum punya action all_guru_akun
-        const resFallback = await fetch(`${API_URL}?action=all_guru&_t=${Date.now()}`);
-        const dataFallback = await resFallback.json();
-        if (Array.isArray(dataFallback)) {
-            activeMode = "guru_auth_fallback";
-            allGuruList = dataFallback.map((item, idx) => ({
-                row: Number(item.row) || (idx + 2),
-                username: String(item.token || "").trim(),
-                email: "-",
-                namaGuru: String(item.namaGuru || "").trim(),
-                password: item.password == null ? "" : String(item.password),
-                tanggalDaftar: item.tanggalDaftar || ""
-            }));
-            if (note) {
-                note.innerHTML = 'Endpoint <code>all_guru_akun</code> belum tersedia di <code>code.gs</code>; sementara menampilkan <strong>GURU_AUTH</strong>. Tambahkan handler <code>GURU_AKUN</code> di <code>code.gs</code> untuk CRUD penuh.';
-            }
-            renderTabelGuru();
-            return;
-        }
+        allGuruList = data.map((item, idx) => ({
+            row: Number(item.row) || (idx + 2),
+            username: String(item.username || "").trim(),
+            email: String(item.email || "").trim(),
+            namaGuru: String(item.namaGuru || "").trim(),
+            password: item.password == null ? "" : String(item.password),
+            tanggalDaftar: item.tanggalDaftar || ""
+        }));
 
-        tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml((data && data.error) || "Format data tidak dikenali.")}</td></tr>`;
+        renderTabelGuru();
     } catch (err) {
         console.error(err);
         tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AKUN.</td></tr>`;
@@ -485,58 +476,58 @@ async function simpanAkunGuru() {
 
     btnSimpan.disabled = true;
     btnSimpan.innerText = "Memproses...";
+    setStatusMsg("Menyimpan data ke sheet GURU_AKUN...");
 
-    const payload = activeMode === "guru_auth_fallback"
-        ? {
-            action: isEditing ? "guru_update" : "guru_add",
-            token: username || email,
-            namaGuru: namaGuru,
-            password: password,
-            ...(isEditing ? { row: editRowGuru } : {})
-        }
-        : {
-            action: isEditing ? "guru_akun_update" : "guru_akun_register",
-            username: username || email,
-            email: email,
-            namaGuru: namaGuru,
-            password: password,
-            ...(isEditing ? { row: editRowGuru } : {})
-        };
+    const payload = {
+        action: isEditing ? "guru_akun_update" : "guru_akun_register",
+        username: username || email,
+        email: email,
+        namaGuru: namaGuru,
+        password: password,
+        ...(isEditing ? { row: editRowGuru } : {})
+    };
 
     try {
         const resp = await kirimPostAppsScript(payload);
 
         if (!resp.opaque && resp.text) {
             if (resp.text.startsWith("ERROR")) {
+                setStatusMsg("Respon Server: " + resp.text, true);
                 alert("Respon Server: " + resp.text);
                 return;
             }
             try {
                 const parsed = JSON.parse(resp.text);
                 if (parsed && parsed.success === false) {
-                    alert(parsed.message || "Gagal menyimpan akun guru.");
+                    const errMsg = parsed.message || "Gagal menyimpan akun guru.";
+                    setStatusMsg(errMsg, true);
+                    alert(errMsg);
                     return;
                 }
             } catch (_) {}
         }
 
-        alert(isEditing ? "Data akun guru berhasil diperbarui!" : "Akun guru baru berhasil disimpan ke sheet GURU_AKUN!");
+        const okMsg = isEditing
+            ? "Data akun guru berhasil diperbarui di GURU_AKUN!"
+            : "Akun guru baru berhasil disimpan ke sheet GURU_AKUN!";
+        setStatusMsg(okMsg);
+        alert(okMsg);
         resetFormGuru();
         setTimeout(loadAllDataGuru, 900);
     } catch (err) {
         console.error(err);
+        setStatusMsg("Terjadi gangguan jaringan saat menyimpan akun guru.", true);
         alert("Terjadi gangguan jaringan saat menyimpan akun guru.");
     } finally {
         btnSimpan.disabled = false;
-        btnSimpan.innerText = "Simpan Akun Guru";
+        btnSimpan.innerText = editRowGuru ? `Update Akun Guru (Baris Sheet ${editRowGuru})` : "Simpan Akun Guru";
     }
 }
 
 function masukModeEditGuru(row, userB64, emailB64, namaB64, passB64) {
     editRowGuru = row;
     document.getElementById("usernameGuru").value = decodeB64(userB64);
-    const emailVal = decodeB64(emailB64);
-    document.getElementById("emailGuru").value = emailVal === "-" ? "" : emailVal;
+    document.getElementById("emailGuru").value = decodeB64(emailB64);
     document.getElementById("namaGuru").value = decodeB64(namaB64);
     document.getElementById("passwordGuru").value = decodeB64(passB64);
 
@@ -546,6 +537,7 @@ function masukModeEditGuru(row, userB64, emailB64, namaB64, passB64) {
     btnSimpan.style.color = "#0f172a";
 
     document.getElementById("btnBatalGuru").style.display = "block";
+    setStatusMsg(`Mode edit aktif untuk baris sheet #${row}.`);
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -554,20 +546,27 @@ async function hapusAkunGuru(row, namaB64, userB64) {
     const username = decodeB64(userB64);
     if (!confirm(`Hapus akun guru "${nama}" (${username}) secara permanen dari GURU_AKUN?`)) return;
 
+    setStatusMsg("Menghapus akun guru...");
+
     try {
-        const action = activeMode === "guru_auth_fallback" ? "guru_delete" : "guru_akun_delete";
-        const resp = await kirimPostAppsScript({ action, row });
+        const resp = await kirimPostAppsScript({
+            action: "guru_akun_delete",
+            row: row
+        });
 
         if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
+            setStatusMsg("Gagal menghapus akun guru: " + resp.text, true);
             alert("Gagal menghapus akun guru: " + resp.text);
             return;
         }
 
+        setStatusMsg("Akun guru berhasil dihapus.");
         alert("Akun guru berhasil dihapus.");
         if (editRowGuru === row) resetFormGuru();
         setTimeout(loadAllDataGuru, 900);
     } catch (err) {
         console.error(err);
+        setStatusMsg("Gagal terhubung ke server.", true);
         alert("Gagal terhubung ke server.");
     }
 }
