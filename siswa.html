@@ -27,7 +27,7 @@
                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
                     <i class="fa-solid fa-magnifying-glass text-sm"></i>
                 </span>
-                <input id="cari" type="text" oninput="jalankanFilter()" class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" placeholder="Cari nama, Kelas atau NIS siswa...">
+                <input id="cari" type="text" oninput="jalankanFilter()" class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" placeholder="Cari nama, Kelas, NIS atau Mata Pelajaran...">
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
@@ -59,12 +59,13 @@
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200/60 overflow-hidden">
             <div class="overflow-x-auto block w-full whitespace-nowrap">
-                <table class="w-full text-left border-collapse min-w-[800px]">
+                <table class="w-full text-left border-collapse min-w-[920px]">
                     <thead class="bg-slate-800 text-white text-xs uppercase tracking-wider">
                         <tr>
                             <th class="p-3 pl-4">Nama Siswa</th>
                             <th class="p-3 w-32">NIS</th>
                             <th class="p-3 w-28">Kelas</th>
+                            <th class="p-3 w-44">Mata Pelajaran</th>
                             <th class="p-3 w-32">Status</th>
                             <th class="p-3">Catatan</th>
                             <th class="p-3 w-32">Sisa Waktu</th>
@@ -73,7 +74,7 @@
                     </thead>
                     <tbody id="tabel" class="text-xs sm:text-sm text-slate-700 divide-y divide-slate-100">
                         <tr>
-                            <td colspan="7" class="text-center py-10 text-slate-400 whitespace-normal">
+                            <td colspan="8" class="text-center py-10 text-slate-400 whitespace-normal">
                                 <i class="fa-solid fa-spinner fa-spin mr-2 text-lg"></i>Menghubungkan ke API Google Sheets...
                             </td>
                         </tr>
@@ -87,6 +88,7 @@
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
         let databaseSiswa = [];
+        let mapelByToken = {};
         let ACTIVE_GURU_TOKEN = "";
         let IS_ADMIN_VIEW = false;
 
@@ -170,6 +172,32 @@
             }
         }
 
+        async function muatMapelSetting() {
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=all&_t=${Date.now()}`);
+                const list = await res.json();
+                if (!Array.isArray(list)) return;
+
+                const nextMap = {};
+                list.forEach(item => {
+                    const tokNorm = normalizeToken(item.token || "");
+                    const mapel = (item.mapel || "").toString().trim();
+                    if (tokNorm && mapel) {
+                        nextMap[tokNorm] = mapel;
+                    }
+                });
+                mapelByToken = nextMap;
+            } catch (err) {
+                console.warn("Gagal memuat daftar mapel dari SETTING:", err);
+            }
+        }
+
+        function getMapelSiswa(siswa) {
+            if (siswa.mapel) return String(siswa.mapel).trim();
+            const tokNorm = normalizeToken(siswa.token || "");
+            return mapelByToken[tokNorm] || "-";
+        }
+
         function populateKelasFilter(data) {
             const selectKelas = document.getElementById("kelas");
             if (!selectKelas) return;
@@ -202,7 +230,7 @@
             const tbody = document.getElementById("tabel");
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="text-center py-10 text-slate-400 whitespace-normal">
+                    <td colspan="8" class="text-center py-10 text-slate-400 whitespace-normal">
                         <i class="fa-solid fa-spinner fa-spin mr-2 text-indigo-500"></i>Memuat data terbaru dari server...
                     </td>
                 </tr>
@@ -212,13 +240,18 @@
                 const tokenQuery = (!IS_ADMIN_VIEW && ACTIVE_GURU_TOKEN)
                     ? `&token=${encodeURIComponent(ACTIVE_GURU_TOKEN)}`
                     : "";
-                const response = await fetch(`${WEB_APP_URL}?action=all_siswa${tokenQuery}`);
+
+                const [, response] = await Promise.all([
+                    muatMapelSetting(),
+                    fetch(`${WEB_APP_URL}?action=all_siswa${tokenQuery}&_t=${Date.now()}`)
+                ]);
+
                 const data = await response.json();
 
                 if (data.error) {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="7" class="text-center text-rose-500 font-medium py-10 whitespace-normal">
+                            <td colspan="8" class="text-center text-rose-500 font-medium py-10 whitespace-normal">
                                 <i class="fa-solid fa-circle-exclamation mr-1"></i> ${escapeHtml(data.error)}
                             </td>
                         </tr>
@@ -226,7 +259,11 @@
                     return;
                 }
 
-                databaseSiswa = Array.isArray(data) ? data : [];
+                databaseSiswa = (Array.isArray(data) ? data : []).map(siswa => ({
+                    ...siswa,
+                    mapel: getMapelSiswa(siswa)
+                }));
+
                 populateKelasFilter(databaseSiswa);
                 jalankanFilter();
 
@@ -234,7 +271,7 @@
                 console.error(err);
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="text-center text-rose-500 font-medium py-10 whitespace-normal">
+                        <td colspan="8" class="text-center text-rose-500 font-medium py-10 whitespace-normal">
                             <i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal menghubungi server backend.
                         </td>
                     </tr>
@@ -249,7 +286,7 @@
             if (!data || data.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="text-center py-10 text-slate-400 whitespace-normal">
+                        <td colspan="8" class="text-center py-10 text-slate-400 whitespace-normal">
                             <i class="fa-solid fa-folder-open mr-1"></i> Tidak ada data siswa ditemukan untuk filter ini.
                         </td>
                     </tr>
@@ -265,6 +302,7 @@
                 const safeNama = escapeHtml(siswa.nama || "-");
                 const safeNis = escapeHtml(siswa.nis || "-");
                 const safeKelas = escapeHtml(siswa.kelas || "-");
+                const safeMapel = escapeHtml(siswa.mapel || "-");
                 const safeCatatan = escapeHtml(siswa.catatan || "-");
                 const safeSisa = escapeHtml(siswa.sisa_waktu || "-");
                 const argNama = encodeURIComponent(siswa.nama || "");
@@ -275,6 +313,7 @@
                     <td class="p-3 pl-4 font-bold text-slate-800 whitespace-normal min-w-[180px]">${safeNama}</td>
                     <td class="p-3 font-mono text-slate-600">${safeNis}</td>
                     <td class="p-3 font-medium text-slate-600">${safeKelas}</td>
+                    <td class="p-3 font-medium text-indigo-700 whitespace-normal min-w-[150px]">${safeMapel}</td>
                     <td class="p-3">${statusBadge}</td>
                     <td class="p-3 text-xs text-slate-500 whitespace-normal min-w-[150px]">${safeCatatan}</td>
                     <td class="p-3 font-semibold text-amber-600">${safeSisa}</td>
@@ -308,11 +347,13 @@
                 const namaSiswa = (siswa.nama || "").toLowerCase();
                 const nisSiswa = (siswa.nis || "").toLowerCase();
                 const kelasSiswa = (siswa.kelas || "").toString().trim().toLowerCase();
+                const mapelSiswa = (siswa.mapel || "").toLowerCase();
                 const statusSiswa = siswa.status || "";
 
                 const cocokKeyword = namaSiswa.includes(keyword) ||
                                      nisSiswa.includes(keyword) ||
-                                     kelasSiswa.includes(keyword);
+                                     kelasSiswa.includes(keyword) ||
+                                     mapelSiswa.includes(keyword);
 
                 const cocokKelas = kelasTarget === "" || kelasSiswa === kelasTarget;
                 const cocokStatus = statusTarget === "" || statusSiswa === statusTarget;
