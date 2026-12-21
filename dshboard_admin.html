@@ -206,6 +206,9 @@
         <button type="button" class="mod-btn" id="btn-siswa.html" onclick="bukaModul('siswa.html')">
             🎓 Monitoring Siswa (siswa.html)
         </button>
+        <button type="button" class="mod-btn" id="btn-import_siswa.html.html" onclick="bukaModul('import_siswa.html.html')">
+            📥 Input Siswa (import_siswa.html.html)
+        </button>
     </div>
 
     <div class="frame-tools">
@@ -223,7 +226,13 @@
 <script>
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
-const ALLOWED_MODULES = ["Admin.html", "admin_guru.html", "admin_tampilan.html", "siswa.html"];
+const ALLOWED_MODULES = [
+    "Admin.html",
+    "admin_guru.html",
+    "admin_tampilan.html",
+    "siswa.html",
+    "import_siswa.html.html"
+];
 
 // 1. CEK SESI LOGIN ADMIN (WAJIB LOGIN)
 (function enforceAdminSession() {
