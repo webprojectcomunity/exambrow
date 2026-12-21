@@ -5,234 +5,497 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Dashboard Admin Terpadu - Portal Ujian</title>
     <style>
+        :root {
+            --bg-canvas: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border-hairline: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-soft: #eff6ff;
+            --accent-text: #1d4ed8;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --success-dot: #10b981;
+            --sidebar-w: 256px;
+            --topbar-h: 60px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
         * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: #f1f5f9;
+
+        html, body {
+            height: 100%;
             margin: 0;
             padding: 0;
-            min-height: 100vh;
+        }
+
+        body {
+            font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* SIDEBAR (CLEAN FLAT SAAS) */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-hairline);
             display: flex;
             flex-direction: column;
-            color: #0f172a;
+            z-index: 120;
+            transition: transform 0.22s ease;
         }
 
-        /* TOP NAVBAR */
-        .topbar {
-            background: #0f172a;
-            color: #ffffff;
-            padding: 12px 20px;
+        .sidebar-brand {
+            height: var(--topbar-h);
+            padding: 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            gap: 11px;
         }
 
-        .brand-area {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #2563eb, #0d9488);
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid #bfdbfe;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
-            font-weight: bold;
-        }
-        .brand-title h1 {
-            margin: 0;
             font-size: 16px;
             font-weight: 700;
-        }
-        .brand-title span {
-            font-size: 11.5px;
-            color: #94a3b8;
+            flex-shrink: 0;
         }
 
-        .user-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+        .brand-text {
+            min-width: 0;
         }
-        .admin-pill {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #e2e8f0;
-        }
-        .logout-btn {
-            background: #dc2626;
-            color: #ffffff;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 12.5px;
+
+        .brand-text strong {
+            display: block;
+            font-size: 14px;
             font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s ease;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .logout-btn:hover { background: #b91c1c; }
 
-        /* MODULE MENU TABS */
-        .module-bar {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 12px 20px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
+        .brand-text small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .nav-section {
+            padding: 16px 12px 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
         }
 
         .module-tabs {
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            flex-direction: column;
+            gap: 3px;
+            padding: 0 10px;
+            flex: 1;
+            overflow-y: auto;
         }
 
         .mod-btn {
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #334155;
-            padding: 9px 14px;
-            border-radius: 9px;
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
             font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .mod-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .mod-btn.active {
+            background: var(--accent-soft);
+            border-color: #dbeafe;
+            color: var(--accent-text);
             font-weight: 700;
+        }
+
+        .mod-icon {
+            font-size: 15px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .mod-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .mod-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mod-file {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .mod-btn.active .mod-file {
+            color: var(--accent);
+            opacity: 0.85;
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border-hairline);
+            background: var(--bg-canvas);
+        }
+
+        .session-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-dot);
+            flex-shrink: 0;
+        }
+
+        .admin-pill {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* MAIN SHELL */
+        .main-shell {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height: var(--topbar-h);
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-hairline);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .drawer-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            min-width: 0;
+        }
+
+        .breadcrumb-root {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .breadcrumb-sep {
+            color: var(--border-strong);
+        }
+
+        .breadcrumb-current {
+            color: var(--text-primary);
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .tool-link {
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
-        }
-        .mod-btn:hover {
-            background: #e2e8f0;
-        }
-        .mod-btn.active {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .frame-tools {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .tool-link:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
         }
-        .tool-link {
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
-            color: #334155;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            padding: 7px 11px;
-            border-radius: 7px;
+
+        .logout-btn {
+            background: var(--bg-surface);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .tool-link:hover { background: #e2e8f0; }
 
-        /* MAIN WORKSPACE */
+        .logout-btn:hover {
+            background: var(--danger-soft);
+        }
+
+        /* WORKSPACE & IFRAME */
         .workspace {
             flex: 1;
+            min-height: 0;
+            padding: 16px 20px 20px;
             display: flex;
-            flex-direction: column;
-            padding: 14px 20px 20px 20px;
         }
 
         .frame-wrapper {
             flex: 1;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
+            min-height: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
             overflow: hidden;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-            min-height: calc(100vh - 155px);
             display: flex;
         }
 
         iframe {
             width: 100%;
             height: 100%;
-            min-height: calc(100vh - 155px);
             border: none;
             display: block;
+        }
+
+        /* MOBILE DRAWER BACKDROP */
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            z-index: 110;
+        }
+
+        @media (max-width: 900px) {
+            .drawer-toggle {
+                display: inline-flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+            }
+
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            body.sidebar-open .drawer-backdrop {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .workspace {
+                padding: 12px;
+            }
+
+            .tool-link span.btn-text,
+            .logout-btn span.btn-text {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand-area">
-        <div class="brand-icon">🛡️</div>
-        <div class="brand-title">
-            <h1>Dashboard Administrator Terpadu</h1>
-            <span>Manajemen Ujian, Akun Guru, Tampilan &amp; Monitoring Siswa</span>
+<div class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
+
+<aside class="sidebar" aria-label="Navigasi Modul Admin">
+    <div class="sidebar-brand">
+        <div class="brand-mark">🛡️</div>
+        <div class="brand-text">
+            <strong>ExamAdmin Cloud</strong>
+            <small>Portal Ujian Terpadu</small>
         </div>
     </div>
 
-    <div class="user-controls">
-        <span class="admin-pill" id="adminSessionBadge">👤 Memuat sesi...</span>
-        <button type="button" class="logout-btn" onclick="logoutAdmin()">🚪 Logout</button>
-    </div>
-</header>
+    <div class="nav-section">Modul Utama</div>
 
-<nav class="module-bar">
-    <div class="module-tabs">
+    <nav class="module-tabs">
         <button type="button" class="mod-btn active" id="btn-Admin.html" onclick="bukaModul('Admin.html')">
-            📝 Kelola Ujian (Admin.html)
+            <span class="mod-icon">📝</span>
+            <span class="mod-meta">
+                <span class="mod-label">Kelola Ujian</span>
+                <span class="mod-file">Admin.html</span>
+            </span>
         </button>
+
         <button type="button" class="mod-btn" id="btn-admin_guru.html" onclick="bukaModul('admin_guru.html')">
-            👨‍🏫 Akun Guru (admin_guru.html)
+            <span class="mod-icon">👨‍🏫</span>
+            <span class="mod-meta">
+                <span class="mod-label">Akun Guru</span>
+                <span class="mod-file">admin_guru.html</span>
+            </span>
         </button>
+
         <button type="button" class="mod-btn" id="btn-admin_tampilan.html" onclick="bukaModul('admin_tampilan.html')">
-            🎨 Kelola Tampilan (admin_tampilan.html)
+            <span class="mod-icon">🎨</span>
+            <span class="mod-meta">
+                <span class="mod-label">Kelola Tampilan</span>
+                <span class="mod-file">admin_tampilan.html</span>
+            </span>
         </button>
+
         <button type="button" class="mod-btn" id="btn-siswa.html" onclick="bukaModul('siswa.html')">
-            🎓 Monitoring Siswa (siswa.html)
+            <span class="mod-icon">🎓</span>
+            <span class="mod-meta">
+                <span class="mod-label">Monitoring Siswa</span>
+                <span class="mod-file">siswa.html</span>
+            </span>
         </button>
-        <button type="button" class="mod-btn" id="btn-import_siswa.html.html" onclick="bukaModul('import_siswa.html.html')">
-            📥 Input Siswa (import_siswa.html.html)
-        </button>
-    </div>
+    </nav>
 
-    <div class="frame-tools">
-        <button type="button" class="tool-link" onclick="reloadModulAktif()">🔄 Muat Ulang</button>
-        <a id="openNewTabLink" href="Admin.html" target="_blank" class="tool-link">↗️ Buka Tab Baru</a>
+    <div class="sidebar-footer">
+        <div class="session-card">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="admin-pill" id="adminSessionBadge">Memuat sesi...</span>
+        </div>
     </div>
-</nav>
+</aside>
 
-<main class="workspace">
-    <div class="frame-wrapper">
-        <iframe id="moduleFrame" src="Admin.html" title="Panel Modul Admin"></iframe>
-    </div>
-</main>
+<div class="main-shell">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="drawer-toggle" aria-label="Buka menu navigasi" onclick="toggleSidebar()">☰</button>
+            <div class="breadcrumb">
+                <span class="breadcrumb-root">Dashboard</span>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-current" id="activeBreadcrumb">Kelola Ujian</span>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <button type="button" class="tool-link" onclick="reloadModulAktif()" title="Muat ulang modul">
+                <span>🔄</span><span class="btn-text">Muat Ulang</span>
+            </button>
+            <a id="openNewTabLink" href="Admin.html" target="_blank" class="tool-link" title="Buka di tab baru">
+                <span>↗️</span><span class="btn-text">Tab Baru</span>
+            </a>
+            <button type="button" class="logout-btn" onclick="logoutAdmin()" title="Keluar dari sesi admin">
+                <span>🚪</span><span class="btn-text">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <div class="frame-wrapper">
+            <iframe id="moduleFrame" src="Admin.html" title="Panel Modul Admin"></iframe>
+        </div>
+    </main>
+</div>
 
 <script>
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
-const ALLOWED_MODULES = [
-    "Admin.html",
-    "admin_guru.html",
-    "admin_tampilan.html",
-    "siswa.html",
-    "import_siswa.html.html"
-];
+const ALLOWED_MODULES = ["Admin.html", "admin_guru.html", "admin_tampilan.html", "siswa.html"];
+const MODULE_LABELS = {
+    "Admin.html": "Kelola Ujian",
+    "admin_guru.html": "Akun Guru",
+    "admin_tampilan.html": "Kelola Tampilan",
+    "siswa.html": "Monitoring Siswa"
+};
 
 // 1. CEK SESI LOGIN ADMIN (WAJIB LOGIN)
 (function enforceAdminSession() {
@@ -249,11 +512,19 @@ const ALLOWED_MODULES = [
         }
 
         const badge = document.getElementById("adminSessionBadge");
-        badge.textContent = `👤 ${session.nama || session.username} (Admin Aktif)`;
+        badge.textContent = `${session.nama || session.username} · Admin`;
     } catch (e) {
         window.location.replace("login_admin.html");
     }
 })();
+
+function toggleSidebar(forceState) {
+    if (typeof forceState === "boolean") {
+        document.body.classList.toggle("sidebar-open", forceState);
+        return;
+    }
+    document.body.classList.toggle("sidebar-open");
+}
 
 function bersihkanSisaTokenGuru() {
     try {
@@ -275,10 +546,14 @@ function bukaModul(fileName) {
 
     const frame = document.getElementById("moduleFrame");
     const newTabLink = document.getElementById("openNewTabLink");
+    const breadcrumb = document.getElementById("activeBreadcrumb");
     const targetUrl = getModuleUrl(fileName);
 
     frame.src = targetUrl;
     newTabLink.href = targetUrl;
+    if (breadcrumb) {
+        breadcrumb.textContent = MODULE_LABELS[fileName] || fileName;
+    }
     sessionStorage.setItem(LAST_MODULE_KEY, fileName);
 
     ALLOWED_MODULES.forEach(mod => {
@@ -287,6 +562,8 @@ function bukaModul(fileName) {
             btn.classList.toggle("active", mod === fileName);
         }
     });
+
+    toggleSidebar(false);
 }
 
 function reloadModulAktif() {
