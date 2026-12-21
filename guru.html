@@ -439,7 +439,7 @@ th {
         <label for="regPass">Password (min. 4 karakter)</label>
         <input type="password" id="regPass" minlength="4" required>
       </div>
-      <button type="submit" id="btnRegister" class="btn btn-primary" style="width:100%;">Daftar & Masuk</button>
+      <button type="submit" id="btnRegister" class="btn btn-primary" style="width:100%;">Daftar &amp; Masuk</button>
     </form>
   </div>
 </div>
@@ -479,7 +479,7 @@ th {
         <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
         <div>
           <h1 id="pageTitle" class="page-title">Dashboard Utama</h1>
-          <p id="pageSub" class="page-sub">Grafik indikator kecurangan & rincian penyelesaian berdasarkan mapel terafiliasi.</p>
+          <p id="pageSub" class="page-sub">Grafik indikator kecurangan &amp; rincian penyelesaian berdasarkan mapel terafiliasi.</p>
         </div>
       </div>
       <button type="button" class="btn btn-outline" onclick="refreshActiveView()">🔄 Sinkronkan Data</button>
@@ -528,7 +528,7 @@ th {
           </div>
         </div>
         <div class="card">
-          <h3 style="margin:0 0 14px;font-size:15px;">Rincian Penyelesaian & Kecurangan</h3>
+          <h3 style="margin:0 0 14px;font-size:15px;">Rincian Penyelesaian &amp; Kecurangan</h3>
           <div class="chart-box">
             <canvas id="barSesiChart"></canvas>
           </div>
@@ -539,7 +539,7 @@ th {
     <!-- 2. PENGATURAN UJIAN (KELOLA MAPEL, LINK UJIAN & BARCODE) -->
     <section id="view-pengaturan" class="view-panel">
       <div class="card">
-        <h3 style="margin:0 0 16px;">Kelola Mapel, Link Ujian & Barcode</h3>
+        <h3 style="margin:0 0 16px;">Kelola Mapel, Link Ujian &amp; Barcode</h3>
         <div class="grid-2">
           <form id="formMapel" onsubmit="simpanMapel(event)">
             <div class="form-group">
@@ -562,17 +562,18 @@ th {
               <label for="inputLink">Link Ujian (Google Form / LMS)</label>
               <input type="url" id="inputLink" placeholder="https://docs.google.com/forms/..." required>
             </div>
-            <button type="submit" id="btnSimpanMapel" class="btn btn-success" style="width:100%;">💾 Simpan Mapel & Aktifkan Barcode</button>
+            <button type="submit" id="btnSimpanMapel" class="btn btn-success" style="width:100%;">💾 Simpan Mapel &amp; Aktifkan Barcode</button>
           </form>
 
           <div class="barcode-preview">
-            <strong style="font-size:14px;">Pratinjau Barcode & QR Code</strong>
+            <strong style="font-size:14px;">Pratinjau Barcode &amp; QR Code</strong>
             <p style="font-size:12px;color:var(--muted);margin:4px 0 10px;">Mengarah ke halaman scan barcode dengan parameter <code>?token=</code>.</p>
             <div id="previewQr" style="display:flex;justify-content:center;margin:10px auto;"></div>
             <svg id="previewBarcode" style="max-width:100%;height:auto;"></svg>
             <div id="previewUrl" class="url-box">Token belum diisi</div>
-            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="downloadBarcodePng()">⬇️ Unduh PNG</button>
+            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadTokenJpg(document.getElementById('inputToken').value, document.getElementById('inputMapel').value, document.getElementById('inputDurasi').value)">⬇️ Unduh JPG</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="shareTokenWhatsApp(document.getElementById('inputToken').value, document.getElementById('inputMapel').value, document.getElementById('inputDurasi').value)">📲 Share WA</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak</button>
             </div>
           </div>
@@ -866,6 +867,8 @@ function renderMapelTable() {
     const scanUrl = getScanUrl(tok);
     const qrId = `qr_row_${idx}`;
     const barId = `bar_row_${idx}`;
+    const safeMapel = encodeURIComponent(item.mapel || "");
+    const safeDurasi = encodeURIComponent(item.durasi || "");
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -877,6 +880,10 @@ function renderMapelTable() {
         <div id="${qrId}"></div>
         <svg id="${barId}"></svg>
         <div style="font-size:11px;"><a href="${scanUrl}" target="_blank" rel="noopener noreferrer">Scan Link</a></div>
+        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="downloadTokenJpg('${tok}', decodeURIComponent('${safeMapel}'), decodeURIComponent('${safeDurasi}'))">JPG</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="shareTokenWhatsApp('${tok}', decodeURIComponent('${safeMapel}'), decodeURIComponent('${safeDurasi}'))">WA</button>
+        </div>
       </td>
       <td>
         <button type="button" class="btn btn-danger btn-sm" onclick="hapusMapel(${item.row})">Hapus</button>
@@ -923,28 +930,103 @@ function updateBarcodePreview() {
   }
 }
 
-function downloadBarcodePng() {
-  const svg = document.getElementById("previewBarcode");
-  if (!svg || !svg.innerHTML.trim()) {
-    alert("Masukkan token terlebih dahulu.");
+function buatCanvasKartuToken(token, mapel, durasi, scanUrl) {
+  return new Promise((resolve) => {
+    const cleanTok = cleanToken(token);
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 420;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 24px Segoe UI, Arial, sans-serif";
+    ctx.fillText("TOKEN & BARCODE UJIAN", 40, 64);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "16px Segoe UI, Arial, sans-serif";
+    ctx.fillText(`Mapel: ${mapel || "-"}  •  Durasi: ${durasi || "-"} Menit`, 40, 96);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.font = "bold 22px monospace";
+    ctx.fillText(`TOKEN: ${cleanTok}`, 40, 132);
+
+    const barCanvas = document.createElement("canvas");
+    if (typeof JsBarcode !== "undefined" && cleanTok) {
+      try {
+        JsBarcode(barCanvas, cleanTok, {
+          format: "CODE128",
+          width: 2.4,
+          height: 70,
+          displayValue: true,
+          background: "#ffffff",
+          lineColor: "#0f172a"
+        });
+        ctx.drawImage(barCanvas, 40, 165, 330, 125);
+      } catch (_) {}
+    }
+
+    const tempQr = document.createElement("div");
+    if (typeof QRCode !== "undefined" && scanUrl) {
+      new QRCode(tempQr, { text: scanUrl, width: 170, height: 170 });
+    }
+
+    setTimeout(() => {
+      const qrImg = tempQr.querySelector("img");
+      const qrCan = tempQr.querySelector("canvas");
+      if (qrImg && qrImg.complete) {
+        ctx.drawImage(qrImg, 405, 155, 180, 180);
+      } else if (qrCan) {
+        ctx.drawImage(qrCan, 405, 155, 180, 180);
+      }
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "13px Segoe UI, Arial, sans-serif";
+      ctx.fillText(scanUrl || "", 40, 378);
+
+      resolve(canvas);
+    }, 120);
+  });
+}
+
+async function downloadTokenJpg(token, mapel = "", durasi = "") {
+  const cleanTok = cleanToken(token);
+  if (!cleanTok) {
+    alert("Masukkan atau pilih token terlebih dahulu.");
     return;
   }
-  const str = new XMLSerializer().serializeToString(svg);
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = img.width || 240;
-    canvas.height = img.height || 90;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0);
-    const a = document.createElement("a");
-    a.download = `barcode_${cleanToken(document.getElementById("inputToken").value) || "ujian"}.png`;
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-  };
-  img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(str)));
+  const scanUrl = getScanUrl(cleanTok);
+  const canvas = await buatCanvasKartuToken(cleanTok, mapel, durasi, scanUrl);
+  const jpgUrl = canvas.toDataURL("image/jpeg", 0.92);
+
+  const a = document.createElement("a");
+  a.download = `token_${cleanTok}.jpg`;
+  a.href = jpgUrl;
+  a.click();
+}
+
+function shareTokenWhatsApp(token, mapel = "", durasi = "") {
+  const cleanTok = cleanToken(token);
+  if (!cleanTok) {
+    alert("Token belum tersedia.");
+    return;
+  }
+  const scanUrl = getScanUrl(cleanTok);
+  const pesan =
+    `*Akses Ujian Daring*\n` +
+    `Mapel: ${mapel || "-"}\n` +
+    `Durasi: ${durasi || "-"} Menit\n` +
+    `Token: *${cleanTok}*\n` +
+    `Link Scan Barcode: ${scanUrl}\n\n` +
+    `_(Lampirkan file JPG token_${cleanTok}.jpg yang baru diunduh)_`;
+
+  window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, "_blank", "noopener,noreferrer");
 }
 
 async function simpanMapel(e) {
@@ -1018,7 +1100,6 @@ async function muatSiswaGuru() {
     const rows = await res.json();
     const list = Array.isArray(rows) ? rows : [];
 
-    // Batasi ketat hanya siswa yang token-nya terafiliasi dengan sesi guru ini
     dataSiswaGuru = list.filter(r => allowedTokens.has(normToken(r.token)));
     filterTabelSiswaLokal();
   } catch (err) {
@@ -1190,3 +1271,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+```[cite: 14]
