@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Tampilan (Background & Logo) - Database Terpisah</title>
     <style>
         * { box-sizing: border-box; }
@@ -11,10 +11,13 @@
             background: #f4f4f9;
             margin: 0;
             padding: 12px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .container {
@@ -44,6 +47,13 @@
             border-bottom: 1px solid #e2e8f0;
         }
 
+        .session-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
         .nav-tabs {
             display: flex;
             gap: 8px;
@@ -51,19 +61,11 @@
             align-items: center;
         }
 
-        .logout-btn {
-            padding: 8px 13px;
-            font-size: 12.5px;
-            background: #fee2e2;
-            color: #991b1b;
-            border-radius: 8px;
-        }
-        .logout-btn:hover:not(:disabled) { background: #fecaca; }
-
         .admin-chip {
             font-size: 12px;
             color: #475569;
             font-weight: 600;
+            overflow-wrap: anywhere;
         }
 
         .upload-card {
@@ -85,6 +87,7 @@
 
         input[type="text"] {
             width: 100%;
+            min-height: 42px;
             padding: 10px 12px;
             border-radius: 8px;
             border: 1px solid #cbd5e1;
@@ -172,7 +175,8 @@
 
         .btn-save-tpl {
             width: 100%;
-            padding: 12px;
+            min-height: 44px;
+            padding: 12px 14px;
             font-size: 14px;
             background: #6f42c1;
             color: #ffffff;
@@ -182,6 +186,7 @@
 
         .clear-picker-btn {
             width: 100%;
+            min-height: 38px;
             padding: 8px 10px;
             margin-top: 8px;
             font-size: 12px;
@@ -193,6 +198,7 @@
         .table-container {
             width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             margin-top: 12px;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -218,11 +224,18 @@
             font-weight: 700;
         }
 
+        .action-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
         .action-btn {
+            min-height: 34px;
             padding: 6px 10px;
-            font-size: 11px;
-            margin: 2px;
-            border-radius: 5px;
+            font-size: 11.5px;
+            border-radius: 6px;
             font-weight: 700;
         }
         .btn-apply { background: #16a34a; color: #ffffff; }
@@ -231,9 +244,9 @@
 
         .mini-badge {
             display: inline-block;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
             background: #f3e8ff;
             color: #6b21a8;
@@ -244,31 +257,48 @@
             padding: 3px 7px;
             border-radius: 5px;
             font-weight: 700;
-            font-size: 11px;
+            font-size: 11.5px;
             color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .thumb-bg {
+            width: 64px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            display: block;
+        }
+
+        .thumb-emblem {
+            width: 42px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #2563eb;
+            display: block;
         }
 
         /* MODAL PILIH TOKEN / SESI UJIAN */
         #applyModal {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             background: rgba(15, 23, 42, 0.72);
             z-index: 9999;
             justify-content: center;
             align-items: center;
-            padding: 15px;
+            padding: 14px;
+            overflow-y: auto;
         }
         .apply-modal-content {
             background: #ffffff;
-            padding: 22px;
+            padding: 20px;
             border-radius: 12px;
             max-width: 540px;
             width: 100%;
-            max-height: 85vh;
+            max-height: calc(100dvh - 28px);
             overflow-y: auto;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
         }
@@ -278,32 +308,139 @@
             padding: 10px;
             max-height: 260px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             background: #f8fafc;
             margin: 12px 0;
         }
         .token-item {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 8px;
-            padding: 8px;
+            padding: 9px 8px;
             border-bottom: 1px solid #e2e8f0;
             font-size: 12.5px;
             cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+        .token-item input[type="checkbox"] {
+            margin-top: 2px;
+            flex-shrink: 0;
         }
         .token-item:last-child { border-bottom: none; }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        @media (min-width: 480px) {
+            .modal-actions { flex-direction: row; }
+            .modal-actions button { flex: 1; }
+        }
+        .modal-btn-cancel { min-height: 42px; padding: 10px; background: #64748b; color: #ffffff; }
+        .modal-btn-confirm { min-height: 42px; padding: 10px; background: #16a34a; color: #ffffff; }
+
+        /* RESPONSIVE HP (<= 768px) */
+        @media (max-width: 768px) {
+            body { padding: 6px; }
+
+            .container {
+                padding: 14px 12px;
+                border-radius: 10px;
+            }
+
+            h2 { font-size: 18px; }
+            h3 { font-size: 15px; }
+
+            .upload-card { padding: 12px; }
+
+            input[type="text"] { font-size: 16px; }
+
+            .preview,
+            .emblem-preview-wrap { height: 112px; }
+
+            .table-container {
+                border: none;
+                border-radius: 0;
+                overflow: visible;
+            }
+
+            table, thead, tbody, tr, th, td {
+                display: block;
+                width: 100%;
+                min-width: 0;
+            }
+
+            thead { display: none; }
+
+            tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            tr {
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                padding: 8px 12px;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            }
+
+            td {
+                border: none;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 7px 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                text-align: right;
+                overflow-wrap: anywhere;
+            }
+
+            td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+                justify-content: stretch;
+            }
+
+            td::before {
+                content: attr(data-label);
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #475569;
+                text-align: left;
+                flex-shrink: 0;
+            }
+
+            td[data-label="Aksi"]::before { display: none; }
+
+            .action-group {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                width: 100%;
+                gap: 6px;
+            }
+
+            .action-btn {
+                min-height: 40px;
+                font-size: 11.5px;
+                padding: 6px 4px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="top-nav">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <div class="session-meta">
             <span class="mini-badge">Database Sheet TAMPILAN</span>
             <span class="admin-chip" id="adminSessionLabel"></span>
         </div>
-        <div class="nav-tabs">
-            
-        </div>
+        <div class="nav-tabs"></div>
     </div>
 
     <h2>Upload &amp; Terapkan Background / Logo Toga</h2>
@@ -348,21 +485,21 @@
                 </tr>
             </thead>
             <tbody id="tampilanTableBody">
-                <tr><td colspan="5">Memuat database tampilan...</td></tr>
+                <tr><td colspan="5" data-label="Status">Memuat database tampilan...</td></tr>
             </tbody>
         </table>
     </div>
 </div>
 
 <!-- MODAL TERAPKAN TAMPILAN KE TOKEN / SESI UJIAN -->
-<div id="applyModal">
+<div id="applyModal" onclick="if(event.target === this) tutupModalApply()">
     <div class="apply-modal-content">
         <h3 style="margin-bottom: 6px; color: #16a34a;">Terapkan Tampilan ke Token / Sesi Ujian</h3>
         <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">
             Primary Key: <span id="modalPkLabel" class="pk-code">-</span>
         </p>
 
-        <label style="margin-top: 10px;">
+        <label style="margin-top: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer;">
             <input type="checkbox" id="chkApplyAll" onchange="togglePilihTokenManual()"> Terapkan ke SEMUA Token / Sesi Ujian
         </label>
 
@@ -370,9 +507,9 @@
             <p style="text-align:center; color:#64748b; font-size:12px;">Memuat daftar token...</p>
         </div>
 
-        <div style="display:flex; gap:8px; margin-top:14px;">
-            <button type="button" onclick="tutupModalApply()" style="flex:1; padding:10px; background:#64748b; color:#ffffff;">Batal</button>
-            <button type="button" id="btnKonfirmasiApply" onclick="eksekusiTerapkanTampilan()" style="flex:1; padding:10px; background:#16a34a; color:#ffffff;">Terapkan Sekarang</button>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn-cancel" onclick="tutupModalApply()">Batal</button>
+            <button type="button" class="modal-btn-confirm" id="btnKonfirmasiApply" onclick="eksekusiTerapkanTampilan()">Terapkan Sekarang</button>
         </div>
     </div>
 </div>
@@ -527,44 +664,46 @@ async function loadTampilanDatabase() {
         daftarTokenUjian = Array.isArray(tokenData) ? tokenData : [];
 
         if (tplData.error) {
-            tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Error: ${escapeHtml(tplData.error)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#dc2626;">Error: ${escapeHtml(tplData.error)}</td></tr>`;
             return;
         }
 
         if (!Array.isArray(tplData) || tplData.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5">Belum ada data tampilan tersimpan di sheet TAMPILAN. Silakan upload di atas.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" data-label="Info">Belum ada data tampilan tersimpan di sheet TAMPILAN. Silakan upload di atas.</td></tr>`;
             return;
         }
 
         tbody.innerHTML = "";
         tplData.forEach(item => {
             const bgThumb = item.background
-                ? `<a href="${escapeHtml(item.background)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.background)}" alt="BG" style="width:60px; height:40px; object-fit:cover; border-radius:5px; border:1px solid #cbd5e1;"></a>`
+                ? `<a href="${escapeHtml(item.background)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.background)}" alt="BG" class="thumb-bg"></a>`
                 : `<span style="color:#94a3b8; font-size:11px; font-style:italic;">Kosong</span>`;
 
             const emblemThumb = item.emblem
-                ? `<a href="${escapeHtml(item.emblem)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.emblem)}" alt="Logo" style="width:42px; height:42px; object-fit:cover; border-radius:50%; border:2px solid #2563eb;"></a>`
+                ? `<a href="${escapeHtml(item.emblem)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.emblem)}" alt="Logo" class="thumb-emblem"></a>`
                 : `<span style="font-size:20px;" title="Default">🎓</span>`;
 
             const safePk = escapeHtml(item.tampilanId);
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td><span class="pk-code">${safePk}</span></td>
-                <td><strong>${escapeHtml(item.nama || "-")}</strong></td>
-                <td>${bgThumb}</td>
-                <td>${emblemThumb}</td>
-                <td>
-                    <button type="button" class="action-btn btn-apply" onclick="bukaModalApply('${safePk}')">Terapkan ke Token</button>
-                    <button type="button" class="action-btn btn-update-media" onclick="timpaMediaPk('${safePk}')">Ganti File PK</button>
-                    <button type="button" class="action-btn btn-del-tpl" onclick="hapusTampilanPk('${safePk}')">Hapus</button>
+                <td data-label="Primary Key"><span class="pk-code">${safePk}</span></td>
+                <td data-label="Label Tema"><strong>${escapeHtml(item.nama || "-")}</strong></td>
+                <td data-label="Background">${bgThumb}</td>
+                <td data-label="Logo / Toga">${emblemThumb}</td>
+                <td data-label="Aksi">
+                    <div class="action-group">
+                        <button type="button" class="action-btn btn-apply" onclick="bukaModalApply('${safePk}')">Terapkan</button>
+                        <button type="button" class="action-btn btn-update-media" onclick="timpaMediaPk('${safePk}')">Ganti File</button>
+                        <button type="button" class="action-btn btn-del-tpl" onclick="hapusTampilanPk('${safePk}')">Hapus</button>
+                    </div>
                 </td>
             `;
             tbody.appendChild(tr);
         });
     } catch (err) {
         console.error(err);
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Gagal memuat database tampilan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#dc2626;">Gagal memuat database tampilan.</td></tr>`;
     }
 }
 
@@ -712,6 +851,12 @@ function tutupModalApply() {
     selectedPkForApply = "";
     document.getElementById("applyModal").style.display = "none";
 }
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && document.getElementById("applyModal").style.display === "flex") {
+        tutupModalApply();
+    }
+});
 
 function togglePilihTokenManual() {
     const isAll = document.getElementById("chkApplyAll").checked;
