@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Akun Guru - Sheet GURU_AKUN</title>
     <style>
         * { box-sizing: border-box; }
@@ -11,10 +11,13 @@
             background: #f4f4f9;
             margin: 0;
             padding: 12px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .container {
@@ -44,39 +47,19 @@
             border-bottom: 1px solid #e2e8f0;
         }
 
+        .session-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
         .nav-tabs {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
             align-items: center;
         }
-
-        .nav-link-btn {
-            display: inline-block;
-            text-decoration: none;
-            padding: 9px 15px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            transition: background 0.2s ease, opacity 0.2s ease;
-        }
-
-        .nav-active { background: #0d9488; color: #ffffff; }
-        .nav-ujian { background: #0f172a; color: #ffffff; }
-        .nav-ujian:hover { background: #1e293b; }
-        .nav-tampilan { background: #6f42c1; color: #ffffff; }
-        .nav-tampilan:hover { background: #5a32a3; }
-
-        .logout-btn {
-            width: auto;
-            margin: 0;
-            padding: 8px 13px;
-            font-size: 12.5px;
-            background: #fee2e2;
-            color: #991b1b;
-            border-radius: 8px;
-        }
-        .logout-btn:hover { background: #fecaca; }
 
         .form-card {
             background: #f8fafc;
@@ -99,6 +82,7 @@
         input[type="email"],
         input[type="password"] {
             width: 100%;
+            min-height: 42px;
             padding: 10px 12px;
             border-radius: 8px;
             border: 1px solid #cbd5e1;
@@ -115,10 +99,16 @@
             box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
         }
 
-        .row-inputs { display: flex; flex-direction: column; gap: 12px; }
-        @media (min-width: 780px) {
-            .row-inputs { flex-direction: row; }
-            .row-inputs .form-group { flex: 1; }
+        .row-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 640px) {
+            .row-inputs { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 960px) {
+            .row-inputs { grid-template-columns: repeat(4, 1fr); }
         }
 
         .password-wrap {
@@ -126,29 +116,44 @@
             display: flex;
             align-items: center;
         }
-        .password-wrap input { padding-right: 42px; }
+        .password-wrap input { padding-right: 44px; }
         .toggle-pass-btn {
             position: absolute;
-            right: 8px;
-            width: auto;
+            right: 6px;
+            width: 34px;
+            min-height: 34px;
             margin: 0;
-            padding: 5px 8px;
+            padding: 0;
             background: transparent;
             color: #475569;
             font-size: 14px;
             border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         .toggle-pass-btn:hover { background: #e2e8f0; }
 
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        @media (min-width: 540px) {
+            .form-actions { flex-direction: row; }
+            .form-actions button { flex: 1; }
+        }
+
         button {
             width: 100%;
-            padding: 12px;
+            min-height: 44px;
+            padding: 11px 14px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 700;
             font-size: 14px;
-            margin-top: 6px;
             transition: opacity 0.2s ease, background 0.2s ease, transform 0.1s ease;
         }
         button:hover:not(:disabled) { opacity: 0.95; }
@@ -169,14 +174,17 @@
             margin-bottom: 10px;
         }
         .search-input {
-            max-width: 340px;
+            width: 100%;
+            max-width: 360px;
+            min-height: 40px;
             padding: 9px 12px !important;
-            font-size: 13px !important;
+            font-size: 13.5px !important;
         }
 
         .table-container {
             width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             margin-top: 8px;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -202,25 +210,46 @@
             font-weight: 700;
         }
 
+        .pass-cell {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
         .action-btn {
             width: auto;
+            min-height: 34px;
             padding: 6px 10px;
-            font-size: 11px;
-            margin: 2px;
-            border-radius: 5px;
+            font-size: 11.5px;
+            border-radius: 6px;
             border: none;
             cursor: pointer;
             font-weight: 700;
         }
         .edit { background: #ffc107; color: #0f172a; }
         .delete { background: #dc3545; color: #ffffff; }
-        .peek-btn { background: #e2e8f0; color: #334155; padding: 4px 8px; font-size: 11px; }
+        .peek-btn {
+            background: #e2e8f0;
+            color: #334155;
+            min-height: 30px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+        }
 
         .mini-badge {
             display: inline-block;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
             background: #ccfbf1;
             color: #115e59;
@@ -230,6 +259,7 @@
             font-size: 12px;
             color: #475569;
             font-weight: 600;
+            overflow-wrap: anywhere;
         }
 
         .status-msg {
@@ -239,19 +269,114 @@
             color: #0f766e;
             min-height: 18px;
         }
+
+        /* RESPONSIVE HP (<= 768px) */
+        @media (max-width: 768px) {
+            body { padding: 6px; }
+
+            .container {
+                padding: 14px 12px;
+                border-radius: 10px;
+            }
+
+            h2 { font-size: 18px; }
+            h3 { font-size: 15px; width: 100%; text-align: left; }
+
+            .form-card { padding: 12px; }
+
+            input[type="text"],
+            input[type="email"],
+            input[type="password"] {
+                font-size: 16px;
+            }
+
+            .search-input {
+                max-width: none;
+                font-size: 16px !important;
+            }
+
+            .table-container {
+                border: none;
+                border-radius: 0;
+                overflow: visible;
+            }
+
+            table, thead, tbody, tr, th, td {
+                display: block;
+                width: 100%;
+                min-width: 0;
+            }
+
+            thead { display: none; }
+
+            tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            tr {
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                padding: 8px 12px;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            }
+
+            td {
+                border: none;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 7px 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                text-align: right;
+                overflow-wrap: anywhere;
+            }
+
+            td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+                justify-content: stretch;
+            }
+
+            td::before {
+                content: attr(data-label);
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #475569;
+                text-align: left;
+                flex-shrink: 0;
+            }
+
+            td[data-label="Aksi"]::before { display: none; }
+
+            .pass-cell { justify-content: flex-end; }
+
+            .action-group {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                width: 100%;
+                gap: 6px;
+            }
+
+            .action-btn {
+                min-height: 40px;
+                font-size: 12px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="top-nav">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <div class="session-meta">
             <span class="mini-badge">Database Sheet: GURU_AKUN</span>
             <span class="admin-chip" id="adminSessionLabel"></span>
         </div>
-        <div class="nav-tabs">
-           
-        </div>
+        <div class="nav-tabs"></div>
     </div>
 
     <h2>Kelola Akun Guru (Sheet GURU_AKUN)</h2>
@@ -282,8 +407,10 @@
             </div>
         </div>
 
-        <button type="button" class="save-btn" id="btnSimpanGuru" onclick="simpanAkunGuru()">Simpan Akun Guru</button>
-        <button type="button" class="cancel-btn" id="btnBatalGuru" onclick="resetFormGuru()">Batal Edit</button>
+        <div class="form-actions">
+            <button type="button" class="save-btn" id="btnSimpanGuru" onclick="simpanAkunGuru()">Simpan Akun Guru</button>
+            <button type="button" class="cancel-btn" id="btnBatalGuru" onclick="resetFormGuru()">Batal Edit</button>
+        </div>
         <div class="status-msg" id="statusMsg"></div>
     </div>
 
@@ -306,7 +433,7 @@
                 </tr>
             </thead>
             <tbody id="tableGuruBody">
-                <tr><td colspan="7">Memuat data dari sheet GURU_AKUN...</td></tr>
+                <tr><td colspan="7" data-label="Status">Memuat data dari sheet GURU_AKUN...</td></tr>
             </tbody>
         </table>
     </div>
@@ -404,16 +531,6 @@ function setStatusMsg(msg, isError = false) {
     el.style.color = isError ? "#dc2626" : "#0f766e";
 }
 
-function logoutAdmin() {
-    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
-    try {
-        if (window.parent && window.parent !== window) {
-            window.parent.sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        }
-    } catch (_) {}
-    redirectToAdminLogin();
-}
-
 function toggleInputPassword() {
     const inp = document.getElementById("passwordGuru");
     inp.type = inp.type === "password" ? "text" : "password";
@@ -453,7 +570,7 @@ async function loadAllDataGuru() {
         const data = await res.json();
 
         if (!Array.isArray(data)) {
-            tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Error: ${escapeHtml((data && data.error) || "Endpoint all_guru_akun belum tersedia di kode.gs.")}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" data-label="Error" style="color:#dc2626;">Error: ${escapeHtml((data && data.error) || "Endpoint all_guru_akun belum tersedia di kode.gs.")}</td></tr>`;
             return;
         }
 
@@ -469,7 +586,7 @@ async function loadAllDataGuru() {
         renderTabelGuru();
     } catch (err) {
         console.error(err);
-        tbody.innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AKUN.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" data-label="Error" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AKUN.</td></tr>`;
     }
 }
 
@@ -488,7 +605,7 @@ function renderTabelGuru() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">${keyword ? "Data tidak ditemukan sesuai kata kunci pencarian." : "Belum ada akun guru di sheet GURU_AKUN."}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" data-label="Info">${keyword ? "Data tidak ditemukan sesuai kata kunci pencarian." : "Belum ada akun guru di sheet GURU_AKUN."}</td></tr>`;
         return;
     }
 
@@ -503,18 +620,22 @@ function renderTabelGuru() {
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-            <td title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
-            <td><code style="background:#f1f5f9; padding:3px 7px; border-radius:4px; font-weight:700;">${escapeHtml(item.username || "-")}</code></td>
-            <td>${escapeHtml(item.email || "-")}</td>
-            <td><strong>${escapeHtml(item.namaGuru || "-")}</strong></td>
-            <td>
-                ${passDisplay}
-                <button type="button" class="action-btn peek-btn" onclick="toggleRowPassword(${barisSheet})" title="Lihat / Sembunyikan Password">${isShown ? "🙈" : "👁️"}</button>
+            <td data-label="No" title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
+            <td data-label="Username"><code style="background:#f1f5f9; padding:3px 7px; border-radius:4px; font-weight:700;">${escapeHtml(item.username || "-")}</code></td>
+            <td data-label="Email">${escapeHtml(item.email || "-")}</td>
+            <td data-label="Nama Guru"><strong>${escapeHtml(item.namaGuru || "-")}</strong></td>
+            <td data-label="Password">
+                <div class="pass-cell">
+                    ${passDisplay}
+                    <button type="button" class="action-btn peek-btn" onclick="toggleRowPassword(${barisSheet})" title="Lihat / Sembunyikan Password">${isShown ? "🙈" : "👁️"}</button>
+                </div>
             </td>
-            <td style="font-size:11.5px; color:#475569;">${escapeHtml(formatTanggalIndo(item.tanggalDaftar))}</td>
-            <td>
-                <button type="button" class="action-btn edit" onclick="masukModeEditGuru(${barisSheet}, '${encodeB64(item.username)}', '${encodeB64(item.email)}', '${encodeB64(item.namaGuru)}', '${encodeB64(item.password)}')">Edit</button>
-                <button type="button" class="action-btn delete" onclick="hapusAkunGuru(${barisSheet}, '${encodeB64(item.namaGuru)}', '${encodeB64(item.username)}')">Hapus</button>
+            <td data-label="Tanggal Daftar" style="font-size:11.5px; color:#475569;">${escapeHtml(formatTanggalIndo(item.tanggalDaftar))}</td>
+            <td data-label="Aksi">
+                <div class="action-group">
+                    <button type="button" class="action-btn edit" onclick="masukModeEditGuru(${barisSheet}, '${encodeB64(item.username)}', '${encodeB64(item.email)}', '${encodeB64(item.namaGuru)}', '${encodeB64(item.password)}')">Edit</button>
+                    <button type="button" class="action-btn delete" onclick="hapusAkunGuru(${barisSheet}, '${encodeB64(item.namaGuru)}', '${encodeB64(item.username)}')">Hapus</button>
+                </div>
             </td>
         `;
         tbody.appendChild(tr);
@@ -662,5 +783,3 @@ loadAllDataGuru();
 </script>
 </body>
 </html>
-
-
