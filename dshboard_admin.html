@@ -406,7 +406,6 @@
             backdrop-filter: blur(1px);
         }
 
-        /* TABLET & HP */
         @media (max-width: 900px) {
             .drawer-toggle,
             .drawer-close {
@@ -453,7 +452,6 @@
             }
         }
 
-        /* HP KECIL (<= 480px) */
         @media (max-width: 480px) {
             .breadcrumb-root,
             .breadcrumb-sep {
@@ -589,7 +587,6 @@ const MODULE_LABELS = {
     "import_siswa.html.html": "Input Siswa"
 };
 
-// 1. CEK SESI LOGIN ADMIN (WAJIB LOGIN)
 (function enforceAdminSession() {
     try {
         const raw = sessionStorage.getItem(SESSION_KEY);
@@ -640,15 +637,18 @@ function getModuleUrl(fileName) {
     return fileName;
 }
 
-// 2. BUKA HALAMAN MODUL DI DALAM DASHBOARD
 function bukaModul(fileName) {
     if (!ALLOWED_MODULES.includes(fileName)) return;
 
     const frame = document.getElementById("moduleFrame");
+    const newTabLink = document.getElementById("openNewTabLink");
     const breadcrumb = document.getElementById("activeBreadcrumb");
     const targetUrl = getModuleUrl(fileName);
 
     frame.src = targetUrl;
+    if (newTabLink) {
+        newTabLink.href = targetUrl;
+    }
     if (breadcrumb) {
         breadcrumb.textContent = MODULE_LABELS[fileName] || fileName;
     }
@@ -672,7 +672,6 @@ function reloadModulAktif() {
     }
 }
 
-// 3. LOGOUT ADMIN & BERSIHKAN SESI
 function logoutAdmin() {
     if (!confirm("Apakah Anda yakin ingin keluar (Logout) dari sesi Admin?")) return;
     sessionStorage.removeItem(SESSION_KEY);
@@ -681,7 +680,6 @@ function logoutAdmin() {
     window.location.replace("login_admin.html");
 }
 
-// Pulihkan tab modul terakhir yang dibuka selama sesi aktif
 (function restoreLastModule() {
     const lastMod = sessionStorage.getItem(LAST_MODULE_KEY);
     if (lastMod && ALLOWED_MODULES.includes(lastMod)) {
