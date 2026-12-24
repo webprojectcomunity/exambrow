@@ -2,85 +2,469 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dashboard Monitoring Siswa</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body class="bg-slate-100 p-3 sm:p-6 font-sans antialiased min-h-screen">
-    <div class="max-w-7xl mx-auto space-y-4">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        body {
+            font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: #f1f5f9;
+            color: #334155;
+            margin: 0;
+            padding: 12px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .page-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        @media (min-width: 640px) {
+            .page-header {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .page-title i { color: #4f46e5; }
+
+        .page-subtitle {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: #64748b;
+            overflow-wrap: anywhere;
+        }
+
+        .mode-label {
+            display: none;
+            margin: 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+        @media (min-width: 640px) {
+            .mode-label { display: block; }
+        }
+
+        .accent-text {
+            color: #4f46e5;
+            font-weight: 700;
+        }
+
+        .token-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: #4f46e5;
+            font-weight: 700;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        .toolbar {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        @media (min-width: 768px) {
+            .toolbar {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-icon {
+            position: absolute;
+            inset: 0 auto 0 12px;
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 14px 9px 36px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+        @media (min-width: 640px) {
+            .filter-controls {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+        @media (min-width: 768px) {
+            .filter-controls { width: auto; }
+        }
+
+        .select-wrap {
+            position: relative;
+            flex: 1;
+        }
+        @media (min-width: 640px) {
+            .select-wrap { width: 176px; flex: none; }
+        }
+
+        .select-control {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 32px 9px 12px;
+            font-size: 14px;
+            color: #334155;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .select-chevron {
+            position: absolute;
+            inset: 0 11px 0 auto;
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        .search-input:focus,
+        .select-control:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .refresh-btn {
+            min-height: 42px;
+            min-width: 108px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            background: #4f46e5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease;
+        }
+        .refresh-btn:hover { background: #4338ca; }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 920px;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        thead th {
+            background: #1e293b;
+            color: #ffffff;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px;
+            white-space: nowrap;
+        }
+        thead th:first-child { padding-left: 16px; }
+        thead th.text-center { text-align: center; }
+
+        tbody tr {
+            border-top: 1px solid #f1f5f9;
+            transition: background-color 0.15s ease;
+        }
+        tbody tr:hover { background: rgba(248, 250, 252, 0.85); }
+
+        tbody td {
+            padding: 12px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        tbody td:first-child { padding-left: 16px; }
+
+        .cell-nama { font-weight: 700; color: #0f172a; min-width: 180px; white-space: normal; }
+        .cell-nis { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #475569; }
+        .cell-kelas { font-weight: 500; color: #475569; }
+        .cell-mapel { font-weight: 600; color: #4338ca; min-width: 150px; white-space: normal; }
+        .cell-catatan { font-size: 12px; color: #64748b; min-width: 150px; white-space: normal; }
+        .cell-sisa { font-weight: 600; color: #d97706; }
+        .cell-aksi { text-align: center; }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .status-aktif { background: #ecfdf5; color: #047857; border: 1px solid #d1fae5; }
+        .status-aktif .status-dot { background: #10b981; }
+        .status-nonaktif { background: #fff1f2; color: #be123c; border: 1px solid #ffe4e6; }
+        .status-nonaktif .status-dot { background: #f43f5e; }
+
+        .action-group {
+            display: inline-flex;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+
+        .action-btn {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: none;
+            padding: 8px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .action-btn:first-child { border-left: 1px solid #e2e8f0; border-radius: 6px 0 0 6px; }
+        .action-btn:last-child { border-radius: 0 6px 6px 0; }
+        .action-btn:hover { background: #f8fafc; }
+
+        .btn-edit { color: #2563eb; }
+        .btn-delete { color: #e11d48; }
+        .btn-lock { color: #f97316; }
+        .btn-unlock { color: #059669; }
+
+        .state-cell {
+            text-align: center;
+            padding: 40px 16px;
+            color: #94a3b8;
+            white-space: normal;
+        }
+        .state-error { color: #f43f5e; font-weight: 600; }
+
+        /* RESPONSIVE HP (<= 768px) */
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            .page-title { font-size: 18px; }
+
+            .search-input,
+            .select-control { font-size: 16px; }
+
+            .table-wrap {
+                overflow: visible;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+            }
+
+            table, thead, tbody, tr, th, td {
+                display: block;
+                width: 100%;
+                min-width: 0;
+            }
+
+            thead { display: none; }
+
+            tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            tbody tr {
+                background: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 12px;
+                padding: 6px 12px;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            }
+
+            tbody td,
+            tbody td:first-child {
+                border: none;
+                border-bottom: 1px solid #f1f5f9;
+                padding: 8px 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                text-align: right;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            tbody td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+                justify-content: stretch;
+            }
+
+            tbody td::before {
+                content: attr(data-label);
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #64748b;
+                text-align: left;
+                flex-shrink: 0;
+            }
+
+            tbody td.cell-aksi::before { display: none; }
+
+            .action-group {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                width: 100%;
+                border-radius: 8px;
+            }
+
+            .action-btn,
+            .action-btn:first-child,
+            .action-btn:last-child {
+                min-height: 42px;
+                border: 1px solid #e2e8f0;
+                border-radius: 0;
+                font-size: 13px;
+            }
+            .action-btn:first-child { border-radius: 8px 0 0 8px; }
+            .action-btn:last-child { border-radius: 0 8px 8px 0; }
+
+            .state-cell {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                justify-content: center !important;
+            }
+            .state-cell::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+
+        <div class="page-header">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-users text-indigo-600"></i> Dashboard Monitoring Siswa
+                <h1 class="page-title">
+                    <i class="fa-solid fa-users"></i> Dashboard Monitoring Siswa
                 </h1>
-                <p id="token-session-info" class="text-xs text-slate-500 mt-0.5">
+                <p id="token-session-info" class="page-subtitle">
                     Manajemen status kelulusan &amp; blokir peserta
                 </p>
             </div>
-            <p id="filter-mode-label" class="text-xs text-slate-500 hidden sm:block">Filter otomatis sesuai Token sesi</p>
+            <p id="filter-mode-label" class="mode-label">Filter otomatis sesuai Token sesi</p>
         </div>
 
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60 flex flex-col md:flex-row gap-3">
-            <div class="relative flex-1">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+        <div class="card toolbar">
+            <div class="search-wrap">
+                <span class="search-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
                 </span>
-                <input id="cari" type="text" oninput="jalankanFilter()" class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" placeholder="Cari nama, Kelas, NIS atau Mata Pelajaran...">
+                <input id="cari" type="text" oninput="jalankanFilter()" class="search-input" placeholder="Cari nama, Kelas, NIS atau Mata Pelajaran...">
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-                <div class="relative flex-1 sm:w-44">
-                    <select id="kelas" onchange="jalankanFilter()" class="w-full bg-white border border-slate-200 px-3 py-2 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer text-slate-700">
+            <div class="filter-controls">
+                <div class="select-wrap">
+                    <select id="kelas" onchange="jalankanFilter()" class="select-control">
                         <option value="">Semua Kelas</option>
                     </select>
-                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400 text-xs">
+                    <span class="select-chevron">
                         <i class="fa-solid fa-chevron-down"></i>
                     </span>
                 </div>
 
-                <div class="relative flex-1 sm:w-44">
-                    <select id="status" onchange="jalankanFilter()" class="w-full bg-white border border-slate-200 px-3 py-2 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer text-slate-700">
+                <div class="select-wrap">
+                    <select id="status" onchange="jalankanFilter()" class="select-control">
                         <option value="">Semua Status</option>
                         <option value="Aktif">Aktif</option>
                         <option value="Tidak Aktif">Tidak Aktif</option>
                     </select>
-                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400 text-xs">
+                    <span class="select-chevron">
                         <i class="fa-solid fa-chevron-down"></i>
                     </span>
                 </div>
 
-                <button type="button" onclick="muatDataSiswa()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-sm font-medium rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 min-w-[100px]">
+                <button type="button" onclick="muatDataSiswa()" class="refresh-btn">
                     <i class="fa-solid fa-arrows-rotate"></i> Refresh
                 </button>
             </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200/60 overflow-hidden">
-            <div class="overflow-x-auto block w-full whitespace-nowrap">
-                <table class="w-full text-left border-collapse min-w-[920px]">
-                    <thead class="bg-slate-800 text-white text-xs uppercase tracking-wider">
-                        <tr>
-                            <th class="p-3 pl-4">Nama Siswa</th>
-                            <th class="p-3 w-32">NIS</th>
-                            <th class="p-3 w-28">Kelas</th>
-                            <th class="p-3 w-44">Mata Pelajaran</th>
-                            <th class="p-3 w-32">Status</th>
-                            <th class="p-3">Catatan</th>
-                            <th class="p-3 w-32">Sisa Waktu</th>
-                            <th class="p-3 w-40 text-center">Aksi Panel</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabel" class="text-xs sm:text-sm text-slate-700 divide-y divide-slate-100">
-                        <tr>
-                            <td colspan="8" class="text-center py-10 text-slate-400 whitespace-normal">
-                                <i class="fa-solid fa-spinner fa-spin mr-2 text-lg"></i>Menghubungkan ke API Google Sheets...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="card table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Siswa</th>
+                        <th>NIS</th>
+                        <th>Kelas</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Status</th>
+                        <th>Catatan</th>
+                        <th>Sisa Waktu</th>
+                        <th class="text-center">Aksi Panel</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel">
+                    <tr>
+                        <td colspan="8" class="state-cell">
+                            <i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan ke API Google Sheets...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
     </div>
@@ -174,7 +558,7 @@
             if (IS_ADMIN_VIEW) {
                 ACTIVE_GURU_TOKEN = "";
                 if (infoEl) {
-                    infoEl.innerHTML = `Mode <strong class="text-indigo-600">Administrator</strong>: menampilkan seluruh peserta ujian dari semua token/sesi.`;
+                    infoEl.innerHTML = `Mode <strong class="accent-text">Administrator</strong>: menampilkan seluruh peserta ujian dari semua token/sesi.`;
                 }
                 if (modeLabel) {
                     modeLabel.textContent = "Akses penuh semua token (Admin)";
@@ -196,7 +580,7 @@
             ACTIVE_GURU_TOKEN = token;
             if (infoEl) {
                 infoEl.innerHTML = ACTIVE_GURU_TOKEN
-                    ? `Menampilkan peserta untuk Token sesi: <strong class="font-mono text-indigo-600">${escapeHtml(ACTIVE_GURU_TOKEN)}</strong>`
+                    ? `Menampilkan peserta untuk Token sesi: <strong class="token-code">${escapeHtml(ACTIVE_GURU_TOKEN)}</strong>`
                     : "Manajemen status kelulusan &amp; blokir peserta";
             }
             if (modeLabel) {
@@ -265,8 +649,8 @@
             const tbody = document.getElementById("tabel");
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center py-10 text-slate-400 whitespace-normal">
-                        <i class="fa-solid fa-spinner fa-spin mr-2 text-indigo-500"></i>Memuat data terbaru dari server...
+                    <td colspan="8" class="state-cell">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Memuat data terbaru dari server...
                     </td>
                 </tr>
             `;
@@ -286,8 +670,8 @@
                 if (data.error) {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="8" class="text-center text-rose-500 font-medium py-10 whitespace-normal">
-                                <i class="fa-solid fa-circle-exclamation mr-1"></i> ${escapeHtml(data.error)}
+                            <td colspan="8" class="state-cell state-error">
+                                <i class="fa-solid fa-circle-exclamation"></i> ${escapeHtml(data.error)}
                             </td>
                         </tr>
                     `;
@@ -306,8 +690,8 @@
                 console.error(err);
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="text-center text-rose-500 font-medium py-10 whitespace-normal">
-                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal menghubungi server backend.
+                        <td colspan="8" class="state-cell state-error">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Gagal menghubungi server backend.
                         </td>
                     </tr>
                 `;
@@ -321,8 +705,8 @@
             if (!data || data.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="text-center py-10 text-slate-400 whitespace-normal">
-                            <i class="fa-solid fa-folder-open mr-1"></i> Tidak ada data siswa ditemukan untuk filter ini.
+                        <td colspan="8" class="state-cell">
+                            <i class="fa-solid fa-folder-open"></i> Tidak ada data siswa ditemukan untuk filter ini.
                         </td>
                     </tr>
                 `;
@@ -331,8 +715,8 @@
 
             data.forEach((siswa) => {
                 const statusBadge = siswa.status === "Aktif"
-                    ? `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 font-medium px-2 py-0.5 rounded text-xs border border-emerald-100"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>Aktif</span>`
-                    : `<span class="inline-flex items-center gap-1 bg-rose-50 text-rose-700 font-medium px-2 py-0.5 rounded text-xs border border-rose-100"><span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span>Tidak Aktif</span>`;
+                    ? `<span class="status-badge status-aktif"><span class="status-dot"></span>Aktif</span>`
+                    : `<span class="status-badge status-nonaktif"><span class="status-dot"></span>Tidak Aktif</span>`;
 
                 const safeNama = escapeHtml(siswa.nama || "-");
                 const safeNis = escapeHtml(siswa.nis || "-");
@@ -344,26 +728,26 @@
                 const argNis = encodeURIComponent(siswa.nis || "");
 
                 tbody.innerHTML += `
-                <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="p-3 pl-4 font-bold text-slate-800 whitespace-normal min-w-[180px]">${safeNama}</td>
-                    <td class="p-3 font-mono text-slate-600">${safeNis}</td>
-                    <td class="p-3 font-medium text-slate-600">${safeKelas}</td>
-                    <td class="p-3 font-medium text-indigo-700 whitespace-normal min-w-[150px]">${safeMapel}</td>
-                    <td class="p-3">${statusBadge}</td>
-                    <td class="p-3 text-xs text-slate-500 whitespace-normal min-w-[150px]">${safeCatatan}</td>
-                    <td class="p-3 font-semibold text-amber-600">${safeSisa}</td>
-                    <td class="p-3 text-center">
-                        <div class="inline-flex gap-1 shadow-sm rounded-md overflow-hidden">
-                            <button type="button" onclick="editSiswa(${Number(siswa.row)})" class="bg-white hover:bg-slate-50 text-blue-600 p-2 text-xs border border-slate-200 transition-colors" title="Edit Nama">
+                <tr>
+                    <td data-label="Nama Siswa" class="cell-nama">${safeNama}</td>
+                    <td data-label="NIS" class="cell-nis">${safeNis}</td>
+                    <td data-label="Kelas" class="cell-kelas">${safeKelas}</td>
+                    <td data-label="Mata Pelajaran" class="cell-mapel">${safeMapel}</td>
+                    <td data-label="Status">${statusBadge}</td>
+                    <td data-label="Catatan" class="cell-catatan">${safeCatatan}</td>
+                    <td data-label="Sisa Waktu" class="cell-sisa">${safeSisa}</td>
+                    <td data-label="Aksi Panel" class="cell-aksi">
+                        <div class="action-group">
+                            <button type="button" onclick="editSiswa(${Number(siswa.row)})" class="action-btn btn-edit" title="Edit Nama">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
-                            <button type="button" onclick="hapusSiswa(${Number(siswa.row)})" class="bg-white hover:bg-slate-50 text-rose-600 p-2 text-xs border-y border-slate-200 transition-colors" title="Hapus Siswa">
+                            <button type="button" onclick="hapusSiswa(${Number(siswa.row)})" class="action-btn btn-delete" title="Hapus Siswa">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
-                            <button type="button" onclick="blokir('${argNama}','${argNis}')" class="bg-white hover:bg-slate-50 text-orange-500 p-2 text-xs border border-slate-200 transition-colors" title="Blokir Peserta">
+                            <button type="button" onclick="blokir('${argNama}','${argNis}')" class="action-btn btn-lock" title="Blokir Peserta">
                                 <i class="fa-solid fa-lock"></i>
                             </button>
-                            <button type="button" onclick="unlock('${argNis}')" class="bg-white hover:bg-slate-50 text-emerald-600 p-2 text-xs border-y border-r border-slate-200 rounded-r-md transition-colors" title="Buka Blokir">
+                            <button type="button" onclick="unlock('${argNis}')" class="action-btn btn-unlock" title="Buka Blokir">
                                 <i class="fa-solid fa-lock-open"></i>
                             </button>
                         </div>
