@@ -87,6 +87,9 @@
 
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+        const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+        const LOGIN_PAGE_URL = "login_admin.html";
+
         let databaseSiswa = [];
         let mapelByToken = {};
         let ACTIVE_GURU_TOKEN = "";
@@ -107,7 +110,7 @@
 
         function hasActiveAdminSession() {
             try {
-                const rawAdmin = sessionStorage.getItem("EXAMBROW_ADMIN_SESSION");
+                const rawAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY);
                 if (rawAdmin) {
                     const parsed = JSON.parse(rawAdmin);
                     if (parsed && parsed.loggedIn === true) return true;
@@ -116,7 +119,7 @@
 
             try {
                 if (window.parent && window.parent !== window) {
-                    const parentRaw = window.parent.sessionStorage.getItem("EXAMBROW_ADMIN_SESSION");
+                    const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
                     if (parentRaw) {
                         const parentParsed = JSON.parse(parentRaw);
                         if (parentParsed && parentParsed.loggedIn === true) return true;
@@ -127,12 +130,43 @@
             return false;
         }
 
+        function hasActiveGuruSession(tokenParam) {
+            if (normalizeToken(tokenParam)) return true;
+            try {
+                const rawSession = sessionStorage.getItem("GURU_SESSION");
+                if (rawSession) {
+                    const sess = JSON.parse(rawSession);
+                    if (sess && normalizeToken(sess.token || "")) return true;
+                }
+            } catch (_) {}
+            return false;
+        }
+
+        function redirectToAdminLogin() {
+            const currentFile = (window.location.pathname.split("/").pop() || "siswa.html") + window.location.search;
+            const targetUrl = `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
+            const targetWin = (window.top && window.top !== window) ? window.top : window;
+            targetWin.location.replace(targetUrl);
+        }
+
         function resolveGuruToken() {
             const params = new URLSearchParams(window.location.search);
             const roleParam = (params.get("role") || "").toLowerCase().trim();
             const tokenParam = normalizeToken(params.get("token") || "");
+            const adminActive = hasActiveAdminSession();
+            const guruActive = hasActiveGuruSession(tokenParam);
 
-            IS_ADMIN_VIEW = (roleParam === "admin") || (!tokenParam && hasActiveAdminSession());
+            if (roleParam === "admin" && !adminActive) {
+                redirectToAdminLogin();
+                return false;
+            }
+
+            if (!adminActive && !guruActive) {
+                redirectToAdminLogin();
+                return false;
+            }
+
+            IS_ADMIN_VIEW = (roleParam === "admin") || (!tokenParam && adminActive);
 
             const infoEl = document.getElementById("token-session-info");
             const modeLabel = document.getElementById("filter-mode-label");
@@ -145,7 +179,7 @@
                 if (modeLabel) {
                     modeLabel.textContent = "Akses penuh semua token (Admin)";
                 }
-                return;
+                return true;
             }
 
             let token = tokenParam;
@@ -170,6 +204,7 @@
                     ? "Filter otomatis sesuai Token sesi"
                     : "Menampilkan seluruh peserta";
             }
+            return true;
         }
 
         async function muatMapelSetting() {
@@ -434,7 +469,7 @@
         }
 
         window.onload = () => {
-            resolveGuruToken();
+            if (!resolveGuruToken()) return;
             muatDataSiswa();
         };
     </script>
