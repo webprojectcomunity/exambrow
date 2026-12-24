@@ -4,160 +4,490 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Dashboard Admin Terpadu - Portal Ujian</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Segoe UI', '-apple-system', 'BlinkMacSystemFont', 'Arial', 'sans-serif']
-                    }
-                }
+    <style>
+        :root {
+            --bg-canvas: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border-hairline: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-soft: #eff6ff;
+            --accent-text: #1d4ed8;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --success-dot: #10b981;
+            --sidebar-w: 256px;
+            --topbar-h: 60px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* SIDEBAR (CLEAN FLAT SAAS) */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-hairline);
+            display: flex;
+            flex-direction: column;
+            z-index: 120;
+            transition: transform 0.22s ease;
+        }
+
+        .sidebar-brand {
+            height: var(--topbar-h);
+            padding: 0 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid #bfdbfe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-text small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .nav-section {
+            padding: 16px 12px 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .module-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 0 10px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .mod-btn {
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .mod-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .mod-btn.active {
+            background: var(--accent-soft);
+            border-color: #dbeafe;
+            color: var(--accent-text);
+            font-weight: 700;
+        }
+
+        .mod-icon {
+            font-size: 15px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .mod-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .mod-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mod-file {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .mod-btn.active .mod-file {
+            color: var(--accent);
+            opacity: 0.85;
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border-hairline);
+            background: var(--bg-canvas);
+        }
+
+        .session-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-dot);
+            flex-shrink: 0;
+        }
+
+        .admin-pill {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* MAIN SHELL */
+        .main-shell {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height: var(--topbar-h);
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-hairline);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .drawer-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            min-width: 0;
+        }
+
+        .breadcrumb-root {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .breadcrumb-sep {
+            color: var(--border-strong);
+        }
+
+        .breadcrumb-current {
+            color: var(--text-primary);
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .tool-link {
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .tool-link:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .logout-btn {
+            background: var(--bg-surface);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger-soft);
+        }
+
+        /* WORKSPACE & IFRAME */
+        .workspace {
+            flex: 1;
+            min-height: 0;
+            padding: 16px 20px 20px;
+            display: flex;
+        }
+
+        .frame-wrapper {
+            flex: 1;
+            min-height: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            display: flex;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* MOBILE DRAWER BACKDROP */
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            z-index: 110;
+        }
+
+        @media (max-width: 900px) {
+            .drawer-toggle {
+                display: inline-flex;
             }
-        };
-    </script>
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+            }
+
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            body.sidebar-open .drawer-backdrop {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .workspace {
+                padding: 12px;
+            }
+
+            .tool-link span.btn-text,
+            .logout-btn span.btn-text {
+                display: none;
+            }
+        }
+    </style>
 </head>
-<body class="h-screen overflow-hidden bg-slate-50 text-slate-900 flex antialiased">
+<body>
 
-<!-- MOBILE DRAWER BACKDROP -->
-<div id="drawerBackdrop"
-     onclick="toggleSidebar(false)"
-     class="fixed inset-0 z-[110] hidden bg-slate-900/35 lg:hidden"></div>
+<div class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
 
-<!-- SIDEBAR -->
-<aside id="sidebar"
-       aria-label="Navigasi Modul Admin"
-       class="fixed inset-y-0 left-0 z-[120] flex w-64 shrink-0 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out lg:static lg:translate-x-0">
-
-    <!-- BRAND -->
-    <div class="flex h-[60px] shrink-0 items-center gap-3 border-b border-slate-200 px-[18px]">
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-base font-bold text-blue-600">
-            🛡️
-        </div>
-        <div class="min-w-0">
-            <strong class="block truncate text-sm font-bold tracking-tight text-slate-900">ExamAdmin Cloud</strong>
-            <small class="mt-0.5 block text-[11px] text-slate-500">Portal Ujian Terpadu</small>
+<aside class="sidebar" aria-label="Navigasi Modul Admin">
+    <div class="sidebar-brand">
+        <div class="brand-mark">🛡️</div>
+        <div class="brand-text">
+            <strong>ExamAdmin Cloud</strong>
+            <small>Portal Ujian Terpadu</small>
         </div>
     </div>
 
-    <div class="px-3 pt-4 pb-2 text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">
-        Modul Utama
-    </div>
+    <div class="nav-section">Modul Utama</div>
 
-    <!-- NAVIGASI MODUL -->
-    <nav class="flex flex-1 flex-col gap-1 overflow-y-auto px-2.5">
-        <button type="button"
-                id="btn-Admin.html"
-                onclick="bukaModul('Admin.html')"
-                data-active="true"
-                class="mod-btn group flex w-full items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-left text-[13px] font-bold text-blue-700 transition-colors">
-            <span class="text-[15px] leading-none shrink-0">📝</span>
-            <span class="flex min-w-0 flex-col">
-                <span class="mod-label truncate">Kelola Ujian</span>
-                <span class="mod-file mt-0.5 text-[10.5px] font-medium text-blue-600/85">Admin.html</span>
+    <nav class="module-tabs">
+        <button type="button" class="mod-btn active" id="btn-Admin.html" onclick="bukaModul('Admin.html')">
+            <span class="mod-icon">📝</span>
+            <span class="mod-meta">
+                <span class="mod-label">Kelola Ujian</span>
+                <span class="mod-file">Admin.html</span>
             </span>
         </button>
 
-        <button type="button"
-                id="btn-admin_guru.html"
-                onclick="bukaModul('admin_guru.html')"
-                data-active="false"
-                class="mod-btn group flex w-full items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-3 py-2.5 text-left text-[13px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-            <span class="text-[15px] leading-none shrink-0">👨‍🏫</span>
-            <span class="flex min-w-0 flex-col">
-                <span class="mod-label truncate">Akun Guru</span>
-                <span class="mod-file mt-0.5 text-[10.5px] font-medium text-slate-500">admin_guru.html</span>
+        <button type="button" class="mod-btn" id="btn-admin_guru.html" onclick="bukaModul('admin_guru.html')">
+            <span class="mod-icon">👨‍🏫</span>
+            <span class="mod-meta">
+                <span class="mod-label">Akun Guru</span>
+                <span class="mod-file">admin_guru.html</span>
             </span>
         </button>
 
-        <button type="button"
-                id="btn-admin_tampilan.html"
-                onclick="bukaModul('admin_tampilan.html')"
-                data-active="false"
-                class="mod-btn group flex w-full items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-3 py-2.5 text-left text-[13px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-            <span class="text-[15px] leading-none shrink-0">🎨</span>
-            <span class="flex min-w-0 flex-col">
-                <span class="mod-label truncate">Kelola Tampilan</span>
-                <span class="mod-file mt-0.5 text-[10.5px] font-medium text-slate-500">admin_tampilan.html</span>
+        <button type="button" class="mod-btn" id="btn-admin_tampilan.html" onclick="bukaModul('admin_tampilan.html')">
+            <span class="mod-icon">🎨</span>
+            <span class="mod-meta">
+                <span class="mod-label">Kelola Tampilan</span>
+                <span class="mod-file">admin_tampilan.html</span>
             </span>
         </button>
 
-        <button type="button"
-                id="btn-siswa.html"
-                onclick="bukaModul('siswa.html')"
-                data-active="false"
-                class="mod-btn group flex w-full items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-3 py-2.5 text-left text-[13px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-            <span class="text-[15px] leading-none shrink-0">🎓</span>
-            <span class="flex min-w-0 flex-col">
-                <span class="mod-label truncate">Monitoring Siswa</span>
-                <span class="mod-file mt-0.5 text-[10.5px] font-medium text-slate-500">siswa.html</span>
+        <button type="button" class="mod-btn" id="btn-siswa.html" onclick="bukaModul('siswa.html')">
+            <span class="mod-icon">🎓</span>
+            <span class="mod-meta">
+                <span class="mod-label">Monitoring Siswa</span>
+                <span class="mod-file">siswa.html</span>
             </span>
         </button>
 
-        <button type="button"
-                id="btn-import_siswa.html.html"
-                onclick="bukaModul('import_siswa.html.html')"
-                data-active="false"
-                class="mod-btn group flex w-full items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-3 py-2.5 text-left text-[13px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-            <span class="text-[15px] leading-none shrink-0">📥</span>
-            <span class="flex min-w-0 flex-col">
-                <span class="mod-label truncate">Input Siswa</span>
-                <span class="mod-file mt-0.5 text-[10.5px] font-medium text-slate-500">import_siswa.html.html</span>
+        <button type="button" class="mod-btn" id="btn-import_siswa.html.html" onclick="bukaModul('import_siswa.html.html')">
+            <span class="mod-icon">📥</span>
+            <span class="mod-meta">
+                <span class="mod-label">Input Siswa</span>
+                <span class="mod-file">import_siswa.html.html</span>
             </span>
         </button>
     </nav>
 
-    <!-- FOOTER SESI -->
-    <div class="border-t border-slate-200 bg-slate-50 p-3">
-        <div class="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-            <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            <span id="adminSessionBadge" class="truncate text-xs font-semibold text-slate-900">Memuat sesi...</span>
+    <div class="sidebar-footer">
+        <div class="session-card">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="admin-pill" id="adminSessionBadge">Memuat sesi...</span>
         </div>
     </div>
 </aside>
 
-<!-- MAIN SHELL -->
-<div class="flex h-screen min-w-0 flex-1 flex-col">
-    <!-- TOPBAR -->
-    <header class="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3.5 lg:px-5">
-        <div class="flex min-w-0 items-center gap-3">
-            <button type="button"
-                    aria-label="Buka menu navigasi"
-                    onclick="toggleSidebar()"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-base text-slate-900 hover:bg-slate-100 lg:hidden">
-                ☰
-            </button>
-            <div class="flex min-w-0 items-center gap-2 text-[13.5px]">
-                <span class="font-medium text-slate-500">Dashboard</span>
-                <span class="text-slate-300">/</span>
-                <span id="activeBreadcrumb" class="truncate font-bold text-slate-900">Kelola Ujian</span>
+<div class="main-shell">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="drawer-toggle" aria-label="Buka menu navigasi" onclick="toggleSidebar()">☰</button>
+            <div class="breadcrumb">
+                <span class="breadcrumb-root">Dashboard</span>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-current" id="activeBreadcrumb">Kelola Ujian</span>
             </div>
         </div>
 
-        <div class="flex shrink-0 items-center gap-2">
-            <button type="button"
-                    onclick="reloadModulAktif()"
-                    title="Muat ulang modul"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-[7px] text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-                <span>🔄</span><span class="hidden sm:inline">Muat Ulang</span>
+        <div class="topbar-right">
+            <button type="button" class="tool-link" onclick="reloadModulAktif()" title="Muat ulang modul">
+                <span>🔄</span><span class="btn-text">Muat Ulang</span>
             </button>
-
-            <button type="button"
-                    onclick="logoutAdmin()"
-                    title="Keluar dari sesi admin"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-[7px] text-[12.5px] font-semibold text-red-600 transition-colors hover:bg-red-50">
-                <span>🚪</span><span class="hidden sm:inline">Logout</span>
+          
+            <button type="button" class="logout-btn" onclick="logoutAdmin()" title="Keluar dari sesi admin">
+                <span>🚪</span><span class="btn-text">Logout</span>
             </button>
         </div>
     </header>
 
-    <!-- WORKSPACE -->
-    <main class="flex min-h-0 flex-1 p-3 lg:px-5 lg:pb-5 lg:pt-4">
-        <div class="flex min-h-0 flex-1 overflow-hidden rounded-[10px] border border-slate-200 bg-white">
-            <iframe id="moduleFrame"
-                    src="Admin.html"
-                    title="Panel Modul Admin"
-                    class="block h-full w-full border-0"></iframe>
+    <main class="workspace">
+        <div class="frame-wrapper">
+            <iframe id="moduleFrame" src="Admin.html" title="Panel Modul Admin"></iframe>
         </div>
     </main>
 </div>
@@ -202,14 +532,11 @@ const MODULE_LABELS = {
 })();
 
 function toggleSidebar(forceState) {
-    const sidebar = document.getElementById("sidebar");
-    const backdrop = document.getElementById("drawerBackdrop");
-    const isOpen = typeof forceState === "boolean"
-        ? forceState
-        : sidebar.classList.contains("-translate-x-full");
-
-    sidebar.classList.toggle("-translate-x-full", !isOpen);
-    backdrop.classList.toggle("hidden", !isOpen);
+    if (typeof forceState === "boolean") {
+        document.body.classList.toggle("sidebar-open", forceState);
+        return;
+    }
+    document.body.classList.toggle("sidebar-open");
 }
 
 function bersihkanSisaTokenGuru() {
@@ -226,44 +553,29 @@ function getModuleUrl(fileName) {
     return fileName;
 }
 
-function setActiveTabStyle(fileName) {
-    ALLOWED_MODULES.forEach(mod => {
-        const btn = document.getElementById("btn-" + mod);
-        if (!btn) return;
-        const isActive = mod === fileName;
-        const fileEl = btn.querySelector(".mod-file");
-
-        btn.classList.toggle("border-blue-200", isActive);
-        btn.classList.toggle("bg-blue-50", isActive);
-        btn.classList.toggle("font-bold", isActive);
-        btn.classList.toggle("text-blue-700", isActive);
-
-        btn.classList.toggle("border-transparent", !isActive);
-        btn.classList.toggle("bg-transparent", !isActive);
-        btn.classList.toggle("font-semibold", !isActive);
-        btn.classList.toggle("text-slate-600", !isActive);
-
-        if (fileEl) {
-            fileEl.classList.toggle("text-blue-600/85", isActive);
-            fileEl.classList.toggle("text-slate-500", !isActive);
-        }
-    });
-}
-
 // 2. BUKA HALAMAN MODUL DI DALAM DASHBOARD
 function bukaModul(fileName) {
     if (!ALLOWED_MODULES.includes(fileName)) return;
 
     const frame = document.getElementById("moduleFrame");
+    const newTabLink = document.getElementById("openNewTabLink");
     const breadcrumb = document.getElementById("activeBreadcrumb");
     const targetUrl = getModuleUrl(fileName);
 
     frame.src = targetUrl;
+    newTabLink.href = targetUrl;
     if (breadcrumb) {
         breadcrumb.textContent = MODULE_LABELS[fileName] || fileName;
     }
     sessionStorage.setItem(LAST_MODULE_KEY, fileName);
-    setActiveTabStyle(fileName);
+
+    ALLOWED_MODULES.forEach(mod => {
+        const btn = document.getElementById("btn-" + mod);
+        if (btn) {
+            btn.classList.toggle("active", mod === fileName);
+        }
+    });
+
     toggleSidebar(false);
 }
 
