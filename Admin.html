@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Data Ujian & Sekolah - Sheet SETTING</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -12,10 +12,13 @@
             background: #f4f4f9;
             margin: 0;
             padding: 12px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
             min-height: 100vh;
+            min-height: 100dvh;
             display: none;
             flex-direction: column;
             color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
         }
         body.admin-verified {
             display: flex;
@@ -54,27 +57,6 @@
             flex-wrap: wrap;
         }
 
-        .nav-link-btn {
-            display: inline-block;
-            text-decoration: none;
-            padding: 9px 15px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            transition: background 0.2s ease, opacity 0.2s ease;
-        }
-
-        .nav-active {
-            background: #0f172a;
-            color: #ffffff;
-        }
-
-        .nav-secondary {
-            background: #6f42c1;
-            color: #ffffff;
-        }
-        .nav-secondary:hover { background: #5a32a3; }
-
         .form-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -95,6 +77,7 @@
         input[type="text"],
         input[type="number"] {
             width: 100%;
+            min-height: 42px;
             padding: 10px 12px;
             border-radius: 8px;
             border: 1px solid #cbd5e1;
@@ -111,20 +94,31 @@
         }
 
         .row-inputs { display: flex; flex-direction: column; gap: 12px; }
-        @media (min-width: 600px) {
+        @media (min-width: 640px) {
             .row-inputs { flex-direction: row; }
             .row-inputs .form-group { flex: 1; }
         }
 
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        @media (min-width: 540px) {
+            .form-actions { flex-direction: row; }
+            .form-actions button { flex: 1; }
+        }
+
         button {
             width: 100%;
-            padding: 12px;
+            min-height: 44px;
+            padding: 11px 14px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 700;
             font-size: 14px;
-            margin-top: 6px;
             transition: opacity 0.2s ease, background 0.2s ease, transform 0.1s ease;
         }
         button:hover:not(:disabled) { opacity: 0.95; }
@@ -139,6 +133,7 @@
         .table-container {
             width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             margin-top: 12px;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -164,12 +159,19 @@
             font-weight: 700;
         }
 
+        .action-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
         .action-btn {
             width: auto;
+            min-height: 34px;
             padding: 6px 10px;
-            font-size: 11px;
-            margin: 2px;
-            border-radius: 5px;
+            font-size: 11.5px;
+            border-radius: 6px;
             border: none;
             cursor: pointer;
             font-weight: 700;
@@ -180,9 +182,9 @@
 
         .mini-badge {
             display: inline-block;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
             background: #eef2ff;
             color: #3730a3;
@@ -190,12 +192,19 @@
 
         .pk-tag {
             display: inline-block;
-            padding: 2px 6px;
+            padding: 3px 7px;
             border-radius: 4px;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 700;
             background: #f3e8ff;
             color: #6b21a8;
+        }
+
+        .form-url-text {
+            font-size: 11.5px;
+            color: #475569;
+            max-width: 220px;
+            word-break: break-all;
         }
 
         /* MODAL BARCODE / QR JPEG */
@@ -207,20 +216,23 @@
             z-index: 9999;
             justify-content: center;
             align-items: center;
-            padding: 16px;
+            padding: 14px;
+            overflow-y: auto;
         }
         .qr-modal-card {
             background: #ffffff;
             width: 100%;
             max-width: 430px;
+            max-height: calc(100dvh - 28px);
+            overflow-y: auto;
             border-radius: 14px;
-            padding: 22px;
+            padding: 20px;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
             text-align: center;
         }
         .qr-modal-card h3 {
-            margin-bottom: 6px;
-            font-size: 18px;
+            margin-bottom: 8px;
+            font-size: 17px;
         }
         .qr-meta {
             background: #f8fafc;
@@ -229,23 +241,29 @@
             padding: 10px 12px;
             font-size: 12.5px;
             text-align: left;
-            margin-bottom: 14px;
-            line-height: 1.5;
+            margin-bottom: 12px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
         }
         .qr-preview-box {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 14px;
+            padding: 12px;
             border: 1px dashed #cbd5e1;
             border-radius: 10px;
             background: #ffffff;
             margin-bottom: 12px;
-            min-height: 220px;
+            min-height: 200px;
+        }
+        .qr-preview-box img,
+        .qr-preview-box canvas {
+            max-width: 100%;
+            height: auto;
         }
         .qr-link-preview {
             width: 100%;
-            font-size: 11.5px !important;
+            font-size: 12px !important;
             padding: 8px 10px !important;
             background: #f1f5f9 !important;
             color: #334155;
@@ -256,15 +274,112 @@
             grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
-        .btn-dl-jpg {
-            background: #16a34a;
-            color: #ffffff;
-            margin-top: 0;
-        }
-        .btn-close-qr {
-            background: #64748b;
-            color: #ffffff;
-            margin-top: 0;
+        .btn-dl-jpg { background: #16a34a; color: #ffffff; }
+        .btn-close-qr { background: #64748b; color: #ffffff; }
+
+        /* RESPONSIVE HP (<= 768px) */
+        @media (max-width: 768px) {
+            body {
+                padding: 6px;
+            }
+
+            .container {
+                padding: 14px 12px;
+                border-radius: 10px;
+            }
+
+            h2 { font-size: 18px; }
+            h3 { font-size: 15px; }
+
+            .form-card {
+                padding: 12px;
+            }
+
+            input[type="text"],
+            input[type="number"] {
+                font-size: 16px;
+            }
+
+            .table-container {
+                border: none;
+                border-radius: 0;
+                overflow: visible;
+            }
+
+            table, thead, tbody, tr, th, td {
+                display: block;
+                width: 100%;
+                min-width: 0;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            tr {
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                padding: 8px 12px;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            }
+
+            td {
+                border: none;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 7px 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                text-align: right;
+            }
+
+            td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+                justify-content: stretch;
+            }
+
+            td::before {
+                content: attr(data-label);
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #475569;
+                text-align: left;
+                flex-shrink: 0;
+            }
+
+            td[data-label="Aksi"]::before {
+                display: none;
+            }
+
+            .form-url-text {
+                max-width: none;
+                text-align: right;
+            }
+
+            .action-group {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                width: 100%;
+                gap: 6px;
+            }
+
+            .action-btn {
+                min-height: 40px;
+                font-size: 12px;
+            }
+
+            .qr-modal-actions {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -273,9 +388,7 @@
 <div class="container">
     <div class="top-nav">
         <span class="mini-badge">Database Sheet: SETTING (Data Ujian Mandiri)</span>
-        <div class="nav-tabs">
-            
-        </div>
+        <div class="nav-tabs"></div>
     </div>
 
     <h2>Kelola Data Ujian &amp; Sekolah</h2>
@@ -302,12 +415,14 @@
             </div>
             <div class="form-group">
                 <label for="durasi">Durasi (Menit)</label>
-                <input type="number" id="durasi" placeholder="Contoh: 90">
+                <input type="number" id="durasi" inputmode="numeric" placeholder="Contoh: 90">
             </div>
         </div>
 
-        <button type="button" class="save-btn" id="btnSimpan" onclick="simpanDataTeks()">Simpan Data Ujian</button>
-        <button type="button" class="cancel-btn" id="btnBatal" onclick="resetForm()">Batal Edit</button>
+        <div class="form-actions">
+            <button type="button" class="save-btn" id="btnSimpan" onclick="simpanDataTeks()">Simpan Data Ujian</button>
+            <button type="button" class="cancel-btn" id="btnBatal" onclick="resetForm()">Batal Edit</button>
+        </div>
     </div>
 
     <h3>Daftar Konfigurasi Ujian (Sheet SETTING)</h3>
@@ -326,7 +441,7 @@
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr><td colspan="8">Memuat data dari sheet SETTING...</td></tr>
+                <tr><td colspan="8" data-label="Status">Memuat data dari sheet SETTING...</td></tr>
             </tbody>
         </table>
     </div>
@@ -363,13 +478,15 @@ function isAdminLoggedIn() {
 }
 
 function redirectToAdminLogin() {
+    const currentFile = (window.location.pathname.split("/").pop() || "Admin.html") + window.location.search;
+    const targetUrl = `${LOGIN_ADMIN_URL}?redirect=${encodeURIComponent(currentFile)}`;
     try {
         if (window.top && window.top !== window.self) {
-            window.top.location.replace(LOGIN_ADMIN_URL);
+            window.top.location.replace(targetUrl);
             return;
         }
     } catch (e) {}
-    window.location.replace(LOGIN_ADMIN_URL);
+    window.location.replace(targetUrl);
 }
 
 if (!isAdminLoggedIn()) {
@@ -415,6 +532,11 @@ function buildStudentBarcodeUrl(token, formLink) {
     return baseUrl.toString();
 }
 
+function getQrSizeByViewport() {
+    const w = window.innerWidth || 360;
+    return Math.max(140, Math.min(196, w - 120));
+}
+
 function bukaModalBarcode(tokenB64, mapelB64, sekolahB64, durasiB64, formLinkB64) {
     const token = decodeB64(tokenB64).trim();
     const mapel = decodeB64(mapelB64).trim() || "Mata Pelajaran";
@@ -439,12 +561,13 @@ function bukaModalBarcode(tokenB64, mapelB64, sekolahB64, durasiB64, formLinkB64
 
     const qrBox = document.getElementById("qrCodeRender");
     qrBox.innerHTML = "";
+    const size = getQrSizeByViewport();
 
     if (typeof QRCode !== "undefined") {
         new QRCode(qrBox, {
             text: scanUrl,
-            width: 196,
-            height: 196,
+            width: size,
+            height: size,
             colorDark: "#0f172a",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M
@@ -460,6 +583,12 @@ function tutupModalBarcode() {
     document.getElementById("qrModal").style.display = "none";
 }
 
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.getElementById("qrModal").style.display === "flex") {
+        tutupModalBarcode();
+    }
+});
+
 function downloadBarcodeJpeg() {
     if (!currentQrData) return;
 
@@ -473,11 +602,9 @@ function downloadBarcodeJpeg() {
         outCanvas.height = 560;
         const ctx = outCanvas.getContext("2d");
 
-        // Latar belakang putih bersih untuk format JPEG
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
 
-        // Bingkai & header informasi
         ctx.fillStyle = "#0f172a";
         ctx.font = "bold 20px Arial, sans-serif";
         ctx.textAlign = "center";
@@ -491,13 +618,11 @@ function downloadBarcodeJpeg() {
         ctx.font = "bold 16px Arial, sans-serif";
         ctx.fillText(`TOKEN: ${currentQrData.token}`, outCanvas.width / 2, 98);
 
-        // Gambar QR di tengah
         const qrSize = 280;
         const qrX = (outCanvas.width - qrSize) / 2;
         const qrY = 122;
         ctx.drawImage(sourceEl, qrX, qrY, qrSize, qrSize);
 
-        // Catatan di bagian bawah
         ctx.fillStyle = "#475569";
         ctx.font = "13px Arial, sans-serif";
         ctx.fillText("Scan barcode lalu isi Nama, NIS & Kelas saja", outCanvas.width / 2, 434);
@@ -553,12 +678,12 @@ async function loadData() {
         const data = await res.json();
 
         if (data.error) {
-            tableBody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="8" data-label="Error" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
             return;
         }
 
         if (!Array.isArray(data) || data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="8">Belum ada data ujian di sheet SETTING.</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="8" data-label="Info">Belum ada data ujian di sheet SETTING.</td></tr>`;
             return;
         }
 
@@ -577,24 +702,26 @@ async function loadData() {
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
-                <td>${sekolahLabel}</td>
-                <td><strong>${escapeHtml(item.mapel)}</strong></td>
-                <td>${escapeHtml(item.durasi)} Menit</td>
-                <td><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold;">${escapeHtml(item.token)}</code></td>
-                <td style="font-size:11px; color:#475569; max-width:200px; word-break:break-all;">${escapeHtml(item.formLink)}</td>
-                <td>${tplBadge}</td>
-                <td>
-                    <button type="button" class="action-btn qr-btn" onclick="bukaModalBarcode('${encodeB64(item.token)}', '${encodeB64(item.mapel)}', '${encodeB64(item.namaSekolah)}', '${encodeB64(item.durasi)}', '${encodeB64(item.formLink)}')">Barcode</button>
-                    <button type="button" class="action-btn edit" onclick="masukModeEdit(${barisSheet}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
-                    <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${barisSheet}, ${nomorUrut})">Hapus</button>
+                <td data-label="No" title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
+                <td data-label="Nama Sekolah">${sekolahLabel}</td>
+                <td data-label="Mata Pelajaran"><strong>${escapeHtml(item.mapel)}</strong></td>
+                <td data-label="Durasi">${escapeHtml(item.durasi)} Menit</td>
+                <td data-label="Token Ujian"><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold;">${escapeHtml(item.token)}</code></td>
+                <td data-label="Link Form" class="form-url-text">${escapeHtml(item.formLink)}</td>
+                <td data-label="PK Tampilan">${tplBadge}</td>
+                <td data-label="Aksi">
+                    <div class="action-group">
+                        <button type="button" class="action-btn qr-btn" onclick="bukaModalBarcode('${encodeB64(item.token)}', '${encodeB64(item.mapel)}', '${encodeB64(item.namaSekolah)}', '${encodeB64(item.durasi)}', '${encodeB64(item.formLink)}')">Barcode</button>
+                        <button type="button" class="action-btn edit" onclick="masukModeEdit(${barisSheet}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
+                        <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${barisSheet}, ${nomorUrut})">Hapus</button>
+                    </div>
                 </td>
             `;
             tableBody.appendChild(tr);
         });
     } catch (err) {
         console.error(err);
-        tableBody.innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="8" data-label="Error" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
     }
 }
 
