@@ -250,14 +250,24 @@ const ADMIN_SECURITY_TOKEN = "2102123";
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LOCAL_ADMIN_DB_KEY = "EXAMBROW_ADMIN_USERS_DB";
 
-// Jika sesi admin masih aktif, langsung arahkan ke dshboard_admin.html
+function getSafeRedirectTarget() {
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get("redirect") || "").trim();
+    // Cegah open-redirect ke URL eksternal atau skema berbahaya
+    if (!raw || raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("//") || raw.includes(":")) {
+        return "dshboard_admin.html";
+    }
+    return raw;
+}
+
+// Jika sesi admin masih aktif, arahkan ke halaman tujuan yang aman
 (function checkExistingSession() {
     try {
         const raw = sessionStorage.getItem(SESSION_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.loggedIn === true) {
-                window.location.replace("dshboard_admin.html");
+                window.location.replace(getSafeRedirectTarget());
             }
         }
     } catch (e) {}
@@ -318,7 +328,7 @@ function startAdminSession(nama, username) {
         loginAt: new Date().toISOString()
     };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-    window.location.href = "dshboard_admin.html";
+    window.location.href = getSafeRedirectTarget();
 }
 
 async function handleAdminRegister(e) {
