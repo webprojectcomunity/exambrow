@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dashboard Admin Terpadu - Portal Ujian</title>
     <style>
         :root {
@@ -26,7 +26,7 @@
             --radius-sm: 8px;
         }
 
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
 
         html, body {
             height: 100%;
@@ -41,6 +41,7 @@
             display: flex;
             overflow: hidden;
             -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
         }
 
         /* SIDEBAR (CLEAN FLAT SAAS) */
@@ -52,16 +53,29 @@
             display: flex;
             flex-direction: column;
             z-index: 120;
+            height: 100vh;
+            height: 100dvh;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
             transition: transform 0.22s ease;
         }
 
         .sidebar-brand {
             height: var(--topbar-h);
-            padding: 0 18px;
+            padding: 0 14px 0 18px;
             border-bottom: 1px solid var(--border-hairline);
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
             gap: 11px;
+            min-width: 0;
         }
 
         .brand-mark {
@@ -79,9 +93,7 @@
             flex-shrink: 0;
         }
 
-        .brand-text {
-            min-width: 0;
-        }
+        .brand-text { min-width: 0; }
 
         .brand-text strong {
             display: block;
@@ -101,6 +113,27 @@
             margin-top: 1px;
         }
 
+        .drawer-close {
+            display: none;
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-close:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
         .nav-section {
             padding: 16px 12px 8px;
             font-size: 10.5px;
@@ -108,24 +141,28 @@
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: var(--text-muted);
+            flex-shrink: 0;
         }
 
         .module-tabs {
             display: flex;
             flex-direction: column;
-            gap: 3px;
-            padding: 0 10px;
+            gap: 4px;
+            padding: 0 10px 10px;
             flex: 1;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .mod-btn {
             width: 100%;
+            min-height: 44px;
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-secondary);
             padding: 10px 12px;
             border-radius: var(--radius-sm);
+            font-family: inherit;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -182,6 +219,7 @@
             padding: 12px;
             border-top: 1px solid var(--border-hairline);
             background: var(--bg-canvas);
+            flex-shrink: 0;
         }
 
         .session-card {
@@ -218,6 +256,9 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
+            height: 100dvh;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         /* TOPBAR */
@@ -229,29 +270,34 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-shrink: 0;
         }
 
         .topbar-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             min-width: 0;
         }
 
         .drawer-toggle {
             display: none;
-            width: 36px;
-            height: 36px;
+            width: 40px;
+            height: 40px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-strong);
             background: var(--bg-surface);
             color: var(--text-primary);
-            font-size: 16px;
+            font-size: 18px;
             cursor: pointer;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-toggle:hover {
+            background: var(--bg-subtle);
         }
 
         .breadcrumb {
@@ -286,21 +332,27 @@
             flex-shrink: 0;
         }
 
-        .tool-link {
-            text-decoration: none;
+        .tool-link,
+        .logout-btn {
             font-family: inherit;
             font-size: 12.5px;
             font-weight: 600;
-            color: var(--text-secondary);
-            background: var(--bg-surface);
-            border: 1px solid var(--border-strong);
+            min-height: 36px;
             padding: 7px 12px;
             border-radius: var(--radius-sm);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .tool-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
         }
 
         .tool-link:hover {
@@ -312,16 +364,6 @@
             background: var(--bg-surface);
             color: var(--danger);
             border: 1px solid #fecaca;
-            padding: 7px 12px;
-            border-radius: var(--radius-sm);
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .logout-btn:hover {
@@ -351,6 +393,7 @@
             height: 100%;
             border: none;
             display: block;
+            -webkit-overflow-scrolling: touch;
         }
 
         /* MOBILE DRAWER BACKDROP */
@@ -358,12 +401,15 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.35);
+            background: rgba(15, 23, 42, 0.4);
             z-index: 110;
+            backdrop-filter: blur(1px);
         }
 
+        /* TABLET & HP */
         @media (max-width: 900px) {
-            .drawer-toggle {
+            .drawer-toggle,
+            .drawer-close {
                 display: inline-flex;
             }
 
@@ -372,7 +418,9 @@
                 top: 0;
                 bottom: 0;
                 left: 0;
+                width: min(280px, 84vw);
                 transform: translateX(-100%);
+                box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
             }
 
             body.sidebar-open .sidebar {
@@ -384,16 +432,44 @@
             }
 
             .topbar {
-                padding: 0 14px;
+                height: 56px;
+                padding: 0 12px;
             }
 
             .workspace {
-                padding: 12px;
+                padding: 10px;
+            }
+
+            .tool-link,
+            .logout-btn {
+                min-width: 40px;
+                min-height: 40px;
+                padding: 0 10px;
             }
 
             .tool-link span.btn-text,
             .logout-btn span.btn-text {
                 display: none;
+            }
+        }
+
+        /* HP KECIL (<= 480px) */
+        @media (max-width: 480px) {
+            .breadcrumb-root,
+            .breadcrumb-sep {
+                display: none;
+            }
+
+            .breadcrumb-current {
+                font-size: 14px;
+            }
+
+            .workspace {
+                padding: 6px;
+            }
+
+            .frame-wrapper {
+                border-radius: 8px;
             }
         }
     </style>
@@ -402,13 +478,16 @@
 
 <div class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
 
-<aside class="sidebar" aria-label="Navigasi Modul Admin">
+<aside class="sidebar" id="sidebar" aria-label="Navigasi Modul Admin">
     <div class="sidebar-brand">
-        <div class="brand-mark">🛡️</div>
-        <div class="brand-text">
-            <strong>ExamAdmin Cloud</strong>
-            <small>Portal Ujian Terpadu</small>
+        <div class="brand-group">
+            <div class="brand-mark">🛡️</div>
+            <div class="brand-text">
+                <strong>ExamAdmin Cloud</strong>
+                <small>Portal Ujian Terpadu</small>
+            </div>
         </div>
+        <button type="button" class="drawer-close" aria-label="Tutup menu navigasi" onclick="toggleSidebar(false)">✕</button>
     </div>
 
     <div class="nav-section">Modul Utama</div>
@@ -466,7 +545,7 @@
 <div class="main-shell">
     <header class="topbar">
         <div class="topbar-left">
-            <button type="button" class="drawer-toggle" aria-label="Buka menu navigasi" onclick="toggleSidebar()">☰</button>
+            <button type="button" class="drawer-toggle" aria-label="Buka menu navigasi" aria-expanded="false" id="drawerToggleBtn" onclick="toggleSidebar()">☰</button>
             <div class="breadcrumb">
                 <span class="breadcrumb-root">Dashboard</span>
                 <span class="breadcrumb-sep">/</span>
@@ -478,7 +557,7 @@
             <button type="button" class="tool-link" onclick="reloadModulAktif()" title="Muat ulang modul">
                 <span>🔄</span><span class="btn-text">Muat Ulang</span>
             </button>
-          
+
             <button type="button" class="logout-btn" onclick="logoutAdmin()" title="Keluar dari sesi admin">
                 <span>🚪</span><span class="btn-text">Logout</span>
             </button>
@@ -532,12 +611,20 @@ const MODULE_LABELS = {
 })();
 
 function toggleSidebar(forceState) {
-    if (typeof forceState === "boolean") {
-        document.body.classList.toggle("sidebar-open", forceState);
-        return;
-    }
-    document.body.classList.toggle("sidebar-open");
+    const isOpen = typeof forceState === "boolean"
+        ? forceState
+        : !document.body.classList.contains("sidebar-open");
+
+    document.body.classList.toggle("sidebar-open", isOpen);
+    const toggleBtn = document.getElementById("drawerToggleBtn");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(isOpen));
 }
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("sidebar-open")) {
+        toggleSidebar(false);
+    }
+});
 
 function bersihkanSisaTokenGuru() {
     try {
@@ -558,12 +645,10 @@ function bukaModul(fileName) {
     if (!ALLOWED_MODULES.includes(fileName)) return;
 
     const frame = document.getElementById("moduleFrame");
-    const newTabLink = document.getElementById("openNewTabLink");
     const breadcrumb = document.getElementById("activeBreadcrumb");
     const targetUrl = getModuleUrl(fileName);
 
     frame.src = targetUrl;
-    newTabLink.href = targetUrl;
     if (breadcrumb) {
         breadcrumb.textContent = MODULE_LABELS[fileName] || fileName;
     }
