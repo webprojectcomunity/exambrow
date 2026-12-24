@@ -48,6 +48,7 @@
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .nav-link-btn {
@@ -65,6 +66,17 @@
         .nav-ujian:hover { background: #1e293b; }
         .nav-tampilan { background: #6f42c1; color: #ffffff; }
         .nav-tampilan:hover { background: #5a32a3; }
+
+        .logout-btn {
+            width: auto;
+            margin: 0;
+            padding: 8px 13px;
+            font-size: 12.5px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+        }
+        .logout-btn:hover { background: #fecaca; }
 
         .form-card {
             background: #f8fafc;
@@ -214,6 +226,12 @@
             color: #115e59;
         }
 
+        .admin-chip {
+            font-size: 12px;
+            color: #475569;
+            font-weight: 600;
+        }
+
         .status-msg {
             margin-top: 10px;
             font-size: 12.5px;
@@ -227,9 +245,12 @@
 
 <div class="container">
     <div class="top-nav">
-        <span class="mini-badge">Database Sheet: GURU_AKUN</span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="mini-badge">Database Sheet: GURU_AKUN</span>
+            <span class="admin-chip" id="adminSessionLabel"></span>
+        </div>
         <div class="nav-tabs">
-           
+            <button type="button" class="logout-btn" onclick="logoutAdmin()">Keluar</button>
         </div>
     </div>
 
@@ -293,6 +314,43 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LOGIN_PAGE_URL = "login_admin.html";
+
+function getAdminSession() {
+    try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.loggedIn === true) return parsed;
+        }
+    } catch (_) {}
+
+    try {
+        if (window.parent && window.parent !== window) {
+            const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
+            if (parentRaw) {
+                const parentParsed = JSON.parse(parentRaw);
+                if (parentParsed && parentParsed.loggedIn === true) return parentParsed;
+            }
+        }
+    } catch (_) {}
+
+    return null;
+}
+
+function redirectToAdminLogin() {
+    const currentFile = (window.location.pathname.split("/").pop() || "admin_guru.html") + window.location.search;
+    const targetUrl = `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
+    const targetWin = (window.top && window.top !== window) ? window.top : window;
+    targetWin.location.replace(targetUrl);
+}
+
+const ACTIVE_ADMIN_SESSION = getAdminSession();
+if (!ACTIVE_ADMIN_SESSION) {
+    redirectToAdminLogin();
+    throw new Error("Sesi admin belum aktif. Mengalihkan ke login_admin.html");
+}
 
 let editRowGuru = null;
 let allGuruList = [];
@@ -344,6 +402,16 @@ function setStatusMsg(msg, isError = false) {
     if (!el) return;
     el.textContent = msg || "";
     el.style.color = isError ? "#dc2626" : "#0f766e";
+}
+
+function logoutAdmin() {
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
+    try {
+        if (window.parent && window.parent !== window) {
+            window.parent.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+    } catch (_) {}
+    redirectToAdminLogin();
 }
 
 function toggleInputPassword() {
@@ -585,7 +653,51 @@ function resetFormGuru() {
     editRowGuru = null;
 }
 
+const sessionLabel = document.getElementById("adminSessionLabel");
+if (sessionLabel) {
+    sessionLabel.textContent = `Login: ${ACTIVE_ADMIN_SESSION.nama || ACTIVE_ADMIN_SESSION.username}`;
+}
+
 loadAllDataGuru();
 </script>
 </body>
 </html>
+```[cite: 10, 11]
+
+## 2. Penyesuaian Kecil di `login_admin.html`
+
+Agar setelah login berhasil tidak selalu terkunci ke `dshboard_admin.html` saat datang dari `admin_guru.html`, ganti bagian `checkExistingSession()` dan `startAdminSession(...)` di `login_admin.html` menjadi[cite: 11]:
+
+```javascript
+function getSafeRedirectTarget() {
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get("redirect") || "").trim();
+    // Cegah open-redirect ke URL eksternal
+    if (!raw || raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("//")) {
+        return "dshboard_admin.html";
+    }
+    return raw;
+}
+
+(function checkExistingSession() {
+    try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.loggedIn === true) {
+                window.location.replace(getSafeRedirectTarget());
+            }
+        }
+    } catch (e) {}
+})();
+
+function startAdminSession(nama, username) {
+    const sessionData = {
+        loggedIn: true,
+        nama: nama || username,
+        username: username,
+        loginAt: new Date().toISOString()
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+    window.location.href = getSafeRedirectTarget();
+}
