@@ -662,42 +662,5 @@ loadAllDataGuru();
 </script>
 </body>
 </html>
-```[cite: 10, 11]
 
-## 2. Penyesuaian Kecil di `login_admin.html`
 
-Agar setelah login berhasil tidak selalu terkunci ke `dshboard_admin.html` saat datang dari `admin_guru.html`, ganti bagian `checkExistingSession()` dan `startAdminSession(...)` di `login_admin.html` menjadi[cite: 11]:
-
-```javascript
-function getSafeRedirectTarget() {
-    const params = new URLSearchParams(window.location.search);
-    const raw = (params.get("redirect") || "").trim();
-    // Cegah open-redirect ke URL eksternal
-    if (!raw || raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("//")) {
-        return "dshboard_admin.html";
-    }
-    return raw;
-}
-
-(function checkExistingSession() {
-    try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.loggedIn === true) {
-                window.location.replace(getSafeRedirectTarget());
-            }
-        }
-    } catch (e) {}
-})();
-
-function startAdminSession(nama, username) {
-    const sessionData = {
-        loggedIn: true,
-        nama: nama || username,
-        username: username,
-        loginAt: new Date().toISOString()
-    };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-    window.location.href = getSafeRedirectTarget();
-}
