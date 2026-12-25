@@ -403,9 +403,9 @@
             <input type="search" id="searchInput" placeholder="Cari mapel, token, sekolah, guru, atau PK tampilan..." oninput="renderTable()">
         </div>
         <div>
-            <label for="filterSekolah">Filter Sekolah</label>
-            <select id="filterSekolah" onchange="renderTable()">
-                <option value="">Semua Sekolah</option>
+            <label for="filterMapel">Filter Mata Pelajaran</label>
+            <select id="filterMapel" onchange="renderTable()">
+                <option value="">Semua Mata Pelajaran</option>
             </select>
         </div>
         <div>
@@ -558,38 +558,37 @@ function getDisplayGuru(item) {
     const joined = String(item.namaGuru || "").trim();
     if (joined) return joined;
     const raw = String(item.guruPemilik || "").trim();
-    // Jangan tampilkan email mentah di tabel
     if (raw && !raw.includes("@")) return raw;
     return "";
 }
 
 function populateFilterOptions(data) {
-    const sekolahSel = document.getElementById("filterSekolah");
+    const mapelSel = document.getElementById("filterMapel");
     const guruSel = document.getElementById("filterGuru");
-    const prevSekolah = sekolahSel.value;
+    const prevMapel = mapelSel.value;
     const prevGuru = guruSel.value;
 
-    const sekolahSet = new Set();
+    const mapelSet = new Set();
     const guruSet = new Set();
 
     data.forEach(item => {
-        const s = String(item.namaSekolah || "").trim();
-        sekolahSet.add(s || "Default");
+        const m = String(item.mapel || "").trim();
+        if (m) mapelSet.add(m);
         const g = getDisplayGuru(item);
         if (g) guruSet.add(g);
     });
 
-    sekolahSel.innerHTML = `<option value="">Semua Sekolah</option>` +
-        Array.from(sekolahSet).sort((a, b) => a.localeCompare(b, "id"))
-            .map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    mapelSel.innerHTML = `<option value="">Semua Mata Pelajaran</option>` +
+        Array.from(mapelSet).sort((a, b) => a.localeCompare(b, "id"))
+            .map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
 
     guruSel.innerHTML = `<option value="">Semua Guru</option>` +
         `<option value="__NONE__">(Belum Ada Guru)</option>` +
         Array.from(guruSet).sort((a, b) => a.localeCompare(b, "id"))
             .map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
 
-    if (prevSekolah && Array.from(sekolahSel.options).some(o => o.value === prevSekolah)) {
-        sekolahSel.value = prevSekolah;
+    if (prevMapel && Array.from(mapelSel.options).some(o => o.value === prevMapel)) {
+        mapelSel.value = prevMapel;
     }
     if (prevGuru && Array.from(guruSel.options).some(o => o.value === prevGuru)) {
         guruSel.value = prevGuru;
@@ -598,7 +597,7 @@ function populateFilterOptions(data) {
 
 function resetFilters() {
     document.getElementById("searchInput").value = "";
-    document.getElementById("filterSekolah").value = "";
+    document.getElementById("filterMapel").value = "";
     document.getElementById("filterGuru").value = "";
     renderTable();
 }
@@ -607,21 +606,22 @@ function renderTable() {
     const tableBody = document.getElementById("tableBody");
     const countEl = document.getElementById("resultCount");
     const keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-    const filterSekolah = document.getElementById("filterSekolah").value;
+    const filterMapel = document.getElementById("filterMapel").value;
     const filterGuru = document.getElementById("filterGuru").value;
 
     const filtered = allExamData.filter(item => {
         const sekolahLabel = String(item.namaSekolah || "").trim() || "Default";
+        const mapelLabel = String(item.mapel || "").trim();
         const guruNama = getDisplayGuru(item);
 
-        if (filterSekolah && sekolahLabel !== filterSekolah) return false;
+        if (filterMapel && mapelLabel !== filterMapel) return false;
         if (filterGuru === "__NONE__" && guruNama !== "") return false;
         if (filterGuru && filterGuru !== "__NONE__" && guruNama !== filterGuru) return false;
 
         if (keyword) {
             const haystack = [
                 sekolahLabel,
-                item.mapel,
+                mapelLabel,
                 guruNama,
                 item.token,
                 item.durasi,
@@ -761,8 +761,6 @@ async function simpanDataTeks() {
     const durasi = document.getElementById("durasi").value.trim();
     if (!formLink || !token || !mapel || !durasi) return alert("Mohon lengkapi semua field wajib!");
 
-    // Jika nama guru dipilih dari daftar GURU_AKUN, simpan key email/username agar konsisten;
-    // jika diketik manual (guru belum punya akun), simpan teks nama guru apa adanya.
     const guruPemilik = namaGuruInput
         ? (guruNameToKeyMap.get(namaGuruInput.toLowerCase()) || namaGuruInput)
         : "";
