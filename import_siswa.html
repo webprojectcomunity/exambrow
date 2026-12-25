@@ -29,7 +29,11 @@ body {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
   min-height: 100vh;
   min-height: 100dvh;
+  display: none;
   -webkit-tap-highlight-color: transparent;
+}
+body.admin-verified {
+  display: block;
 }
 @media (min-width: 769px) {
   body { padding: 24px; }
@@ -63,6 +67,12 @@ body {
   font-size: 13px;
   color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+.admin-chip {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .card {
@@ -329,7 +339,9 @@ input[type="text"] {
       <h1>Import &amp; Kelola Data Siswa</h1>
       <p>Download template Excel (NIS, Nama, Kelas), import ke sheet <strong>DATA_SISWA</strong>, serta edit atau hapus data siswa.</p>
     </div>
-    <div class="actions-row"></div>
+    <div class="actions-row">
+      <span class="admin-chip" id="adminSessionLabel"></span>
+    </div>
   </div>
 
   <div class="card">
@@ -400,7 +412,66 @@ input[type="text"] {
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+const CURRENT_MODULE = "import_siswa.html";
+const LOGIN_ADMIN_URL = "login_admin.html";
 const SESSION_KEY = "saas_guru_session_v1";
+
+function ensureInsideAdminDashboard() {
+  if (window.self !== window.top) return true;
+  try {
+    sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE);
+  } catch (_) {}
+  const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+  target.searchParams.set("module", CURRENT_MODULE);
+  window.location.replace(target.toString());
+  return false;
+}
+
+function getAdminSession() {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.loggedIn === true) return parsed;
+    }
+  } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window) {
+      const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
+      if (parentRaw) {
+        const parentParsed = JSON.parse(parentRaw);
+        if (parentParsed && parentParsed.loggedIn === true) return parentParsed;
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+function redirectToAdminLogin() {
+  const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
+  const targetUrl = `${LOGIN_ADMIN_URL}?redirect=${encodeURIComponent(currentFile)}`;
+  const targetWin = (window.top && window.top !== window) ? window.top : window;
+  targetWin.location.replace(targetUrl);
+}
+
+let ACTIVE_ADMIN_SESSION = null;
+if (ensureInsideAdminDashboard()) {
+  ACTIVE_ADMIN_SESSION = getAdminSession();
+  if (!ACTIVE_ADMIN_SESSION) {
+    redirectToAdminLogin();
+  } else {
+    document.body.classList.add("admin-verified");
+  }
+}
+
+window.addEventListener("pageshow", function () {
+  if (ensureInsideAdminDashboard() && !getAdminSession()) {
+    redirectToAdminLogin();
+  }
+});
 
 let parsedImportRows = [];
 let masterSiswaList = [];
@@ -505,6 +576,7 @@ async function simpanImportKeSpreadsheet() {
 }
 
 async function muatMasterSiswa() {
+  if (!getAdminSession()) return;
   const tbody = document.getElementById("tbodySiswa");
   try {
     const res = await fetch(`${API_URL}?action=master_siswa_list&_t=${Date.now()}`);
@@ -613,7 +685,11 @@ async function hapusMasterSiswa(row, encodedNis) {
   }
 }
 
-window.addEventListener("DOMContentLoaded", muatMasterSiswa);
+if (ACTIVE_ADMIN_SESSION) {
+  document.getElementById("adminSessionLabel").textContent =
+    `Login: ${ACTIVE_ADMIN_SESSION.nama || ACTIVE_ADMIN_SESSION.username}`;
+  window.addEventListener("DOMContentLoaded", muatMasterSiswa);
+}
 </script>
 </body>
 </html>
