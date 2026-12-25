@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>IMPORT &KELOLA DATA SISWA</title>
+<title>IMPORT &amp; KELOLA DATA SISWA</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root {
@@ -169,7 +169,7 @@ body.admin-verified {
 
 table {
   width: 100%;
-  min-width: 760px;
+  min-width: 700px;
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -367,13 +367,12 @@ input[type="text"] {
             <th>NIS</th>
             <th>Nama Siswa</th>
             <th>Kelas</th>
-            <th>Token Ref</th>
             <th>Update Terakhir</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="tbodySiswa">
-          <tr><td colspan="7" data-label="Status" style="text-align:center;color:var(--muted);">Memuat data...</td></tr>
+          <tr><td colspan="6" data-label="Status" style="text-align:center;color:var(--muted);">Memuat data...</td></tr>
         </tbody>
       </table>
     </div>
@@ -397,10 +396,6 @@ input[type="text"] {
       <div class="form-group">
         <label for="editKelas">Kelas</label>
         <input type="text" id="editKelas" required>
-      </div>
-      <div class="form-group">
-        <label for="editToken">Token Referensi (Opsional)</label>
-        <input type="text" id="editToken">
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" onclick="closeEditModal()">Batal</button>
@@ -584,7 +579,7 @@ async function muatMasterSiswa() {
     masterSiswaList = Array.isArray(list) ? list : [];
     renderTabel();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" data-label="Error" style="text-align:center;color:var(--danger);">Gagal memuat data siswa.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" data-label="Error" style="text-align:center;color:var(--danger);">Gagal memuat data siswa.</td></tr>`;
   }
 }
 
@@ -594,12 +589,12 @@ function renderTabel() {
 
   const filtered = masterSiswaList.filter(item => {
     if (!q) return true;
-    return [item.nis, item.nama, item.kelas, item.token]
+    return [item.nis, item.nama, item.kelas]
       .some(v => (v || "").toString().toLowerCase().includes(q));
   });
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="7" data-label="Info" style="text-align:center;color:var(--muted);">Belum ada data siswa di sheet DATA_SISWA.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" data-label="Info" style="text-align:center;color:var(--muted);">Belum ada data siswa di sheet DATA_SISWA.</td></tr>`;
     return;
   }
 
@@ -609,7 +604,6 @@ function renderTabel() {
       <td data-label="NIS"><span class="pill-nis">${escapeHtml(item.nis)}</span></td>
       <td data-label="Nama Siswa"><strong>${escapeHtml(item.nama)}</strong></td>
       <td data-label="Kelas">${escapeHtml(item.kelas)}</td>
-      <td data-label="Token Ref">${escapeHtml(item.token || "-")}</td>
       <td data-label="Update Terakhir">${escapeHtml(item.updatedAt || "-")}</td>
       <td data-label="Aksi">
         <div class="action-group">
@@ -628,7 +622,6 @@ function openEditModal(row) {
   document.getElementById("editNis").value = item.nis;
   document.getElementById("editNama").value = item.nama;
   document.getElementById("editKelas").value = item.kelas;
-  document.getElementById("editToken").value = item.token || "";
   document.getElementById("editModal").style.display = "flex";
 }
 
@@ -650,7 +643,7 @@ async function submitEditSiswa(e) {
     nis: document.getElementById("editNis").value.trim(),
     nama: document.getElementById("editNama").value.trim(),
     kelas: document.getElementById("editKelas").value.trim(),
-    token: document.getElementById("editToken").value.trim(),
+    token: "",
     guruPemilik: getGuruId()
   });
 
