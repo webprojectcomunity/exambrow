@@ -138,6 +138,7 @@
             .filter-controls {
                 flex-direction: row;
                 align-items: center;
+                flex-wrap: wrap;
             }
         }
         @media (min-width: 768px) {
@@ -200,6 +201,26 @@
             transition: background-color 0.15s ease;
         }
         .refresh-btn:hover { background: #4338ca; }
+
+        .clear-history-btn {
+            display: none;
+            min-height: 42px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            background: #e11d48;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+        .clear-history-btn.admin-visible { display: inline-flex; }
+        .clear-history-btn:hover:not(:disabled) { background: #be123c; }
+        .clear-history-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
         .table-wrap {
             width: 100%;
@@ -297,12 +318,119 @@
         }
         .state-error { color: #f43f5e; font-weight: 600; }
 
+        /* MODAL HAPUS KOLEKTIF (KHUSUS ADMIN) */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(2px);
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+            border: 1px solid #e2e8f0;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #be123c;
+        }
+        .modal-header h3 { margin: 0; font-size: 18px; font-weight: 700; }
+
+        .modal-desc {
+            margin: 0 0 14px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        .modal-summary {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #9f1239;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .modal-label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .modal-input {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .modal-input:focus {
+            outline: none;
+            border-color: #e11d48;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-cancel {
+            min-height: 40px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-confirm-danger {
+            min-height: 40px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            background: #e11d48;
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-confirm-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
         @media (max-width: 768px) {
             body { padding: 8px; }
             .page-title { font-size: 18px; }
 
             .search-input,
-            .select-control { font-size: 16px; }
+            .select-control,
+            .modal-input { font-size: 16px; }
 
             .table-wrap {
                 overflow: visible;
@@ -439,6 +567,10 @@
                 <button type="button" onclick="muatDataSiswa()" class="refresh-btn">
                     <i class="fa-solid fa-arrows-rotate"></i> Refresh
                 </button>
+
+                <button id="btnClearHistory" type="button" onclick="bukaModalBersihkanHistory()" class="clear-history-btn" title="Hapus seluruh history ujian siswa (Khusus Admin)">
+                    <i class="fa-solid fa-broom"></i> Bersihkan History
+                </button>
             </div>
         </div>
 
@@ -468,6 +600,32 @@
 
     </div>
 
+    <!-- MODAL KONFIRMASI BERSIHKAN SELURUH HISTORY (KHUSUS ADMIN) -->
+    <div id="clearHistoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <h3 id="clearModalTitle">Bersihkan Seluruh History Siswa</h3>
+            </div>
+            <p class="modal-desc">
+                Tindakan ini akan menghapus seluruh riwayat/history ujian siswa secara kolektif agar tidak terjadi penumpukan data setelah ujian selesai.
+            </p>
+            <div id="clearHistorySummary" class="modal-summary">
+                Jumlah data yang akan dihapus: 0 baris
+            </div>
+            <label for="confirmDeleteWord" class="modal-label">
+                Ketik <strong>HAPUS SEMUA</strong> untuk mengonfirmasi:
+            </label>
+            <input id="confirmDeleteWord" type="text" class="modal-input" placeholder="HAPUS SEMUA" oninput="validasiInputHapusKolektif()" autocomplete="off">
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="tutupModalBersihkanHistory()">Batal</button>
+                <button id="btnConfirmClearHistory" type="button" class="btn-confirm-danger" onclick="eksekusiBersihkanHistory()" disabled>
+                    <i class="fa-solid fa-trash-can"></i> Hapus Semua History
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
         const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
@@ -480,6 +638,7 @@
         let mapelByToken = {};
         let ACTIVE_GURU_TOKEN = "";
         let IS_ADMIN_VIEW = false;
+        let ADMIN_SESSION_DATA = null;
 
         function normalizeToken(val) {
             return (val || "").toString().trim().replace(/\s+/g, "").toLowerCase();
@@ -494,12 +653,12 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function hasActiveAdminSession() {
+        function getAdminSession() {
             try {
                 const rawAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY);
                 if (rawAdmin) {
                     const parsed = JSON.parse(rawAdmin);
-                    if (parsed && parsed.loggedIn === true) return true;
+                    if (parsed && parsed.loggedIn === true) return parsed;
                 }
             } catch (_) {}
 
@@ -508,12 +667,16 @@
                     const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
                     if (parentRaw) {
                         const parentParsed = JSON.parse(parentRaw);
-                        if (parentParsed && parentParsed.loggedIn === true) return true;
+                        if (parentParsed && parentParsed.loggedIn === true) return parentParsed;
                     }
                 }
             } catch (_) {}
 
-            return false;
+            return null;
+        }
+
+        function hasActiveAdminSession() {
+            return Boolean(getAdminSession());
         }
 
         function hasActiveGuruSession(tokenParam) {
@@ -538,6 +701,13 @@
             } catch (_) {}
 
             return false;
+        }
+
+        function syncAdminControlsVisibility() {
+            const btnClear = document.getElementById("btnClearHistory");
+            if (!btnClear) return;
+            const authorizedAdmin = IS_ADMIN_VIEW && hasActiveAdminSession();
+            btnClear.classList.toggle("admin-visible", authorizedAdmin);
         }
 
         function ensureAdminInsideDashboard() {
@@ -576,7 +746,8 @@
             const params = new URLSearchParams(window.location.search);
             const roleParam = (params.get("role") || "").toLowerCase().trim();
             const tokenParam = normalizeToken(params.get("token") || "");
-            const adminActive = hasActiveAdminSession();
+            const adminSess = getAdminSession();
+            const adminActive = Boolean(adminSess);
             const guruActive = hasActiveGuruSession(tokenParam);
 
             if (roleParam === "admin" && !adminActive) {
@@ -589,6 +760,7 @@
                 return false;
             }
 
+            ADMIN_SESSION_DATA = adminSess;
             IS_ADMIN_VIEW = (roleParam === "admin") || (!tokenParam && adminActive);
 
             const infoEl = document.getElementById("token-session-info");
@@ -602,6 +774,7 @@
                 if (modeLabel) {
                     modeLabel.textContent = "Akses penuh semua token (Admin)";
                 }
+                syncAdminControlsVisibility();
                 return true;
             }
 
@@ -638,6 +811,7 @@
                     ? "Filter otomatis sesuai Token sesi"
                     : "Menampilkan seluruh peserta";
             }
+            syncAdminControlsVisibility();
             return true;
         }
 
@@ -696,6 +870,7 @@
         }
 
         async function muatDataSiswa() {
+            syncAdminControlsVisibility();
             const tbody = document.getElementById("tabel");
             tbody.innerHTML = `
                 <tr>
@@ -833,6 +1008,105 @@
             render(hasilFilter);
         }
 
+        function bukaModalBersihkanHistory() {
+            if (!IS_ADMIN_VIEW || !hasActiveAdminSession()) {
+                alert("Akses ditolak: fitur pembersihan history kolektif hanya tersedia untuk sesi Administrator.");
+                return;
+            }
+
+            if (!databaseSiswa.length) {
+                alert("Tidak ada riwayat/history siswa untuk dibersihkan.");
+                return;
+            }
+
+            document.getElementById("clearHistorySummary").textContent =
+                `Jumlah data yang akan dihapus: ${databaseSiswa.length} baris history siswa`;
+            const input = document.getElementById("confirmDeleteWord");
+            input.value = "";
+            validasiInputHapusKolektif();
+
+            document.getElementById("clearHistoryModal").classList.add("open");
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function tutupModalBersihkanHistory() {
+            document.getElementById("clearHistoryModal").classList.remove("open");
+        }
+
+        function validasiInputHapusKolektif() {
+            const val = (document.getElementById("confirmDeleteWord").value || "").trim().toUpperCase();
+            document.getElementById("btnConfirmClearHistory").disabled = (val !== "HAPUS SEMUA");
+        }
+
+        async function eksekusiBersihkanHistory() {
+            if (!IS_ADMIN_VIEW || !hasActiveAdminSession()) {
+                alert("Akses ditolak: hanya sesi Administrator yang diizinkan menghapus seluruh history siswa.");
+                tutupModalBersihkanHistory();
+                return;
+            }
+
+            const confirmBtn = document.getElementById("btnConfirmClearHistory");
+            const originalHtml = confirmBtn.innerHTML;
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menghapus...`;
+
+            const adminUser = (ADMIN_SESSION_DATA && (ADMIN_SESSION_DATA.username || ADMIN_SESSION_DATA.nama)) || "admin";
+
+            try {
+                const fd = new FormData();
+                fd.append("action", "clear_all_siswa_history");
+                fd.append("role", "admin");
+                fd.append("adminUser", adminUser);
+
+                const res = await fetch(WEB_APP_URL, { method: "POST", body: fd });
+                const rawText = (await res.text()).trim();
+
+                let jsonResp = null;
+                try { jsonResp = JSON.parse(rawText); } catch (_) {}
+
+                const isSuccess =
+                    (jsonResp && jsonResp.success === true) ||
+                    /success|berhasil|cleared|deleted/i.test(rawText);
+
+                if (isSuccess) {
+                    tutupModalBersihkanHistory();
+                    alert((jsonResp && jsonResp.message) || rawText || "Seluruh history ujian siswa berhasil dibersihkan.");
+                    await muatDataSiswa();
+                    return;
+                }
+
+                // Fallback jika backend Apps Script belum mendukung action kolektif
+                const rows = databaseSiswa
+                    .map(s => Number(s.row))
+                    .filter(r => Number.isFinite(r) && r > 0);
+
+                if (!rows.length) {
+                    throw new Error(rawText || "Gagal menghapus history secara kolektif.");
+                }
+
+                let terhapus = 0;
+                for (const rowNum of rows) {
+                    const rowFd = new FormData();
+                    rowFd.append("action", "delete_siswa");
+                    rowFd.append("row", rowNum);
+                    const rowRes = await fetch(WEB_APP_URL, { method: "POST", body: rowFd });
+                    const rowTxt = (await rowRes.text()).trim();
+                    if (/success|berhasil|dihapus|deleted/i.test(rowTxt) || !/error|gagal/i.test(rowTxt)) {
+                        terhapus++;
+                    }
+                }
+
+                tutupModalBersihkanHistory();
+                alert(`Pembersihan selesai: ${terhapus} dari ${rows.length} baris history siswa telah dihapus.`);
+                await muatDataSiswa();
+            } catch (err) {
+                alert("Gagal membersihkan history siswa: " + err.message);
+            } finally {
+                confirmBtn.innerHTML = originalHtml;
+                validasiInputHapusKolektif();
+            }
+        }
+
         async function editSiswa(row) {
             const nama = prompt("Masukkan nama baru siswa:");
             if (!nama || nama.trim() === "") return;
@@ -901,6 +1175,10 @@
                 alert("Gagal membuka blokir: " + err.message);
             }
         }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") tutupModalBersihkanHistory();
+        });
 
         window.onload = () => {
             if (!resolveGuruToken()) return;
