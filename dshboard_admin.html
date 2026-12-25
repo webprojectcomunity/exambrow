@@ -520,6 +520,13 @@
                 <span class="mod-label">Input Siswa</span>
             </span>
         </button>
+
+        <button type="button" class="mod-btn" id="btn-pengaturan_admin.html" onclick="bukaModul('pengaturan_admin.html')">
+            <span class="mod-icon">⚙️</span>
+            <span class="mod-meta">
+                <span class="mod-label">Kelola Admin</span>
+            </span>
+        </button>
     </nav>
 
     <div class="sidebar-footer">
@@ -570,7 +577,8 @@ const ALLOWED_MODULES = [
     "admin_guru.html",
     "admin_tampilan.html",
     "siswa.html",
-    "import_siswa.html"
+    "import_siswa.html",
+    "pengaturan_admin.html"
 ];
 const MODULE_LABELS = {
     "halaman_utama_admin.html": "Dashboard Utama",
@@ -578,7 +586,8 @@ const MODULE_LABELS = {
     "admin_guru.html": "Akun Guru",
     "admin_tampilan.html": "Kelola Tampilan",
     "siswa.html": "Monitoring Siswa",
-    "import_siswa.html": "Input Siswa"
+    "import_siswa.html": "Input Siswa",
+    "pengaturan_admin.html": "Kelola Admin"
 };
 
 function sanitizeModuleName(rawValue) {
@@ -609,7 +618,7 @@ function getInitialModule() {
 
 function buildLoginRedirectUrl() {
     const targetMod = getInitialModule();
-    const currentFile = (window.location.pathname.split("/").pop() || "dshboard_admin.html")
+    const currentFile = (window.location.pathname.split("/").pop() || "dshboard_admin_2.html")
         + `?module=${encodeURIComponent(targetMod)}`;
     return `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
 }
