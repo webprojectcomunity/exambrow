@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <meta charset="UTF-8"><!DOCTYPE html>
+<html lang="id">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Akun Guru - Sheet GURU_AKUN</title>
@@ -14,357 +17,62 @@
             padding-bottom: calc(16px + env(safe-area-inset-bottom));
             min-height: 100vh;
             min-height: 100dvh;
-            display: flex;
+            display: none;
             flex-direction: column;
             color: #1e293b;
             -webkit-tap-highlight-color: transparent;
         }
+        body.admin-verified { display: flex; }
 
-        .container {
-            background: #ffffff;
-            padding: 22px;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-        }
-
-        h2, h3 {
-            text-align: center;
-            color: #0f172a;
-            margin-top: 0;
-        }
-
-        .top-nav {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .session-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .form-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 16px;
-            margin-bottom: 18px;
-        }
-
+        .container { background: #ffffff; padding: 22px; border-radius: 12px; width: 100%; max-width: 1120px; margin: 0 auto; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
+        h2, h3 { text-align: center; color: #0f172a; margin-top: 0; }
+        .top-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+        .session-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .form-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
         .form-group { margin-bottom: 12px; }
-        label {
-            font-size: 13px;
-            font-weight: 700;
-            color: #334155;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        input[type="text"],
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            min-height: 42px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            font-size: 14px;
-            background: #ffffff;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            outline: none;
-            border-color: #0d9488;
-            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
-        }
-
-        .row-inputs {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-        @media (min-width: 640px) {
-            .row-inputs { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (min-width: 960px) {
-            .row-inputs { grid-template-columns: repeat(4, 1fr); }
-        }
-
-        .password-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
+        label { font-size: 13px; font-weight: 700; color: #334155; display: block; margin-bottom: 5px; }
+        input[type="text"], input[type="email"], input[type="password"] { width: 100%; min-height: 42px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; background: #ffffff; }
+        .row-inputs { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 640px) { .row-inputs { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 960px) { .row-inputs { grid-template-columns: repeat(4, 1fr); } }
+        .password-wrap { position: relative; display: flex; align-items: center; }
         .password-wrap input { padding-right: 44px; }
-        .toggle-pass-btn {
-            position: absolute;
-            right: 6px;
-            width: 34px;
-            min-height: 34px;
-            margin: 0;
-            padding: 0;
-            background: transparent;
-            color: #475569;
-            font-size: 14px;
-            border-radius: 6px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .toggle-pass-btn:hover { background: #e2e8f0; }
-
-        .form-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 4px;
-        }
-        @media (min-width: 540px) {
-            .form-actions { flex-direction: row; }
-            .form-actions button { flex: 1; }
-        }
-
-        button {
-            width: 100%;
-            min-height: 44px;
-            padding: 11px 14px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 14px;
-            transition: opacity 0.2s ease, background 0.2s ease, transform 0.1s ease;
-        }
-        button:hover:not(:disabled) { opacity: 0.95; }
-        button:active:not(:disabled) { transform: scale(0.99); }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
-
+        .toggle-pass-btn { position: absolute; right: 6px; width: 34px; min-height: 34px; margin: 0; padding: 0; background: transparent; color: #475569; font-size: 14px; border-radius: 6px; border: none; cursor: pointer; }
+        .form-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+        @media (min-width: 540px) { .form-actions { flex-direction: row; } .form-actions button { flex: 1; } }
+        button { width: 100%; min-height: 44px; padding: 11px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; }
         .save-btn { background: #0d9488; color: #ffffff; }
-        .save-btn:hover:not(:disabled) { background: #0f766e; }
         .cancel-btn { background: #6c757d; color: #ffffff; display: none; }
-        .cancel-btn:hover:not(:disabled) { background: #5a6268; }
-
-        .toolbar-search {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        .search-input {
-            width: 100%;
-            max-width: 360px;
-            min-height: 40px;
-            padding: 9px 12px !important;
-            font-size: 13.5px !important;
-        }
-
-        .table-container {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin-top: 8px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
-
-        table {
-            width: 100%;
-            min-width: 820px;
-            border-collapse: collapse;
-            font-size: 12.5px;
-        }
-
-        th, td {
-            border: 1px solid #e2e8f0;
-            padding: 10px 8px;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        th {
-            background-color: #f8fafc;
-            color: #334155;
-            font-weight: 700;
-        }
-
-        .pass-cell {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .action-group {
-            display: inline-flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
-        }
-
-        .action-btn {
-            width: auto;
-            min-height: 34px;
-            padding: 6px 10px;
-            font-size: 11.5px;
-            border-radius: 6px;
-            border: none;
-            cursor: pointer;
-            font-weight: 700;
-        }
+        .toolbar-search { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .search-input { width: 100%; max-width: 360px; min-height: 40px; padding: 9px 12px !important; font-size: 13.5px !important; }
+        .table-container { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 8px; }
+        table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12.5px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px 8px; text-align: center; vertical-align: middle; }
+        th { background-color: #f8fafc; color: #334155; font-weight: 700; }
+        .pass-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+        .action-group { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .action-btn { width: auto; min-height: 34px; padding: 6px 10px; font-size: 11.5px; border-radius: 6px; font-weight: 700; }
         .edit { background: #ffc107; color: #0f172a; }
         .delete { background: #dc3545; color: #ffffff; }
-        .peek-btn {
-            background: #e2e8f0;
-            color: #334155;
-            min-height: 30px;
-            padding: 4px 8px;
-            font-size: 11.5px;
-        }
+        .peek-btn { background: #e2e8f0; color: #334155; min-height: 30px; padding: 4px 8px; font-size: 11.5px; }
+        .mini-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #ccfbf1; color: #115e59; }
+        .admin-chip { font-size: 12px; color: #475569; font-weight: 600; overflow-wrap: anywhere; }
+        .status-msg { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #0f766e; min-height: 18px; }
 
-        .mini-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 600;
-            background: #ccfbf1;
-            color: #115e59;
-        }
-
-        .admin-chip {
-            font-size: 12px;
-            color: #475569;
-            font-weight: 600;
-            overflow-wrap: anywhere;
-        }
-
-        .status-msg {
-            margin-top: 10px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #0f766e;
-            min-height: 18px;
-        }
-
-        /* RESPONSIVE HP (<= 768px) */
         @media (max-width: 768px) {
             body { padding: 6px; }
-
-            .container {
-                padding: 14px 12px;
-                border-radius: 10px;
-            }
-
-            h2 { font-size: 18px; }
-            h3 { font-size: 15px; width: 100%; text-align: left; }
-
-            .form-card { padding: 12px; }
-
-            input[type="text"],
-            input[type="email"],
-            input[type="password"] {
-                font-size: 16px;
-            }
-
-            .search-input {
-                max-width: none;
-                font-size: 16px !important;
-            }
-
-            .table-container {
-                border: none;
-                border-radius: 0;
-                overflow: visible;
-            }
-
-            table, thead, tbody, tr, th, td {
-                display: block;
-                width: 100%;
-                min-width: 0;
-            }
-
+            .container { padding: 14px 12px; border-radius: 10px; }
+            input[type="text"], input[type="email"], input[type="password"], .search-input { font-size: 16px !important; max-width: none; }
+            .table-container { border: none; border-radius: 0; overflow: visible; }
+            table, thead, tbody, tr, th, td { display: block; width: 100%; min-width: 0; }
             thead { display: none; }
-
-            tbody {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            tr {
-                background: #f8fafc;
-                border: 1px solid #cbd5e1;
-                border-radius: 10px;
-                padding: 8px 12px;
-                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            }
-
-            td {
-                border: none;
-                border-bottom: 1px solid #e2e8f0;
-                padding: 7px 0;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-                text-align: right;
-                overflow-wrap: anywhere;
-            }
-
-            td:last-child {
-                border-bottom: none;
-                padding-top: 10px;
-                justify-content: stretch;
-            }
-
-            td::before {
-                content: attr(data-label);
-                font-size: 11.5px;
-                font-weight: 700;
-                color: #475569;
-                text-align: left;
-                flex-shrink: 0;
-            }
-
+            tbody { display: flex; flex-direction: column; gap: 10px; }
+            tr { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; }
+            td { border: none; border-bottom: 1px solid #e2e8f0; padding: 7px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: right; }
+            td:last-child { border-bottom: none; padding-top: 10px; justify-content: stretch; }
+            td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; color: #475569; text-align: left; flex-shrink: 0; }
             td[data-label="Aksi"]::before { display: none; }
-
-            .pass-cell { justify-content: flex-end; }
-
-            .action-group {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                width: 100%;
-                gap: 6px;
-            }
-
-            .action-btn {
-                min-height: 40px;
-                font-size: 12px;
-            }
+            .action-group { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; gap: 6px; }
         }
     </style>
 </head>
@@ -376,7 +84,6 @@
             <span class="mini-badge">Database Sheet: GURU_AKUN</span>
             <span class="admin-chip" id="adminSessionLabel"></span>
         </div>
-        <div class="nav-tabs"></div>
     </div>
 
     <h2>Kelola Akun Guru (Sheet GURU_AKUN)</h2>
@@ -387,26 +94,22 @@
                 <label for="usernameGuru">Username</label>
                 <input type="text" id="usernameGuru" placeholder="Contoh: budi_santoso">
             </div>
-
             <div class="form-group">
                 <label for="emailGuru">Email</label>
                 <input type="email" id="emailGuru" placeholder="Contoh: budi@sekolah.sch.id">
             </div>
-
             <div class="form-group">
                 <label for="namaGuru">Nama Guru / Pengawas</label>
                 <input type="text" id="namaGuru" placeholder="Contoh: Budi Santoso, S.Pd">
             </div>
-
             <div class="form-group">
                 <label for="passwordGuru">Password Login Guru (Min. 4 Karakter)</label>
                 <div class="password-wrap">
                     <input type="password" id="passwordGuru" placeholder="Masukkan password guru">
-                    <button type="button" class="toggle-pass-btn" onclick="toggleInputPassword()" title="Tampilkan / Sembunyikan Password">👁️</button>
+                    <button type="button" class="toggle-pass-btn" onclick="toggleInputPassword()">👁️</button>
                 </div>
             </div>
         </div>
-
         <div class="form-actions">
             <button type="button" class="save-btn" id="btnSimpanGuru" onclick="simpanAkunGuru()">Simpan Akun Guru</button>
             <button type="button" class="cancel-btn" id="btnBatalGuru" onclick="resetFormGuru()">Batal Edit</button>
@@ -423,13 +126,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>No</th>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Nama Guru / Pengawas</th>
-                    <th>Password</th>
-                    <th>Tanggal Daftar</th>
-                    <th>Aksi</th>
+                    <th>No</th><th>Username</th><th>Email</th><th>Nama Guru / Pengawas</th><th>Password</th><th>Tanggal Daftar</th><th>Aksi</th>
                 </tr>
             </thead>
             <tbody id="tableGuruBody">
@@ -442,7 +139,19 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+const CURRENT_MODULE = "admin_guru.html";
 const LOGIN_PAGE_URL = "login_admin.html";
+
+function ensureInsideAdminDashboard() {
+    if (window.self !== window.top) return true;
+    try { sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE); } catch (_) {}
+    const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+    target.searchParams.set("module", CURRENT_MODULE);
+    window.location.replace(target.toString());
+    return false;
+}
 
 function getAdminSession() {
     try {
@@ -452,7 +161,6 @@ function getAdminSession() {
             if (parsed && parsed.loggedIn === true) return parsed;
         }
     } catch (_) {}
-
     try {
         if (window.parent && window.parent !== window) {
             const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
@@ -462,184 +170,86 @@ function getAdminSession() {
             }
         }
     } catch (_) {}
-
     return null;
 }
 
 function redirectToAdminLogin() {
-    const currentFile = (window.location.pathname.split("/").pop() || "admin_guru.html") + window.location.search;
+    const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
     const targetUrl = `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
     const targetWin = (window.top && window.top !== window) ? window.top : window;
     targetWin.location.replace(targetUrl);
 }
 
-const ACTIVE_ADMIN_SESSION = getAdminSession();
-if (!ACTIVE_ADMIN_SESSION) {
-    redirectToAdminLogin();
-    throw new Error("Sesi admin belum aktif. Mengalihkan ke login_admin.html");
+let ACTIVE_ADMIN_SESSION = null;
+if (ensureInsideAdminDashboard()) {
+    ACTIVE_ADMIN_SESSION = getAdminSession();
+    if (!ACTIVE_ADMIN_SESSION) {
+        redirectToAdminLogin();
+    } else {
+        document.body.classList.add("admin-verified");
+    }
 }
 
 let editRowGuru = null;
 let allGuruList = [];
 let revealedRows = {};
 
-function escapeHtml(str) {
-    return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
-function encodeB64(val) {
-    const bytes = new TextEncoder().encode(String(val || ""));
-    let bin = "";
-    for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-    }
-    return btoa(bin);
-}
-
-function decodeB64(b64) {
-    if (!b64) return "";
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-        bytes[i] = bin.charCodeAt(i);
-    }
-    return new TextDecoder().decode(bytes);
-}
-
-function formatTanggalIndo(rawDate) {
-    if (!rawDate) return "-";
-    const d = new Date(rawDate);
-    if (isNaN(d.getTime())) return String(rawDate);
-    return d.toLocaleString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-}
-
-function setStatusMsg(msg, isError = false) {
-    const el = document.getElementById("statusMsg");
-    if (!el) return;
-    el.textContent = msg || "";
-    el.style.color = isError ? "#dc2626" : "#0f766e";
-}
-
-function toggleInputPassword() {
-    const inp = document.getElementById("passwordGuru");
-    inp.type = inp.type === "password" ? "text" : "password";
-}
-
-function toggleRowPassword(row) {
-    revealedRows[row] = !revealedRows[row];
-    renderTabelGuru();
-}
+function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function encodeB64(val) { const b = new TextEncoder().encode(String(val || "")); return btoa(String.fromCharCode(...b)); }
+function decodeB64(b64) { if (!b64) return ""; const bin = atob(b64); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function toggleInputPassword() { const inp = document.getElementById("passwordGuru"); inp.type = inp.type === "password" ? "text" : "password"; }
+function toggleRowPassword(row) { revealedRows[row] = !revealedRows[row]; renderTabelGuru(); }
+function setStatusMsg(msg, isError = false) { const el = document.getElementById("statusMsg"); el.textContent = msg || ""; el.style.color = isError ? "#dc2626" : "#0f766e"; }
 
 async function kirimPostAppsScript(payload) {
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        return { ok: true, text: text, opaque: false };
-    } catch (err) {
-        await fetch(API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
+        const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        return { ok: true, text: await res.text(), opaque: false };
+    } catch (_) {
+        await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         return { ok: true, text: "SENT_NO_CORS", opaque: true };
     }
 }
 
 async function loadAllDataGuru() {
     const tbody = document.getElementById("tableGuruBody");
-    if (!tbody) return;
-
     try {
         const res = await fetch(`${API_URL}?action=all_guru_akun&_t=${Date.now()}`);
         const data = await res.json();
-
-        if (!Array.isArray(data)) {
-            tbody.innerHTML = `<tr><td colspan="7" data-label="Error" style="color:#dc2626;">Error: ${escapeHtml((data && data.error) || "Endpoint all_guru_akun belum tersedia di kode.gs.")}</td></tr>`;
-            return;
-        }
-
-        allGuruList = data.map((item, idx) => ({
+        allGuruList = Array.isArray(data) ? data.map((item, idx) => ({
             row: Number(item.row) || (idx + 2),
             username: String(item.username || "").trim(),
             email: String(item.email || "").trim(),
             namaGuru: String(item.namaGuru || "").trim(),
             password: item.password == null ? "" : String(item.password),
             tanggalDaftar: item.tanggalDaftar || ""
-        }));
-
+        })) : [];
         renderTabelGuru();
-    } catch (err) {
-        console.error(err);
+    } catch (_) {
         tbody.innerHTML = `<tr><td colspan="7" data-label="Error" style="color:#dc2626;">Gagal memuat data dari sheet GURU_AKUN.</td></tr>`;
     }
 }
 
 function renderTabelGuru() {
     const tbody = document.getElementById("tableGuruBody");
-    if (!tbody) return;
-
     const keyword = (document.getElementById("searchGuru").value || "").toLowerCase().trim();
-    const filtered = allGuruList.filter(item => {
-        if (!keyword) return true;
-        return (
-            String(item.username || "").toLowerCase().includes(keyword) ||
-            String(item.email || "").toLowerCase().includes(keyword) ||
-            String(item.namaGuru || "").toLowerCase().includes(keyword)
-        );
-    });
-
-    if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" data-label="Info">${keyword ? "Data tidak ditemukan sesuai kata kunci pencarian." : "Belum ada akun guru di sheet GURU_AKUN."}</td></tr>`;
+    const filtered = allGuruList.filter(i => !keyword || [i.username, i.email, i.namaGuru].some(v => v.toLowerCase().includes(keyword)));
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" data-label="Info">Tidak ada data akun guru.</td></tr>`;
         return;
     }
-
-    tbody.innerHTML = "";
-    filtered.forEach((item, index) => {
-        const nomorUrut = index + 1;
-        const barisSheet = item.row;
-        const isShown = Boolean(revealedRows[barisSheet]);
-        const passDisplay = isShown
-            ? `<code style="background:#fef9c3; padding:2px 6px; border-radius:4px; font-weight:700;">${escapeHtml(item.password)}</code>`
-            : `<span style="letter-spacing:2px; color:#64748b;">••••••••</span>`;
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td data-label="No" title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
-            <td data-label="Username"><code style="background:#f1f5f9; padding:3px 7px; border-radius:4px; font-weight:700;">${escapeHtml(item.username || "-")}</code></td>
+    tbody.innerHTML = filtered.map((item, idx) => {
+        const shown = Boolean(revealedRows[item.row]);
+        return `<tr>
+            <td data-label="No">${idx + 1}</td>
+            <td data-label="Username"><code>${escapeHtml(item.username || "-")}</code></td>
             <td data-label="Email">${escapeHtml(item.email || "-")}</td>
             <td data-label="Nama Guru"><strong>${escapeHtml(item.namaGuru || "-")}</strong></td>
-            <td data-label="Password">
-                <div class="pass-cell">
-                    ${passDisplay}
-                    <button type="button" class="action-btn peek-btn" onclick="toggleRowPassword(${barisSheet})" title="Lihat / Sembunyikan Password">${isShown ? "🙈" : "👁️"}</button>
-                </div>
-            </td>
-            <td data-label="Tanggal Daftar" style="font-size:11.5px; color:#475569;">${escapeHtml(formatTanggalIndo(item.tanggalDaftar))}</td>
-            <td data-label="Aksi">
-                <div class="action-group">
-                    <button type="button" class="action-btn edit" onclick="masukModeEditGuru(${barisSheet}, '${encodeB64(item.username)}', '${encodeB64(item.email)}', '${encodeB64(item.namaGuru)}', '${encodeB64(item.password)}')">Edit</button>
-                    <button type="button" class="action-btn delete" onclick="hapusAkunGuru(${barisSheet}, '${encodeB64(item.namaGuru)}', '${encodeB64(item.username)}')">Hapus</button>
-                </div>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
+            <td data-label="Password"><div class="pass-cell">${shown ? `<code>${escapeHtml(item.password)}</code>` : "••••••••"}<button type="button" class="action-btn peek-btn" onclick="toggleRowPassword(${item.row})">${shown ? "🙈" : "👁️"}</button></div></td>
+            <td data-label="Tanggal Daftar">${escapeHtml(item.tanggalDaftar || "-")}</td>
+            <td data-label="Aksi"><div class="action-group"><button type="button" class="action-btn edit" onclick="masukModeEditGuru(${item.row},'${encodeB64(item.username)}','${encodeB64(item.email)}','${encodeB64(item.namaGuru)}','${encodeB64(item.password)}')">Edit</button><button type="button" class="action-btn delete" onclick="hapusAkunGuru(${item.row},'${encodeB64(item.namaGuru)}','${encodeB64(item.username)}')">Hapus</button></div></td>
+        </tr>`;
+    }).join("");
 }
 
 async function simpanAkunGuru() {
@@ -647,68 +257,13 @@ async function simpanAkunGuru() {
     const email = document.getElementById("emailGuru").value.trim();
     const namaGuru = document.getElementById("namaGuru").value.trim();
     const password = document.getElementById("passwordGuru").value;
-
-    if ((!username && !email) || !namaGuru || !password) {
-        alert("Mohon lengkapi Username/Email, Nama Guru, dan Password!");
-        return;
-    }
-
-    if (password.length < 4) {
-        alert("Password minimal 4 karakter!");
-        return;
-    }
-
-    const btnSimpan = document.getElementById("btnSimpanGuru");
-    const isEditing = Boolean(editRowGuru);
-
-    btnSimpan.disabled = true;
-    btnSimpan.innerText = "Memproses...";
-    setStatusMsg("Menyimpan data ke sheet GURU_AKUN...");
-
-    const payload = {
-        action: isEditing ? "guru_akun_update" : "guru_akun_register",
-        username: username || email,
-        email: email,
-        namaGuru: namaGuru,
-        password: password,
-        ...(isEditing ? { row: editRowGuru } : {})
-    };
-
+    if ((!username && !email) || !namaGuru || password.length < 4) return alert("Lengkapi data & password min. 4 karakter!");
+    const btn = document.getElementById("btnSimpanGuru");
+    btn.disabled = true; btn.innerText = "Memproses...";
     try {
-        const resp = await kirimPostAppsScript(payload);
-
-        if (!resp.opaque && resp.text) {
-            if (resp.text.startsWith("ERROR")) {
-                setStatusMsg("Respon Server: " + resp.text, true);
-                alert("Respon Server: " + resp.text);
-                return;
-            }
-            try {
-                const parsed = JSON.parse(resp.text);
-                if (parsed && parsed.success === false) {
-                    const errMsg = parsed.message || "Gagal menyimpan akun guru.";
-                    setStatusMsg(errMsg, true);
-                    alert(errMsg);
-                    return;
-                }
-            } catch (_) {}
-        }
-
-        const okMsg = isEditing
-            ? "Data akun guru berhasil diperbarui di GURU_AKUN!"
-            : "Akun guru baru berhasil disimpan ke sheet GURU_AKUN!";
-        setStatusMsg(okMsg);
-        alert(okMsg);
-        resetFormGuru();
-        setTimeout(loadAllDataGuru, 900);
-    } catch (err) {
-        console.error(err);
-        setStatusMsg("Terjadi gangguan jaringan saat menyimpan akun guru.", true);
-        alert("Terjadi gangguan jaringan saat menyimpan akun guru.");
-    } finally {
-        btnSimpan.disabled = false;
-        btnSimpan.innerText = editRowGuru ? `Update Akun Guru (Baris Sheet ${editRowGuru})` : "Simpan Akun Guru";
-    }
+        await kirimPostAppsScript({ action: editRowGuru ? "guru_akun_update" : "guru_akun_register", username: username || email, email, namaGuru, password, ...(editRowGuru ? { row: editRowGuru } : {}) });
+        setStatusMsg("Data akun guru tersimpan."); resetFormGuru(); setTimeout(loadAllDataGuru, 900);
+    } finally { btn.disabled = false; btn.innerText = "Simpan Akun Guru"; }
 }
 
 function masukModeEditGuru(row, userB64, emailB64, namaB64, passB64) {
@@ -717,69 +272,31 @@ function masukModeEditGuru(row, userB64, emailB64, namaB64, passB64) {
     document.getElementById("emailGuru").value = decodeB64(emailB64);
     document.getElementById("namaGuru").value = decodeB64(namaB64);
     document.getElementById("passwordGuru").value = decodeB64(passB64);
-
-    const btnSimpan = document.getElementById("btnSimpanGuru");
-    btnSimpan.innerText = `Update Akun Guru (Baris Sheet ${row})`;
-    btnSimpan.style.background = "#ffc107";
-    btnSimpan.style.color = "#0f172a";
-
+    const btn = document.getElementById("btnSimpanGuru");
+    btn.innerText = `Update Akun Guru (Baris Sheet ${row})`; btn.style.background = "#ffc107"; btn.style.color = "#0f172a";
     document.getElementById("btnBatalGuru").style.display = "block";
-    setStatusMsg(`Mode edit aktif untuk baris sheet #${row}.`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function hapusAkunGuru(row, namaB64, userB64) {
-    const nama = decodeB64(namaB64);
-    const username = decodeB64(userB64);
-    if (!confirm(`Hapus akun guru "${nama}" (${username}) secara permanen dari GURU_AKUN?`)) return;
-
-    setStatusMsg("Menghapus akun guru...");
-
-    try {
-        const resp = await kirimPostAppsScript({
-            action: "guru_akun_delete",
-            row: row
-        });
-
-        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
-            setStatusMsg("Gagal menghapus akun guru: " + resp.text, true);
-            alert("Gagal menghapus akun guru: " + resp.text);
-            return;
-        }
-
-        setStatusMsg("Akun guru berhasil dihapus.");
-        alert("Akun guru berhasil dihapus.");
-        if (editRowGuru === row) resetFormGuru();
-        setTimeout(loadAllDataGuru, 900);
-    } catch (err) {
-        console.error(err);
-        setStatusMsg("Gagal terhubung ke server.", true);
-        alert("Gagal terhubung ke server.");
-    }
+    if (!confirm(`Hapus akun guru "${decodeB64(namaB64)}" (${decodeB64(userB64)})?`)) return;
+    await kirimPostAppsScript({ action: "guru_akun_delete", row });
+    if (editRowGuru === row) resetFormGuru();
+    setTimeout(loadAllDataGuru, 900);
 }
 
 function resetFormGuru() {
-    document.getElementById("usernameGuru").value = "";
-    document.getElementById("emailGuru").value = "";
-    document.getElementById("namaGuru").value = "";
-    document.getElementById("passwordGuru").value = "";
-    document.getElementById("passwordGuru").type = "password";
-
-    const btnSimpan = document.getElementById("btnSimpanGuru");
-    btnSimpan.innerText = "Simpan Akun Guru";
-    btnSimpan.style.background = "#0d9488";
-    btnSimpan.style.color = "#ffffff";
-
+    ["usernameGuru", "emailGuru", "namaGuru", "passwordGuru"].forEach(id => document.getElementById(id).value = "");
+    const btn = document.getElementById("btnSimpanGuru");
+    btn.innerText = "Simpan Akun Guru"; btn.style.background = "#0d9488"; btn.style.color = "#ffffff";
     document.getElementById("btnBatalGuru").style.display = "none";
     editRowGuru = null;
 }
 
-const sessionLabel = document.getElementById("adminSessionLabel");
-if (sessionLabel) {
-    sessionLabel.textContent = `Login: ${ACTIVE_ADMIN_SESSION.nama || ACTIVE_ADMIN_SESSION.username}`;
+if (ACTIVE_ADMIN_SESSION) {
+    document.getElementById("adminSessionLabel").textContent = `Login: ${ACTIVE_ADMIN_SESSION.nama || ACTIVE_ADMIN_SESSION.username}`;
+    loadAllDataGuru();
 }
-
-loadAllDataGuru();
 </script>
 </body>
 </html>
+
