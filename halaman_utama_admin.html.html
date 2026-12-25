@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Halaman Utama Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 14px;
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body.admin-verified { display: block; }
+        @media (min-width: 769px) { body { padding: 22px; } }
+
+        .shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .top-header {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .top-header h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .top-header h1 i { color: #2563eb; }
+        .top-header p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .session-pill {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .btn-refresh {
+            min-height: 40px;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-refresh:hover { background: #1d4ed8; }
+
+        /* Ringkasan Angka (termasuk #3 Jumlah Seluruh Siswa Terinput) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .kpi-value {
+            margin-top: 6px;
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .kpi-sub { margin-top: 4px; font-size: 12px; color: #64748b; }
+        .kpi-card.primary .kpi-value { color: #2563eb; }
+        .kpi-card.success .kpi-value { color: #059669; }
+        .kpi-card.danger  .kpi-value { color: #e11d48; }
+        .kpi-card.indigo  .kpi-value { color: #4f46e5; }
+
+        /* Panel #1 Grafik Global */
+        .panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .panel-head h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .panel-head span { font-size: 12px; color: #64748b; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 900px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        .chart-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            background: #f8fafc;
+            position: relative;
+            min-height: 290px;
+        }
+
+        /* Panel #2 Tabel Mapel & Guru Terafiliasi */
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .filter-row input,
+        .filter-row select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            background: #ffffff;
+        }
+        .filter-row input { flex: 1; min-width: 220px; }
+
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-guru {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .badge-manual {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .badge-kosong {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .token-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: #eef2ff;
+            color: #3730a3;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .status-msg { font-size: 12.5px; color: #64748b; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="top-header">
+        <div>
+            <h1><i class="fa-solid fa-gauge-high"></i> Halaman Utama Admin</h1>
+            <p>Ringkasan global kecurangan &amp; penyelesaian ujian, afiliasi guru-mapel, serta total siswa terinput.</p>
+        </div>
+        <div class="header-actions">
+            <span id="adminBadge" class="session-pill">Admin</span>
+            <button type="button" class="btn-refresh" onclick="muatSemuaData()">
+                <i class="fa-solid fa-rotate"></i> Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <!-- #3 JUMLAH SELURUH SISWA YANG SUDAH TERINPUT + RINGKASAN GLOBAL -->
+    <div class="kpi-grid">
+        <div class="kpi-card primary">
+            <div class="kpi-label">Jumlah Seluruh Siswa Terinput</div>
+            <div id="kpiTotalSiswa" class="kpi-value">0</div>
+            <div id="kpiSubSiswa" class="kpi-sub">Master: 0 • Sesi Ujian: 0</div>
+        </div>
+        <div class="kpi-card success">
+            <div class="kpi-label">Penyelesaian Ujian (Global)</div>
+            <div id="kpiSelesai" class="kpi-value">0</div>
+            <div class="kpi-sub">Peserta berstatus selesai</div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="kpi-label">Indikasi Kecurangan / Blokir</div>
+            <div id="kpiCurang" class="kpi-value">0</div>
+            <div class="kpi-sub">Akumulasi seluruh sesi</div>
+        </div>
+        <div class="kpi-card indigo">
+            <div class="kpi-label">Mapel &amp; Guru Terafiliasi</div>
+            <div id="kpiAfiliasi" class="kpi-value">0</div>
+            <div id="kpiSubAfiliasi" class="kpi-sub">Dari 0 konfigurasi ujian</div>
+        </div>
+    </div>
+
+    <!-- #1 GRAFIK KECURANGAN DAN PENYELESAIAN UJIAN SECARA GLOBAL SESI ADMIN -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2><i class="fa-solid fa-chart-column"></i> Grafik Kecurangan &amp; Penyelesaian Ujian (Global)</h2>
+            <span id="chartUpdatedAt">Memuat statistik...</span>
+        </div>
+        <div class="charts-grid">
+            <div class="chart-box">
+                <canvas id="chartSesiGlobal"></canvas>
+            </div>
+            <div class="chart-box">
+                <canvas id="chartIndikatorGlobal"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- #2 INFORMASI MATA PELAJARAN DAN GURU YANG SUDAH TERAFILIASI -->
+    <section class="panel">
+        <div class="panel-head">
+            <h2><i class="fa-solid fa-chalkboard-user"></i> Mata Pelajaran &amp; Guru Terafiliasi</h2>
+            <span id="afiliasiCountLabel">0 data</span>
+        </div>
+        <div class="filter-row">
+            <input type="search" id="cariAfiliasi" placeholder="Cari mata pelajaran, nama guru, sekolah, atau token..." oninput="renderTabelAfiliasi()">
+            <select id="filterStatusAfiliasi" onchange="renderTabelAfiliasi()">
+                <option value="">Semua Status Afiliasi</option>
+                <option value="akun">Terafiliasi Akun (GURU_AKUN)</option>
+                <option value="manual">Input Manual Guru</option>
+                <option value="kosong">Belum Terafiliasi</option>
+            </select>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Guru Terafiliasi</th>
+                        <th>Status Afiliasi</th>
+                        <th>Nama Sekolah</th>
+                        <th>Token</th>
+                        <th>Durasi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyAfiliasi">
+                    <tr><td colspan="7" style="text-align:center;color:#64748b;">Memuat data mata pelajaran &amp; guru...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="globalStatusMsg" class="status-msg">Menghubungkan ke Google Apps Script...</div>
+    </section>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+
+// Shell-wrapper & sesi login (konsisten dengan dshboard_admin.html & login_admin.html)
+const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+const CURRENT_MODULE = "halaman_utama_admin.html";
+const LOGIN_ADMIN_URL = "login_admin.html";
+
+function getAdminSession() {
+    try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.loggedIn === true) return p;
+        }
+    } catch (_) {}
+    try {
+        if (window.parent && window.parent !== window) {
+            const rawParent = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
+            if (rawParent) {
+                const p = JSON.parse(rawParent);
+                if (p && p.loggedIn === true) return p;
+            }
+        }
+    } catch (_) {}
+    return null;
+}
+
+function ensureInsideAdminDashboard() {
+    if (window.self !== window.top) return true;
+    try { sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE); } catch (_) {}
+    const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+    target.searchParams.set("module", CURRENT_MODULE);
+    window.location.replace(target.toString());
+    return false;
+}
+
+function redirectToAdminLogin() {
+    const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
+    const targetUrl = `${LOGIN_ADMIN_URL}?redirect=${encodeURIComponent(currentFile)}`;
+    const targetWin = (window.top && window.top !== window) ? window.top : window;
+    targetWin.location.replace(targetUrl);
+}
+
+const INSIDE_SHELL = ensureInsideAdminDashboard();
+let ACTIVE_SESSION = null;
+if (INSIDE_SHELL) {
+    ACTIVE_SESSION = getAdminSession();
+    if (!ACTIVE_SESSION) {
+        redirectToAdminLogin();
+    } else {
+        document.body.classList.add("admin-verified");
+    }
+}
+
+window.addEventListener("pageshow", function () {
+    if (ensureInsideAdminDashboard() && !getAdminSession()) {
+        redirectToAdminLogin();
+    }
+});
+
+let afiliasiRows = [];
+let chartSesiInstance = null;
+let chartIndikatorInstance = null;
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function classifyGuru(item) {
+    const joined = String(item.namaGuru || "").trim();
+    const raw = String(item.guruPemilik || "").trim();
+    if (joined) {
+        return { nama: joined, status: "akun", label: "Terafiliasi Akun" };
+    }
+    if (raw && !raw.includes("@")) {
+        return { nama: raw, status: "manual", label: "Input Manual" };
+    }
+    return { nama: "-", status: "kosong", label: "Belum Terafiliasi" };
+}
+
+function renderCharts(stats) {
+    const rincian = (stats && stats.rincianSesi) ? stats.rincianSesi : {};
+    const indikator = (stats && stats.byIndikator) ? stats.byIndikator : {};
+
+    const sesiLabels = Object.keys(rincian);
+    const selesaiSeries = sesiLabels.map(k => Number(rincian[k].selesai || 0));
+    const curangSeries = sesiLabels.map(k => Number(rincian[k].curang || 0));
+
+    const totalSelesai = selesaiSeries.reduce((a, b) => a + b, 0);
+    const totalCurang = curangSeries.reduce((a, b) => a + b, 0);
+
+    document.getElementById("kpiSelesai").textContent = totalSelesai;
+    document.getElementById("kpiCurang").textContent = totalCurang;
+
+    const ctxSesi = document.getElementById("chartSesiGlobal").getContext("2d");
+    if (chartSesiInstance) chartSesiInstance.destroy();
+    chartSesiInstance = new Chart(ctxSesi, {
+        type: "bar",
+        data: {
+            labels: sesiLabels.length ? sesiLabels : ["Belum Ada Sesi"],
+            datasets: [
+                {
+                    label: "Penyelesaian Ujian",
+                    data: sesiLabels.length ? selesaiSeries : [0],
+                    backgroundColor: "#10b981",
+                    borderRadius: 6
+                },
+                {
+                    label: "Kecurangan / Blokir",
+                    data: sesiLabels.length ? curangSeries : [0],
+                    backgroundColor: "#f43f5e",
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: true, text: "Perbandingan Penyelesaian & Kecurangan per Sesi" }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+
+    const indLabels = Object.keys(indikator);
+    const indValues = indLabels.map(k => Number(indikator[k] || 0));
+
+    const ctxInd = document.getElementById("chartIndikatorGlobal").getContext("2d");
+    if (chartIndikatorInstance) chartIndikatorInstance.destroy();
+    chartIndikatorInstance = new Chart(ctxInd, {
+        type: "doughnut",
+        data: {
+            labels: indLabels.length ? indLabels : ["Belum Ada Data"],
+            datasets: [{
+                data: indLabels.length ? indValues : [1],
+                backgroundColor: [
+                    "#10b981", "#f43f5e", "#f59e0b", "#3b82f6", "#8b5cf6", "#06b6d4"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: true, text: "Distribusi Indikator Global" },
+                legend: { position: "bottom" }
+            }
+        }
+    });
+}
+
+function renderTabelAfiliasi() {
+    const q = (document.getElementById("cariAfiliasi").value || "").trim().toLowerCase();
+    const statusFilter = document.getElementById("filterStatusAfiliasi").value;
+    const tbody = document.getElementById("tbodyAfiliasi");
+
+    const filtered = afiliasiRows.filter(item => {
+        const info = classifyGuru(item);
+        if (statusFilter && info.status !== statusFilter) return false;
+        if (!q) return true;
+        return [item.mapel, info.nama, item.namaSekolah, item.token]
+            .some(v => String(v || "").toLowerCase().includes(q));
+    });
+
+    document.getElementById("afiliasiCountLabel").textContent =
+        `${filtered.length} dari ${afiliasiRows.length} konfigurasi`;
+
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Tidak ada data yang cocok.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map((item, idx) => {
+        const info = classifyGuru(item);
+        const badgeClass = info.status === "akun"
+            ? "badge-guru"
+            : (info.status === "manual" ? "badge-manual" : "badge-kosong");
+
+        return `
+        <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(item.mapel || "-")}</strong></td>
+            <td>${escapeHtml(info.nama)}</td>
+            <td><span class="${badgeClass}">${escapeHtml(info.label)}</span></td>
+            <td>${escapeHtml(item.namaSekolah || "Default")}</td>
+            <td><span class="token-pill">${escapeHtml(item.token || "-")}</span></td>
+            <td>${escapeHtml(item.durasi || 0)} Menit</td>
+        </tr>`;
+    }).join("");
+}
+
+async function muatSemuaData() {
+    if (!getAdminSession()) return;
+    const statusEl = document.getElementById("globalStatusMsg");
+    statusEl.textContent = "Memuat data global dari server...";
+
+    try {
+        const ts = Date.now();
+        const [statsRes, allRes, masterRes, sesiSiswaRes] = await Promise.all([
+            fetch(`${API_URL}?action=stats_kecurangan&_t=${ts}`),
+            fetch(`${API_URL}?action=all&_t=${ts}`),
+            fetch(`${API_URL}?action=master_siswa_list&_t=${ts}`),
+            fetch(`${API_URL}?action=all_siswa&_t=${ts}`)
+        ]);
+
+        const [statsData, allData, masterData, sesiSiswaData] = await Promise.all([
+            statsRes.json(),
+            allRes.json(),
+            masterRes.json(),
+            sesiSiswaRes.json()
+        ]);
+
+        // 1. Grafik global
+        renderCharts(statsData && !statsData.error ? statsData : {});
+
+        // 2. Mapel & Guru terafiliasi
+        afiliasiRows = Array.isArray(allData) ? allData : [];
+        const terafiliasiCount = afiliasiRows.filter(r => classifyGuru(r).status !== "kosong").length;
+        document.getElementById("kpiAfiliasi").textContent = terafiliasiCount;
+        document.getElementById("kpiSubAfiliasi").textContent = `Dari ${afiliasiRows.length} konfigurasi ujian`;
+        renderTabelAfiliasi();
+
+        // 3. Jumlah seluruh siswa yang sudah terinput (master DATA_SISWA + log Sheet2)
+        const masterList = Array.isArray(masterData) ? masterData : [];
+        const sesiList = Array.isArray(sesiSiswaData) ? sesiSiswaData : [];
+        const nisUnik = new Set([
+            ...masterList.map(s => String(s.nis || "").trim()).filter(Boolean),
+            ...sesiList.map(s => String(s.nis || "").trim()).filter(Boolean)
+        ]);
+        const totalSiswa = nisUnik.size > 0
+            ? nisUnik.size
+            : Math.max(masterList.length, sesiList.length);
+
+        document.getElementById("kpiTotalSiswa").textContent = totalSiswa;
+        document.getElementById("kpiSubSiswa").textContent =
+            `Master: ${masterList.length} • Log Sesi: ${sesiList.length}`;
+
+        const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("chartUpdatedAt").textContent = `Update: ${nowStr}`;
+        statusEl.textContent = `Data tersinkronisasi (${nowStr}).`;
+    } catch (err) {
+        statusEl.textContent = `Gagal memuat data: ${err.message}`;
+    }
+}
+
+if (INSIDE_SHELL && ACTIVE_SESSION) {
+    document.getElementById("adminBadge").textContent =
+        `Admin: ${ACTIVE_SESSION.nama || ACTIVE_SESSION.username || "Aktif"}`;
+    window.addEventListener("DOMContentLoaded", muatSemuaData);
+}
+</script>
+</body>
+</html>
