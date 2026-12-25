@@ -207,7 +207,6 @@
             word-break: break-all;
         }
 
-        /* MODAL BARCODE / QR JPEG */
         .qr-modal-backdrop {
             display: none;
             position: fixed;
@@ -230,10 +229,7 @@
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
             text-align: center;
         }
-        .qr-modal-card h3 {
-            margin-bottom: 8px;
-            font-size: 17px;
-        }
+        .qr-modal-card h3 { margin-bottom: 8px; font-size: 17px; }
         .qr-meta {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -257,10 +253,7 @@
             min-height: 200px;
         }
         .qr-preview-box img,
-        .qr-preview-box canvas {
-            max-width: 100%;
-            height: auto;
-        }
+        .qr-preview-box canvas { max-width: 100%; height: auto; }
         .qr-link-preview {
             width: 100%;
             font-size: 12px !important;
@@ -269,104 +262,29 @@
             color: #334155;
             margin-bottom: 10px;
         }
-        .qr-modal-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
+        .qr-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .btn-dl-jpg { background: #16a34a; color: #ffffff; }
         .btn-close-qr { background: #64748b; color: #ffffff; }
 
-        /* RESPONSIVE HP (<= 768px) */
         @media (max-width: 768px) {
             body { padding: 6px; }
-
-            .container {
-                padding: 14px 12px;
-                border-radius: 10px;
-            }
-
+            .container { padding: 14px 12px; border-radius: 10px; }
             h2 { font-size: 18px; }
             h3 { font-size: 15px; }
-
             .form-card { padding: 12px; }
-
-            input[type="text"],
-            input[type="number"] { font-size: 16px; }
-
-            .table-container {
-                border: none;
-                border-radius: 0;
-                overflow: visible;
-            }
-
-            table, thead, tbody, tr, th, td {
-                display: block;
-                width: 100%;
-                min-width: 0;
-            }
-
+            input[type="text"], input[type="number"] { font-size: 16px; }
+            .table-container { border: none; border-radius: 0; overflow: visible; }
+            table, thead, tbody, tr, th, td { display: block; width: 100%; min-width: 0; }
             thead { display: none; }
-
-            tbody {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            tr {
-                background: #f8fafc;
-                border: 1px solid #cbd5e1;
-                border-radius: 10px;
-                padding: 8px 12px;
-                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            }
-
-            td {
-                border: none;
-                border-bottom: 1px solid #e2e8f0;
-                padding: 7px 0;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-                text-align: right;
-            }
-
-            td:last-child {
-                border-bottom: none;
-                padding-top: 10px;
-                justify-content: stretch;
-            }
-
-            td::before {
-                content: attr(data-label);
-                font-size: 11.5px;
-                font-weight: 700;
-                color: #475569;
-                text-align: left;
-                flex-shrink: 0;
-            }
-
+            tbody { display: flex; flex-direction: column; gap: 10px; }
+            tr { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; }
+            td { border: none; border-bottom: 1px solid #e2e8f0; padding: 7px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: right; }
+            td:last-child { border-bottom: none; padding-top: 10px; justify-content: stretch; }
+            td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; color: #475569; text-align: left; flex-shrink: 0; }
             td[data-label="Aksi"]::before { display: none; }
-
-            .form-url-text {
-                max-width: none;
-                text-align: right;
-            }
-
-            .action-group {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                width: 100%;
-                gap: 6px;
-            }
-
-            .action-btn {
-                min-height: 40px;
-                font-size: 12px;
-            }
-
+            .form-url-text { max-width: none; text-align: right; }
+            .action-group { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 6px; }
+            .action-btn { min-height: 40px; font-size: 12px; }
             .qr-modal-actions { grid-template-columns: 1fr; }
         }
     </style>
@@ -435,7 +353,6 @@
     </div>
 </div>
 
-<!-- MODAL GENERATE BARCODE / QR JPEG -->
 <div id="qrModal" class="qr-modal-backdrop" onclick="if(event.target === this) tutupModalBarcode()">
     <div class="qr-modal-card">
         <h3>Barcode Token Ujian Siswa</h3>
@@ -451,8 +368,20 @@
 
 <script>
 const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+const CURRENT_MODULE = "Admin.html";
 const LOGIN_ADMIN_URL = "login_admin.html";
 const STUDENT_QR_PAGE = "ujian_barcode.html";
+
+function ensureInsideAdminDashboard() {
+    if (window.self !== window.top) return true;
+    try { sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE); } catch (_) {}
+    const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+    target.searchParams.set("module", CURRENT_MODULE);
+    window.location.replace(target.toString());
+    return false;
+}
 
 function isAdminLoggedIn() {
     try {
@@ -462,7 +391,6 @@ function isAdminLoggedIn() {
             if (parsed && parsed.loggedIn === true) return true;
         }
     } catch (e) {}
-
     try {
         if (window.parent && window.parent !== window) {
             const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
@@ -472,62 +400,45 @@ function isAdminLoggedIn() {
             }
         }
     } catch (e) {}
-
     return false;
 }
 
 function redirectToAdminLogin() {
-    const currentFile = (window.location.pathname.split("/").pop() || "Admin.html") + window.location.search;
+    const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
     const targetUrl = `${LOGIN_ADMIN_URL}?redirect=${encodeURIComponent(currentFile)}`;
-    try {
-        if (window.top && window.top !== window.self) {
-            window.top.location.replace(targetUrl);
-            return;
-        }
-    } catch (e) {}
-    window.location.replace(targetUrl);
+    const targetWin = (window.top && window.top !== window) ? window.top : window;
+    targetWin.location.replace(targetUrl);
 }
 
-if (!isAdminLoggedIn()) {
-    redirectToAdminLogin();
-} else {
-    document.body.classList.add("admin-verified");
+const INSIDE_DASHBOARD_ADMIN = ensureInsideAdminDashboard();
+if (INSIDE_DASHBOARD_ADMIN) {
+    if (!isAdminLoggedIn()) {
+        redirectToAdminLogin();
+    } else {
+        document.body.classList.add("admin-verified");
+    }
 }
 
 window.addEventListener("pageshow", function () {
-    if (!isAdminLoggedIn()) {
+    if (ensureInsideAdminDashboard() && !isAdminLoggedIn()) {
         redirectToAdminLogin();
     }
 });
 
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
-
 let editRow = null;
 let currentQrData = null;
 
 function escapeHtml(str) {
-    return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-
-function encodeB64(val) {
-    return btoa(encodeURIComponent(val || ""));
-}
-
-function decodeB64(b64) {
-    return b64 ? decodeURIComponent(atob(b64)) : "";
-}
+function encodeB64(val) { return btoa(encodeURIComponent(val || "")); }
+function decodeB64(b64) { return b64 ? decodeURIComponent(atob(b64)) : ""; }
 
 function buildStudentBarcodeUrl(token, formLink) {
     const baseUrl = new URL(STUDENT_QR_PAGE, window.location.href);
     baseUrl.searchParams.set("token", String(token || "").trim());
-    if (formLink) {
-        baseUrl.searchParams.set("form", String(formLink || "").trim());
-    }
+    if (formLink) baseUrl.searchParams.set("form", String(formLink || "").trim());
     return baseUrl.toString();
 }
 
@@ -542,184 +453,86 @@ function bukaModalBarcode(tokenB64, mapelB64, sekolahB64, durasiB64, formLinkB64
     const sekolah = decodeB64(sekolahB64).trim() || "SMAN 1 Nusantara";
     const durasi = decodeB64(durasiB64).trim() || "-";
     const formLink = decodeB64(formLinkB64).trim();
-
-    if (!token) {
-        alert("Token ujian kosong, tidak dapat membuat barcode.");
-        return;
-    }
+    if (!token) return alert("Token ujian kosong, tidak dapat membuat barcode.");
 
     const scanUrl = buildStudentBarcodeUrl(token, formLink);
     currentQrData = { token, mapel, sekolah, durasi, scanUrl };
-
-    document.getElementById("qrMetaInfo").innerHTML = `
-        <strong>Sekolah:</strong> ${escapeHtml(sekolah)}<br>
-        <strong>Mapel:</strong> ${escapeHtml(mapel)} (${escapeHtml(durasi)} Menit)<br>
-        <strong>Token Terkunci:</strong> <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;font-weight:700;">${escapeHtml(token)}</code>
-    `;
+    document.getElementById("qrMetaInfo").innerHTML = `<strong>Sekolah:</strong> ${escapeHtml(sekolah)}<br><strong>Mapel:</strong> ${escapeHtml(mapel)} (${escapeHtml(durasi)} Menit)<br><strong>Token Terkunci:</strong> <code>${escapeHtml(token)}</code>`;
     document.getElementById("qrTargetUrl").value = scanUrl;
-
     const qrBox = document.getElementById("qrCodeRender");
     qrBox.innerHTML = "";
     const size = getQrSizeByViewport();
-
     if (typeof QRCode !== "undefined") {
-        new QRCode(qrBox, {
-            text: scanUrl,
-            width: size,
-            height: size,
-            colorDark: "#0f172a",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
-        });
+        new QRCode(qrBox, { text: scanUrl, width: size, height: size, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
     } else {
-        qrBox.innerHTML = `<span style="color:#dc2626;font-size:12px;">Library QRCode gagal dimuat. Periksa koneksi internet.</span>`;
+        qrBox.innerHTML = `<span style="color:#dc2626;font-size:12px;">Library QRCode gagal dimuat.</span>`;
     }
-
     document.getElementById("qrModal").style.display = "flex";
 }
 
-function tutupModalBarcode() {
-    document.getElementById("qrModal").style.display = "none";
-}
-
-document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && document.getElementById("qrModal").style.display === "flex") {
-        tutupModalBarcode();
-    }
-});
+function tutupModalBarcode() { document.getElementById("qrModal").style.display = "none"; }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.getElementById("qrModal").style.display === "flex") tutupModalBarcode(); });
 
 function downloadBarcodeJpeg() {
     if (!currentQrData) return;
-
     const qrBox = document.getElementById("qrCodeRender");
-    const qrCanvas = qrBox.querySelector("canvas");
-    const qrImg = qrBox.querySelector("img");
-
-    const drawToJpeg = (sourceEl) => {
-        const outCanvas = document.createElement("canvas");
-        outCanvas.width = 480;
-        outCanvas.height = 560;
-        const ctx = outCanvas.getContext("2d");
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 20px Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("KARTU BARCODE UJIAN SISWA", outCanvas.width / 2, 42);
-
-        ctx.fillStyle = "#334155";
-        ctx.font = "bold 15px Arial, sans-serif";
-        ctx.fillText(`${currentQrData.sekolah} • ${currentQrData.mapel}`, outCanvas.width / 2, 70);
-
-        ctx.fillStyle = "#0d9488";
-        ctx.font = "bold 16px Arial, sans-serif";
-        ctx.fillText(`TOKEN: ${currentQrData.token}`, outCanvas.width / 2, 98);
-
-        const qrSize = 280;
-        const qrX = (outCanvas.width - qrSize) / 2;
-        const qrY = 122;
-        ctx.drawImage(sourceEl, qrX, qrY, qrSize, qrSize);
-
-        ctx.fillStyle = "#475569";
-        ctx.font = "13px Arial, sans-serif";
-        ctx.fillText("Scan barcode lalu isi Nama, NIS & Kelas saja", outCanvas.width / 2, 434);
-        ctx.fillText("(Token sudah otomatis terpasang)", outCanvas.width / 2, 454);
-
-        const jpegDataUrl = outCanvas.toDataURL("image/jpeg", 0.95);
-        const link = document.createElement("a");
-        const safeToken = currentQrData.token.replace(/[^a-zA-Z0-9_-]/g, "_");
-        link.download = `Barcode_Ujian_${safeToken}.jpg`;
-        link.href = jpegDataUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
-
-    if (qrCanvas) {
-        drawToJpeg(qrCanvas);
-    } else if (qrImg && qrImg.complete) {
-        drawToJpeg(qrImg);
-    } else {
-        alert("Barcode belum siap diunduh, tunggu sebentar lalu coba lagi.");
-    }
+    const sourceEl = qrBox.querySelector("canvas") || qrBox.querySelector("img");
+    if (!sourceEl) return alert("Barcode belum siap diunduh.");
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = 480; outCanvas.height = 560;
+    const ctx = outCanvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 480, 560);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 20px Arial, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("KARTU BARCODE UJIAN SISWA", 240, 42);
+    ctx.fillStyle = "#334155"; ctx.font = "bold 15px Arial, sans-serif";
+    ctx.fillText(`${currentQrData.sekolah} • ${currentQrData.mapel}`, 240, 70);
+    ctx.fillStyle = "#0d9488"; ctx.font = "bold 16px Arial, sans-serif";
+    ctx.fillText(`TOKEN: ${currentQrData.token}`, 240, 98);
+    ctx.drawImage(sourceEl, 100, 122, 280, 280);
+    const link = document.createElement("a");
+    link.download = `Barcode_Ujian_${currentQrData.token.replace(/[^a-zA-Z0-9_-]/g, "_")}.jpg`;
+    link.href = outCanvas.toDataURL("image/jpeg", 0.95);
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
 }
 
 async function kirimPostAppsScript(payload) {
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        return { ok: true, text: text, opaque: false };
+        const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        return { ok: true, text: await res.text(), opaque: false };
     } catch (err) {
-        await fetch(API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
+        await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         return { ok: true, text: "SENT_NO_CORS", opaque: true };
     }
 }
 
 async function loadData() {
     if (!isAdminLoggedIn()) return;
-
     const tableBody = document.getElementById("tableBody");
-    if (!tableBody) return;
-
     try {
         const res = await fetch(`${API_URL}?action=all&_t=${Date.now()}`);
         const data = await res.json();
-
-        if (data.error) {
-            tableBody.innerHTML = `<tr><td colspan="8" data-label="Error" style="color:#dc2626;">Error: ${escapeHtml(data.error)}</td></tr>`;
-            return;
-        }
-
         if (!Array.isArray(data) || data.length === 0) {
             tableBody.innerHTML = `<tr><td colspan="8" data-label="Info">Belum ada data ujian di sheet SETTING.</td></tr>`;
             return;
         }
-
-        tableBody.innerHTML = "";
-        data.forEach((item, index) => {
-            const nomorUrut = index + 1;
-            const barisSheet = item.row;
-
-            const sekolahLabel = item.namaSekolah
-                ? `<strong>${escapeHtml(item.namaSekolah)}</strong>`
-                : `<span style="color:#94a3b8; font-style:italic;">Default</span>`;
-
-            const tplBadge = item.tampilanId
-                ? `<span class="pk-tag">${escapeHtml(item.tampilanId)}</span>`
-                : `<span style="color:#94a3b8; font-size:11px;">Belum dipasangkan</span>`;
-
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td data-label="No" title="Baris Sheet: ${barisSheet}">${nomorUrut}</td>
-                <td data-label="Nama Sekolah">${sekolahLabel}</td>
+        tableBody.innerHTML = data.map((item, idx) => `
+            <tr>
+                <td data-label="No">${idx + 1}</td>
+                <td data-label="Nama Sekolah">${item.namaSekolah ? `<strong>${escapeHtml(item.namaSekolah)}</strong>` : "Default"}</td>
                 <td data-label="Mata Pelajaran"><strong>${escapeHtml(item.mapel)}</strong></td>
                 <td data-label="Durasi">${escapeHtml(item.durasi)} Menit</td>
-                <td data-label="Token Ujian"><code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold;">${escapeHtml(item.token)}</code></td>
+                <td data-label="Token Ujian"><code>${escapeHtml(item.token)}</code></td>
                 <td data-label="Link Form" class="form-url-text">${escapeHtml(item.formLink)}</td>
-                <td data-label="PK Tampilan">${tplBadge}</td>
+                <td data-label="PK Tampilan">${item.tampilanId ? `<span class="pk-tag">${escapeHtml(item.tampilanId)}</span>` : "-"}</td>
                 <td data-label="Aksi">
                     <div class="action-group">
-                        <button type="button" class="action-btn qr-btn" onclick="bukaModalBarcode('${encodeB64(item.token)}', '${encodeB64(item.mapel)}', '${encodeB64(item.namaSekolah)}', '${encodeB64(item.durasi)}', '${encodeB64(item.formLink)}')">Barcode</button>
-                        <button type="button" class="action-btn edit" onclick="masukModeEdit(${barisSheet}, '${encodeB64(item.mapel)}', '${encodeB64(item.durasi)}', '${encodeB64(item.token)}', '${encodeB64(item.formLink)}', '${encodeB64(item.namaSekolah)}')">Edit</button>
-                        <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${barisSheet}, ${nomorUrut})">Hapus</button>
+                        <button type="button" class="action-btn qr-btn" onclick="bukaModalBarcode('${encodeB64(item.token)}','${encodeB64(item.mapel)}','${encodeB64(item.namaSekolah)}','${encodeB64(item.durasi)}','${encodeB64(item.formLink)}')">Barcode</button>
+                        <button type="button" class="action-btn edit" onclick="masukModeEdit(${item.row},'${encodeB64(item.mapel)}','${encodeB64(item.durasi)}','${encodeB64(item.token)}','${encodeB64(item.formLink)}','${encodeB64(item.namaSekolah)}')">Edit</button>
+                        <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${item.row},${idx + 1})">Hapus</button>
                     </div>
                 </td>
-            `;
-            tableBody.appendChild(tr);
-        });
+            </tr>`).join("");
     } catch (err) {
-        console.error(err);
         tableBody.innerHTML = `<tr><td colspan="8" data-label="Error" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
     }
 }
@@ -730,50 +543,16 @@ async function simpanDataTeks() {
     const token = document.getElementById("token").value.trim();
     const mapel = document.getElementById("mapel").value.trim();
     const durasi = document.getElementById("durasi").value.trim();
-
-    if (!formLink || !token || !mapel || !durasi) {
-        alert("Mohon lengkapi Link Google Form, Token Ujian, Mata Pelajaran, dan Durasi!");
-        return;
-    }
-
-    const btnSimpan = document.getElementById("btnSimpan");
-    const isEditing = Boolean(editRow);
-    const targetRow = editRow;
-
-    btnSimpan.disabled = true;
-    btnSimpan.innerText = "Memproses...";
-
-    const payload = {
-        action: isEditing ? "update_text" : "add",
-        namaSekolah: namaSekolah,
-        formLink: formLink,
-        token: token,
-        mapel: mapel,
-        durasi: durasi
-    };
-
-    if (isEditing) {
-        payload.row = targetRow;
-    }
-
+    if (!formLink || !token || !mapel || !durasi) return alert("Mohon lengkapi semua field wajib!");
+    const btn = document.getElementById("btnSimpan");
+    btn.disabled = true; btn.innerText = "Memproses...";
+    const payload = { action: editRow ? "update_text" : "add", namaSekolah, formLink, token, mapel, durasi, ...(editRow ? { row: editRow } : {}) };
     try {
-        const resp = await kirimPostAppsScript(payload);
-
-        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
-            alert("Respon Server: " + resp.text);
-            return;
-        }
-
-        alert(isEditing ? "Data ujian & sekolah berhasil diperbarui!" : "Data ujian baru berhasil disimpan ke sheet SETTING!");
+        await kirimPostAppsScript(payload);
+        alert("Data ujian berhasil disimpan!");
         resetForm();
         setTimeout(loadData, 900);
-    } catch (err) {
-        console.error(err);
-        alert("Terjadi gangguan jaringan saat menyimpan data.");
-    } finally {
-        btnSimpan.disabled = false;
-        btnSimpan.innerText = "Simpan Data Ujian";
-    }
+    } finally { btn.disabled = false; btn.innerText = "Simpan Data Ujian"; }
 }
 
 function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB64) {
@@ -783,55 +562,28 @@ function masukModeEdit(row, mapelB64, durasiB64, tokenB64, formLinkB64, sekolahB
     document.getElementById("token").value = decodeB64(tokenB64);
     document.getElementById("formLink").value = decodeB64(formLinkB64);
     document.getElementById("namaSekolah").value = decodeB64(sekolahB64);
-
-    const btnSimpan = document.getElementById("btnSimpan");
-    btnSimpan.innerText = `Update Data Ujian (Baris Sheet ${row})`;
-    btnSimpan.style.background = "#ffc107";
-    btnSimpan.style.color = "#0f172a";
-
+    const btn = document.getElementById("btnSimpan");
+    btn.innerText = `Update Data Ujian (Baris Sheet ${row})`; btn.style.background = "#ffc107"; btn.style.color = "#0f172a";
     document.getElementById("btnBatal").style.display = "block";
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function hapusBarisTotal(row, nomorUrut) {
-    if (!confirm(`Hapus data ujian nomor ${nomorUrut} (Baris sheet ${row}) secara permanen?`)) return;
-
-    try {
-        const resp = await kirimPostAppsScript({ action: "delete", row: row });
-        if (!resp.opaque && resp.text && resp.text.startsWith("ERROR")) {
-            alert("Gagal menghapus: " + resp.text);
-            return;
-        }
-
-        alert("Baris data ujian berhasil dihapus.");
-        if (editRow === row) resetForm();
-        setTimeout(loadData, 900);
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung dengan server.");
-    }
+    if (!confirm(`Hapus data ujian nomor ${nomorUrut}?`)) return;
+    await kirimPostAppsScript({ action: "delete", row });
+    if (editRow === row) resetForm();
+    setTimeout(loadData, 900);
 }
 
 function resetForm() {
-    document.getElementById("namaSekolah").value = "";
-    document.getElementById("formLink").value = "";
-    document.getElementById("token").value = "";
-    document.getElementById("mapel").value = "";
-    document.getElementById("durasi").value = "";
-
-    const btnSimpan = document.getElementById("btnSimpan");
-    btnSimpan.innerText = "Simpan Data Ujian";
-    btnSimpan.style.background = "#007bff";
-    btnSimpan.style.color = "#ffffff";
-
+    ["namaSekolah", "formLink", "token", "mapel", "durasi"].forEach(id => document.getElementById(id).value = "");
+    const btn = document.getElementById("btnSimpan");
+    btn.innerText = "Simpan Data Ujian"; btn.style.background = "#007bff"; btn.style.color = "#ffffff";
     document.getElementById("btnBatal").style.display = "none";
     editRow = null;
 }
 
-if (isAdminLoggedIn()) {
-    loadData();
-}
+if (INSIDE_DASHBOARD_ADMIN && isAdminLoggedIn()) loadData();
 </script>
 </body>
 </html>
-
