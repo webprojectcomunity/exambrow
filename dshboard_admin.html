@@ -479,7 +479,14 @@
     <div class="nav-section">Modul Utama</div>
 
     <nav class="module-tabs">
-        <button type="button" class="mod-btn active" id="btn-Admin.html" onclick="bukaModul('Admin.html')">
+        <button type="button" class="mod-btn active" id="btn-halaman_utama_admin.html" onclick="bukaModul('halaman_utama_admin.html')">
+            <span class="mod-icon">🏠</span>
+            <span class="mod-meta">
+                <span class="mod-label">Dashboard Utama</span>
+            </span>
+        </button>
+
+        <button type="button" class="mod-btn" id="btn-Admin.html" onclick="bukaModul('Admin.html')">
             <span class="mod-icon">📝</span>
             <span class="mod-meta">
                 <span class="mod-label">Kelola Ujian</span>
@@ -530,7 +537,7 @@
             <div class="breadcrumb">
                 <span class="breadcrumb-root">Dashboard</span>
                 <span class="breadcrumb-sep">/</span>
-                <span class="breadcrumb-current" id="activeBreadcrumb">Kelola Ujian</span>
+                <span class="breadcrumb-current" id="activeBreadcrumb">Dashboard Utama</span>
             </div>
         </div>
 
@@ -547,7 +554,7 @@
 
     <main class="workspace">
         <div class="frame-wrapper">
-            <iframe id="moduleFrame" src="Admin.html" title="Panel Modul Admin"></iframe>
+            <iframe id="moduleFrame" src="halaman_utama_admin.html" title="Panel Modul Admin"></iframe>
         </div>
     </main>
 </div>
@@ -556,8 +563,9 @@
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
 const LOGIN_PAGE_URL = "login_admin.html";
-const DEFAULT_MODULE = "Admin.html";
+const DEFAULT_MODULE = "halaman_utama_admin.html";
 const ALLOWED_MODULES = [
+    "halaman_utama_admin.html",
     "Admin.html",
     "admin_guru.html",
     "admin_tampilan.html",
@@ -565,6 +573,7 @@ const ALLOWED_MODULES = [
     "import_siswa.html"
 ];
 const MODULE_LABELS = {
+    "halaman_utama_admin.html": "Dashboard Utama",
     "Admin.html": "Kelola Ujian",
     "admin_guru.html": "Akun Guru",
     "admin_tampilan.html": "Kelola Tampilan",
