@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Admin - Kelola ADMIN_AUTH</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 14px;
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body.admin-verified { display: block; }
+        @media (min-width: 769px) { body { padding: 22px; } }
+
+        .shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .header-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 i { color: #2563eb; }
+
+        .subtitle {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .session-pill {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="search"],
+        select {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 13.5px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            min-height: 42px;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: #2563eb; color: #ffffff; }
+        .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+        .btn-warning { background: #f59e0b; color: #0f172a; }
+        .btn-danger { background: #dc2626; color: #ffffff; }
+        .btn-secondary { background: #64748b; color: #ffffff; }
+        .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+        .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-aktif {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .badge-nonaktif {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+        }
+
+        .aksi-group {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: #64748b;
+            overflow-wrap: anywhere;
+        }
+
+        /* Modal Edit */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            width: 100%;
+            max-width: 440px;
+            max-height: calc(100dvh - 28px);
+            overflow-y: auto;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-card h3 {
+            margin: 0 0 14px;
+            font-size: 17px;
+            color: #0f172a;
+        }
+
+        .modal-group { margin-bottom: 12px; }
+        .modal-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="card">
+        <div class="header-row">
+            <div>
+                <h1><i class="fa-solid fa-user-shield"></i> Admin</h1>
+                <p class="subtitle">Manajemen akun administrator pada sheet <strong>ADMIN_AUTH</strong> (Tambah, Edit, Hapus).</p>
+            </div>
+            <div class="header-actions">
+                <span id="adminBadge" class="session-pill">Admin</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="muatAdminAuth()">
+                    <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. TAMBAH ADMIN -->
+        <form id="formTambahAdmin" onsubmit="tambahAdmin(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="addUsername">Username</label>
+                    <input type="text" id="addUsername" required placeholder="contoh: admin2">
+                </div>
+                <div class="form-group">
+                    <label for="addNama">Nama Lengkap</label>
+                    <input type="text" id="addNama" required placeholder="contoh: Budi Santoso">
+                </div>
+                <div class="form-group">
+                    <label for="addPassword">Password</label>
+                    <input type="password" id="addPassword" required placeholder="Minimal 6 karakter">
+                </div>
+                <div class="form-group">
+                    <label for="addStatus">Status</label>
+                    <select id="addStatus">
+                        <option value="Aktif">Aktif</option>
+                        <option value="Nonaktif">Nonaktif</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" id="btnTambahAdmin" class="btn btn-primary">
+                    <i class="fa-solid fa-user-plus"></i> Tambah Admin
+                </button>
+                <button type="reset" class="btn btn-outline">Reset</button>
+            </div>
+        </form>
+        <div id="statusMsg" class="status-msg">Siap mengelola data ADMIN_AUTH.</div>
+    </div>
+
+    <div class="card">
+        <div class="toolbar">
+            <h2>Daftar Akun ADMIN_AUTH</h2>
+            <input type="search" id="cariAdmin" class="search-box" placeholder="Cari username, nama, atau status..." oninput="renderTabelAdmin()">
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Username</th>
+                        <th>Nama Lengkap</th>
+                        <th>Status</th>
+                        <th>Update Terakhir</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyAdmin">
+                    <tr><td colspan="6" style="text-align:center;color:#64748b;">Memuat data ADMIN_AUTH...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 2. MODAL EDIT ADMIN -->
+<div id="editModal" class="modal-backdrop" onclick="if(event.target === this) tutupModalEdit()">
+    <div class="modal-card">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Data Admin</h3>
+        <form onsubmit="simpanEditAdmin(event)">
+            <input type="hidden" id="editRow">
+            <div class="modal-group">
+                <label for="editUsername">Username</label>
+                <input type="text" id="editUsername" required>
+            </div>
+            <div class="modal-group">
+                <label for="editNama">Nama Lengkap</label>
+                <input type="text" id="editNama" required>
+            </div>
+            <div class="modal-group">
+                <label for="editPassword">Password Baru (Kosongkan jika tidak diubah)</label>
+                <input type="password" id="editPassword" placeholder="Biarkan kosong jika tetap">
+            </div>
+            <div class="modal-group">
+                <label for="editStatus">Status</label>
+                <select id="editStatus">
+                    <option value="Aktif">Aktif</option>
+                    <option value="Nonaktif">Nonaktif</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="tutupModalEdit()">Batal</button>
+                <button type="submit" id="btnSimpanEdit" class="btn btn-warning btn-sm">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+
+// Helper shell-wrapper & sesi login (anti redirect loop)
+const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+const CURRENT_MODULE = "halaman_utama_admin.html";
+const LOGIN_ADMIN_URL = "login_admin.html";
+
+function getAdminSession() {
+    try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.loggedIn === true) return p;
+        }
+    } catch (_) {}
+    try {
+        if (window.parent && window.parent !== window) {
+            const rawParent = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
+            if (rawParent) {
+                const p = JSON.parse(rawParent);
+                if (p && p.loggedIn === true) return p;
+            }
+        }
+    } catch (_) {}
+    return null;
+}
+
+function ensureInsideAdminDashboard() {
+    if (window.self !== window.top) return true;
+    try { sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE); } catch (_) {}
+    const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+    target.searchParams.set("module", CURRENT_MODULE);
+    window.location.replace(target.toString());
+    return false;
+}
+
+function redirectToAdminLogin() {
+    const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
+    const targetUrl = `${LOGIN_ADMIN_URL}?redirect=${encodeURIComponent(currentFile)}`;
+    const targetWin = (window.top && window.top !== window) ? window.top : window;
+    targetWin.location.replace(targetUrl);
+}
+
+const INSIDE_SHELL = ensureInsideAdminDashboard();
+let ACTIVE_SESSION = null;
+if (INSIDE_SHELL) {
+    ACTIVE_SESSION = getAdminSession();
+    if (!ACTIVE_SESSION) {
+        redirectToAdminLogin();
+    } else {
+        document.body.classList.add("admin-verified");
+    }
+}
+
+window.addEventListener("pageshow", function () {
+    if (ensureInsideAdminDashboard() && !getAdminSession()) {
+        redirectToAdminLogin();
+    }
+});
+
+let daftarAdmin = [];
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+async function kirimPost(payload) {
+    const body = new URLSearchParams(payload);
+    const res = await fetch(API_URL, { method: "POST", body });
+    const text = await res.text();
+    try {
+        return JSON.parse(text);
+    } catch (_) {
+        return { success: text.includes("SUCCESS") || text.toLowerCase().includes("berhasil"), message: text };
+    }
+}
+
+async function muatAdminAuth() {
+    if (!getAdminSession()) return;
+    const tbody = document.getElementById("tbodyAdmin");
+    const statusEl = document.getElementById("statusMsg");
+    statusEl.textContent = "Memuat data ADMIN_AUTH...";
+
+    try {
+        const res = await fetch(`${API_URL}?action=admin_auth_list&_t=${Date.now()}`);
+        const data = await res.json();
+        daftarAdmin = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        renderTabelAdmin();
+        statusEl.textContent = `Total ${daftarAdmin.length} akun admin dimuat.`;
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#dc2626;">Gagal memuat data ADMIN_AUTH.</td></tr>`;
+        statusEl.textContent = `Error: ${err.message}`;
+    }
+}
+
+function renderTabelAdmin() {
+    const q = (document.getElementById("cariAdmin").value || "").trim().toLowerCase();
+    const tbody = document.getElementById("tbodyAdmin");
+
+    const filtered = daftarAdmin.filter(item => {
+        if (!q) return true;
+        return [item.username, item.nama, item.status]
+            .some(v => String(v || "").toLowerCase().includes(q));
+    });
+
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Tidak ada data admin ditemukan.</td></tr>`;
+        return;
+    }
+
+    const currentUser = String((ACTIVE_SESSION && ACTIVE_SESSION.username) || "").toLowerCase();
+
+    tbody.innerHTML = filtered.map((item, idx) => {
+        const rowNum = Number(item.row || idx + 2);
+        const uname = String(item.username || "");
+        const isSelf = currentUser && uname.toLowerCase() === currentUser;
+        const statusText = String(item.status || "Aktif");
+        const badgeClass = statusText.toLowerCase() === "aktif" ? "badge-aktif" : "badge-nonaktif";
+
+        return `
+        <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(uname)}</strong></td>
+            <td>${escapeHtml(item.nama || "-")}</td>
+            <td><span class="${badgeClass}">${escapeHtml(statusText)}</span></td>
+            <td>${escapeHtml(item.updatedAt || "-")}</td>
+            <td>
+                <div class="aksi-group">
+                    <button type="button" class="btn btn-warning btn-sm" onclick="bukaModalEdit(${rowNum})">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" ${isSelf ? "disabled title='Akun aktif tidak dapat dihapus'" : ""} onclick="hapusAdmin(${rowNum}, '${encodeURIComponent(uname)}')">
+                        <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
+                </div>
+            </td>
+        </tr>`;
+    }).join("");
+}
+
+async function tambahAdmin(e) {
+    e.preventDefault();
+    const btn = document.getElementById("btnTambahAdmin");
+    const statusEl = document.getElementById("statusMsg");
+
+    const username = document.getElementById("addUsername").value.trim();
+    const nama = document.getElementById("addNama").value.trim();
+    const password = document.getElementById("addPassword").value;
+    const status = document.getElementById("addStatus").value;
+
+    btn.disabled = true;
+    statusEl.textContent = "Menyimpan admin baru ke ADMIN_AUTH...";
+    try {
+        const res = await kirimPost({
+            action: "admin_auth_add",
+            username,
+            nama,
+            password,
+            status
+        });
+        if (res.success === false) {
+            alert(res.message || "Gagal menambah admin.");
+            return;
+        }
+        document.getElementById("formTambahAdmin").reset();
+        statusEl.textContent = res.message || "Admin baru berhasil ditambahkan.";
+        await muatAdminAuth();
+    } catch (err) {
+        alert("Kesalahan jaringan saat menambah admin: " + err.message);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function bukaModalEdit(row) {
+    const item = daftarAdmin.find(r => Number(r.row) === Number(row));
+    if (!item) return;
+
+    document.getElementById("editRow").value = item.row;
+    document.getElementById("editUsername").value = item.username || "";
+    document.getElementById("editNama").value = item.nama || "";
+    document.getElementById("editPassword").value = "";
+    document.getElementById("editStatus").value = item.status || "Aktif";
+    document.getElementById("editModal").style.display = "flex";
+}
+
+function tutupModalEdit() {
+    document.getElementById("editModal").style.display = "none";
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.getElementById("editModal").style.display === "flex") {
+        tutupModalEdit();
+    }
+});
+
+async function simpanEditAdmin(e) {
+    e.preventDefault();
+    const btn = document.getElementById("btnSimpanEdit");
+    const statusEl = document.getElementById("statusMsg");
+
+    const row = document.getElementById("editRow").value;
+    const username = document.getElementById("editUsername").value.trim();
+    const nama = document.getElementById("editNama").value.trim();
+    const password = document.getElementById("editPassword").value;
+    const status = document.getElementById("editStatus").value;
+
+    btn.disabled = true;
+    try {
+        const res = await kirimPost({
+            action: "admin_auth_update",
+            row,
+            username,
+            nama,
+            password,
+            status
+        });
+        if (res.success === false) {
+            alert(res.message || "Gagal memperbarui admin.");
+            return;
+        }
+        tutupModalEdit();
+        statusEl.textContent = res.message || "Data admin berhasil diperbarui.";
+        await muatAdminAuth();
+    } catch (err) {
+        alert("Kesalahan jaringan saat mengedit admin: " + err.message);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function hapusAdmin(row, encodedUsername) {
+    const uname = decodeURIComponent(encodedUsername || "");
+    if (!confirm(`Hapus akun admin "${uname}" dari sheet ADMIN_AUTH?`)) return;
+
+    const statusEl = document.getElementById("statusMsg");
+    try {
+        const res = await kirimPost({
+            action: "admin_auth_delete",
+            row: String(row),
+            username: uname
+        });
+        if (res.success === false) {
+            alert(res.message || "Gagal menghapus admin.");
+            return;
+        }
+        statusEl.textContent = res.message || "Akun admin berhasil dihapus.";
+        await muatAdminAuth();
+    } catch (err) {
+        alert("Kesalahan jaringan saat menghapus admin: " + err.message);
+    }
+}
+
+if (INSIDE_SHELL && ACTIVE_SESSION) {
+    document.getElementById("adminBadge").textContent =
+        `Admin: ${ACTIVE_SESSION.nama || ACTIVE_SESSION.username || "Aktif"}`;
+    window.addEventListener("DOMContentLoaded", muatAdminAuth);
+}
+</script>
+</body>
+</html>
