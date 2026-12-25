@@ -143,9 +143,7 @@
             padding: 12px;
             margin-bottom: 14px;
         }
-        .security-box label {
-            color: #92400e;
-        }
+        .security-box label { color: #92400e; }
         .security-hint {
             font-size: 11px;
             color: #b45309;
@@ -214,8 +212,8 @@
     </div>
 
     <div class="tab-switcher">
-        <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">🔐 Login Admin</button>
-        <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">📝 Daftar Manual</button>
+        <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login Admin</button>
+        <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Daftar Manual</button>
     </div>
 
     <div id="alertBox" class="alert-msg"></div>
@@ -259,9 +257,8 @@
         </div>
 
         <div class="security-box">
-            <label for="regSecurityToken">🔑 Token Keamanan Registrasi Admin</label>
-            <input type="password" id="regSecurityToken" placeholder="Masukkan token otorisasi (7 digit)" required>
-            <div class="security-hint">Wajib memasukkan token keamanan resmi untuk membuat akun admin baru.</div>
+            <label for="regSecurityToken">Kode Undangan / Token Registrasi Admin</label>
+            <input type="password" id="regSecurityToken" placeholder="Masukkan kode undangan atau token resmi" required>
         </div>
 
         <button type="submit" class="submit-btn register" id="btnRegSubmit">Daftarkan Akun Admin</button>
@@ -270,17 +267,17 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
-const ADMIN_SECURITY_TOKEN = "2102123";
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
 const DASHBOARD_FILE = "dshboard_admin.html";
-const LOCAL_ADMIN_DB_KEY = "EXAMBROW_ADMIN_USERS_DB";
 const ALLOWED_MODULES = [
+    "halaman_utama_admin.html",
     "Admin.html",
     "admin_guru.html",
     "admin_tampilan.html",
     "siswa.html",
-    "import_siswa.html.html"
+    "import_siswa.html",
+    "pengaturan_admin.html"
 ];
 
 function applyRedirectModulePreference() {
@@ -288,7 +285,6 @@ function applyRedirectModulePreference() {
     const raw = (params.get("redirect") || "").trim();
     if (!raw) return;
 
-    // Cegah open-redirect ke URL eksternal atau skema berbahaya
     if (/^(https?:)?\/\//i.test(raw) || raw.startsWith("//") || raw.includes(":")) {
         return;
     }
@@ -305,10 +301,16 @@ function applyRedirectModulePreference() {
 
 function getDashboardRedirectUrl() {
     applyRedirectModulePreference();
-    return new URL(DASHBOARD_FILE, window.location.href).toString();
+    const url = new URL(DASHBOARD_FILE, window.location.href);
+    try {
+        const savedMod = sessionStorage.getItem(LAST_MODULE_KEY);
+        if (savedMod && ALLOWED_MODULES.includes(savedMod)) {
+            url.searchParams.set("module", savedMod);
+        }
+    } catch (_) {}
+    return url.toString();
 }
 
-// Jika sesi admin masih aktif, arahkan langsung ke dshboard_admin.html
 (function checkExistingSession() {
     applyRedirectModulePreference();
     try {
@@ -348,27 +350,6 @@ function hideAlert() {
     box.style.display = "none";
 }
 
-function getLocalAdmins() {
-    try {
-        const raw = localStorage.getItem(LOCAL_ADMIN_DB_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
-    } catch (e) {
-        return [];
-    }
-}
-
-function saveLocalAdmin(adminObj) {
-    const list = getLocalAdmins();
-    const idx = list.findIndex(u => u.username.toLowerCase() === adminObj.username.toLowerCase());
-    if (idx !== -1) {
-        list[idx] = adminObj;
-    } else {
-        list.push(adminObj);
-    }
-    localStorage.setItem(LOCAL_ADMIN_DB_KEY, JSON.stringify(list));
-}
-
 function startAdminSession(nama, username) {
     const sessionData = {
         loggedIn: true,
@@ -395,7 +376,7 @@ async function handleAdminRegister(e) {
     const tokenInput = document.getElementById("regSecurityToken").value.trim();
 
     if (!nama || !username || !password || !tokenInput) {
-        showAlert("Semua kolom termasuk Token Keamanan wajib diisi!", "error");
+        showAlert("Semua kolom termasuk Token / Kode Undangan wajib diisi!", "error");
         return;
     }
 
@@ -404,56 +385,50 @@ async function handleAdminRegister(e) {
         return;
     }
 
-    if (tokenInput !== ADMIN_SECURITY_TOKEN) {
-        showAlert("AKSES DITOLAK: Token keamanan registrasi admin tidak valid!", "error");
-        document.getElementById("regSecurityToken").value = "";
-        document.getElementById("regSecurityToken").focus();
-        return;
-    }
-
     const btn = document.getElementById("btnRegSubmit");
     btn.disabled = true;
     btn.textContent = "Mendaftarkan Akun...";
 
-    const newAdmin = {
-        nama: nama,
-        username: username,
-        password: password,
-        createdAt: new Date().toISOString()
-    };
-
     try {
-        try {
-            const res = await fetch(API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({
-                    action: "admin_register",
-                    nama: nama,
-                    username: username,
-                    password: password,
-                    securityToken: tokenInput
-                })
-            });
-            const txt = await res.text();
-            if (txt.startsWith("ERROR:")) {
-                showAlert(txt.replace("ERROR:", "").trim(), "error");
-                btn.disabled = false;
-                btn.textContent = "Daftarkan Akun Admin";
-                return;
-            }
-        } catch (netErr) {}
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "admin_register",
+                nama: nama,
+                username: username,
+                password: password,
+                securityToken: tokenInput
+            })
+        });
 
-        saveLocalAdmin(newAdmin);
+        const rawText = (await res.text()).trim();
+        let parsed = null;
+        try { parsed = JSON.parse(rawText); } catch (_) {}
+
+        if (parsed && parsed.success === false) {
+            showAlert(parsed.message || "Registrasi admin ditolak server.", "error");
+            document.getElementById("regSecurityToken").value = "";
+            document.getElementById("regSecurityToken").focus();
+            return;
+        }
+
+        if (rawText.startsWith("ERROR:")) {
+            showAlert(rawText.replace("ERROR:", "").trim(), "error");
+            document.getElementById("regSecurityToken").value = "";
+            document.getElementById("regSecurityToken").focus();
+            return;
+        }
+
         showAlert("Registrasi admin berhasil! Silakan login menggunakan akun baru Anda.", "success");
-
         document.getElementById("formRegister").reset();
         setTimeout(() => {
             switchAuthTab("login");
             document.getElementById("loginUser").value = username;
             document.getElementById("loginPass").focus();
-            showAlert("Akun berhasil dibuat. Silakan klik Masuk ke Dashboard Admin.", "success");
         }, 900);
+    } catch (netErr) {
+        showAlert("Gagal terhubung ke server. Periksa koneksi jaringan Anda.", "error");
     } finally {
         btn.disabled = false;
         btn.textContent = "Daftarkan Akun Admin";
@@ -477,26 +452,19 @@ async function handleAdminLogin(e) {
     btn.textContent = "Memverifikasi Akun...";
 
     try {
-        try {
-            const res = await fetch(`${API_URL}?action=admin_login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&_t=${Date.now()}`);
-            const data = await res.json();
-            if (data && data.success === true) {
-                startAdminSession(data.nama || username, data.username || username);
-                return;
-            }
-        } catch (serverErr) {}
-
-        const localAdmins = getLocalAdmins();
-        const found = localAdmins.find(
-            u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+        const res = await fetch(
+            `${API_URL}?action=admin_login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&_t=${Date.now()}`
         );
+        const data = await res.json();
 
-        if (found) {
-            startAdminSession(found.nama, found.username);
+        if (data && data.success === true) {
+            startAdminSession(data.nama || username, data.username || username);
             return;
         }
 
-        showAlert("Login gagal! Username/password tidak ditemukan atau belum terdaftar.", "error");
+        showAlert((data && data.message) || "Login gagal! Username atau password tidak sesuai.", "error");
+    } catch (serverErr) {
+        showAlert("Gagal memverifikasi akun ke server. Coba lagi beberapa saat.", "error");
     } finally {
         btn.disabled = false;
         btn.textContent = "Masuk ke Dashboard Admin →";
