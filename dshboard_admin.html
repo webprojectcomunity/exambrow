@@ -203,18 +203,6 @@
             text-overflow: ellipsis;
         }
 
-        .mod-file {
-            font-size: 10.5px;
-            font-weight: 500;
-            color: var(--text-muted);
-            margin-top: 1px;
-        }
-
-        .mod-btn.active .mod-file {
-            color: var(--accent);
-            opacity: 0.85;
-        }
-
         .sidebar-footer {
             padding: 12px;
             border-top: 1px solid var(--border-hairline);
@@ -516,7 +504,6 @@
             <span class="mod-icon">🎓</span>
             <span class="mod-meta">
                 <span class="mod-label">Monitoring Siswa</span>
-               
             </span>
         </button>
 
@@ -568,6 +555,8 @@
 <script>
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const LOGIN_PAGE_URL = "login_admin.html";
+const DEFAULT_MODULE = "Admin.html";
 const ALLOWED_MODULES = [
     "Admin.html",
     "admin_guru.html",
@@ -583,23 +572,56 @@ const MODULE_LABELS = {
     "import_siswa.html": "Input Siswa"
 };
 
+function sanitizeModuleName(rawValue) {
+    const cleaned = String(rawValue || "").trim();
+    if (!cleaned) return "";
+    if (/^(https?:)?\/\//i.test(cleaned) || cleaned.startsWith("//") || cleaned.includes(":")) {
+        return "";
+    }
+    const fileName = cleaned.split("?")[0].split("#")[0].replace(/^\/+/, "").split("/").pop();
+    return ALLOWED_MODULES.includes(fileName) ? fileName : "";
+}
+
+function getInitialModule() {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = sanitizeModuleName(params.get("module"));
+    if (fromQuery) {
+        try { sessionStorage.setItem(LAST_MODULE_KEY, fromQuery); } catch (_) {}
+        return fromQuery;
+    }
+
+    try {
+        const fromStorage = sanitizeModuleName(sessionStorage.getItem(LAST_MODULE_KEY));
+        if (fromStorage) return fromStorage;
+    } catch (_) {}
+
+    return DEFAULT_MODULE;
+}
+
+function buildLoginRedirectUrl() {
+    const targetMod = getInitialModule();
+    const currentFile = (window.location.pathname.split("/").pop() || "dshboard_admin.html")
+        + `?module=${encodeURIComponent(targetMod)}`;
+    return `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
+}
+
 (function enforceAdminSession() {
     try {
         const raw = sessionStorage.getItem(SESSION_KEY);
         if (!raw) {
-            window.location.replace("login_admin.html");
+            window.location.replace(buildLoginRedirectUrl());
             return;
         }
         const session = JSON.parse(raw);
         if (!session || session.loggedIn !== true) {
-            window.location.replace("login_admin.html");
+            window.location.replace(buildLoginRedirectUrl());
             return;
         }
 
         const badge = document.getElementById("adminSessionBadge");
         badge.textContent = `${session.nama || session.username} · Admin`;
     } catch (e) {
-        window.location.replace("login_admin.html");
+        window.location.replace(buildLoginRedirectUrl());
     }
 })();
 
@@ -633,27 +655,44 @@ function getModuleUrl(fileName) {
     return fileName;
 }
 
+function syncAddressBarModule(fileName) {
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("module", fileName);
+        if (fileName === "siswa.html") {
+            url.searchParams.set("role", "admin");
+        } else {
+            url.searchParams.delete("role");
+        }
+        window.history.replaceState(null, "", url.toString());
+    } catch (_) {}
+}
+
 function bukaModul(fileName) {
-    if (!ALLOWED_MODULES.includes(fileName)) return;
+    const safeMod = sanitizeModuleName(fileName);
+    if (!safeMod) return;
 
     const frame = document.getElementById("moduleFrame");
     const newTabLink = document.getElementById("openNewTabLink");
     const breadcrumb = document.getElementById("activeBreadcrumb");
-    const targetUrl = getModuleUrl(fileName);
+    const targetUrl = getModuleUrl(safeMod);
 
     frame.src = targetUrl;
     if (newTabLink) {
         newTabLink.href = targetUrl;
     }
     if (breadcrumb) {
-        breadcrumb.textContent = MODULE_LABELS[fileName] || fileName;
+        breadcrumb.textContent = MODULE_LABELS[safeMod] || safeMod;
     }
-    sessionStorage.setItem(LAST_MODULE_KEY, fileName);
+    try {
+        sessionStorage.setItem(LAST_MODULE_KEY, safeMod);
+    } catch (_) {}
+    syncAddressBarModule(safeMod);
 
     ALLOWED_MODULES.forEach(mod => {
         const btn = document.getElementById("btn-" + mod);
         if (btn) {
-            btn.classList.toggle("active", mod === fileName);
+            btn.classList.toggle("active", mod === safeMod);
         }
     });
 
@@ -663,24 +702,24 @@ function bukaModul(fileName) {
 function reloadModulAktif() {
     const frame = document.getElementById("moduleFrame");
     if (frame) {
-        const currentMod = sessionStorage.getItem(LAST_MODULE_KEY) || "Admin.html";
+        const currentMod = getInitialModule();
         frame.src = getModuleUrl(currentMod);
     }
 }
 
 function logoutAdmin() {
     if (!confirm("Apakah Anda yakin ingin keluar (Logout) dari sesi Admin?")) return;
-    sessionStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(LAST_MODULE_KEY);
+    try {
+        sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(LAST_MODULE_KEY);
+    } catch (_) {}
     bersihkanSisaTokenGuru();
-    window.location.replace("login_admin.html");
+    window.location.replace(LOGIN_PAGE_URL);
 }
 
-(function restoreLastModule() {
-    const lastMod = sessionStorage.getItem(LAST_MODULE_KEY);
-    if (lastMod && ALLOWED_MODULES.includes(lastMod)) {
-        bukaModul(lastMod);
-    }
+(function restoreInitialModule() {
+    const initialMod = getInitialModule();
+    bukaModul(initialMod);
 })();
 </script>
 </body>
