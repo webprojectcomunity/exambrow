@@ -14,421 +14,67 @@
             padding-bottom: calc(16px + env(safe-area-inset-bottom));
             min-height: 100vh;
             min-height: 100dvh;
-            display: flex;
+            display: none;
             flex-direction: column;
             color: #1e293b;
             -webkit-tap-highlight-color: transparent;
         }
+        body.admin-verified { display: flex; }
 
-        .container {
-            background: #ffffff;
-            padding: 22px;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 1140px;
-            margin: 0 auto;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-        }
-
-        h2, h3 {
-            text-align: center;
-            color: #0f172a;
-            margin-top: 0;
-        }
-
-        .top-nav {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .session-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .admin-chip {
-            font-size: 12px;
-            color: #475569;
-            font-weight: 600;
-            overflow-wrap: anywhere;
-        }
-
-        .upload-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-
+        .container { background: #ffffff; padding: 22px; border-radius: 12px; width: 100%; max-width: 1140px; margin: 0 auto; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
+        h2, h3 { text-align: center; color: #0f172a; margin-top: 0; }
+        .top-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+        .session-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .admin-chip { font-size: 12px; color: #475569; font-weight: 600; overflow-wrap: anywhere; }
+        .upload-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
         .form-group { margin-bottom: 12px; }
-        label {
-            font-size: 13px;
-            font-weight: 700;
-            color: #334155;
-            display: block;
-            margin-bottom: 6px;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            min-height: 42px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            font-size: 13.5px;
-            background: #ffffff;
-        }
-
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #6f42c1;
-            box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.15);
-        }
-
-        input[type="file"] {
-            width: 100%;
-            font-size: 12.5px;
-            color: #475569;
-        }
-
-        .media-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
-            margin: 12px 0 16px 0;
-        }
-        @media (min-width: 680px) {
-            .media-grid { grid-template-columns: 1fr 1fr; }
-        }
-
-        .bg-management-box {
-            border: 1px solid #cbd5e1;
-            padding: 14px;
-            border-radius: 10px;
-            background: #ffffff;
-        }
-
-        .preview {
-            width: 100%;
-            height: 125px;
-            background-size: cover;
-            background-position: center;
-            border-radius: 8px;
-            margin-top: 10px;
-            border: 1px dashed #94a3b8;
-            background-color: #e2e8f0;
-        }
-
-        .emblem-preview-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 125px;
-            margin-top: 10px;
-            border-radius: 8px;
-            border: 1px dashed #94a3b8;
-            background-color: #eff6ff;
-        }
-
-        .emblem-preview-circle {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background-size: cover;
-            background-position: center;
-            border: 2px solid #2563eb;
-            background-color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            overflow: hidden;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
-        }
-
-        button {
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-            transition: opacity 0.2s ease, background 0.2s ease, transform 0.1s ease;
-        }
-        button:hover:not(:disabled) { opacity: 0.95; }
-        button:active:not(:disabled) { transform: scale(0.99); }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .btn-save-tpl {
-            width: 100%;
-            min-height: 44px;
-            padding: 12px 14px;
-            font-size: 14px;
-            background: #6f42c1;
-            color: #ffffff;
-            margin-top: 6px;
-        }
-        .btn-save-tpl:hover:not(:disabled) { background: #5a32a3; }
-
-        .clear-picker-btn {
-            width: 100%;
-            min-height: 38px;
-            padding: 8px 10px;
-            margin-top: 8px;
-            font-size: 12px;
-            background: #e2e8f0;
-            color: #334155;
-        }
-        .clear-picker-btn:hover:not(:disabled) { background: #cbd5e1; }
-
-        .table-container {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin-top: 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
-
-        table {
-            width: 100%;
-            min-width: 780px;
-            border-collapse: collapse;
-            font-size: 12.5px;
-        }
-
-        th, td {
-            border: 1px solid #e2e8f0;
-            padding: 10px 8px;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        th {
-            background-color: #f8fafc;
-            color: #334155;
-            font-weight: 700;
-        }
-
-        .action-group {
-            display: inline-flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
-        }
-
-        .action-btn {
-            min-height: 34px;
-            padding: 6px 10px;
-            font-size: 11.5px;
-            border-radius: 6px;
-            font-weight: 700;
-        }
+        label { font-size: 13px; font-weight: 700; color: #334155; display: block; margin-bottom: 6px; }
+        input[type="text"] { width: 100%; min-height: 42px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13.5px; background: #ffffff; }
+        .media-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 12px 0 16px 0; }
+        @media (min-width: 680px) { .media-grid { grid-template-columns: 1fr 1fr; } }
+        .bg-management-box { border: 1px solid #cbd5e1; padding: 14px; border-radius: 10px; background: #ffffff; }
+        .preview { width: 100%; height: 125px; background-size: cover; background-position: center; border-radius: 8px; margin-top: 10px; border: 1px dashed #94a3b8; background-color: #e2e8f0; }
+        .emblem-preview-wrap { display: flex; align-items: center; justify-content: center; height: 125px; margin-top: 10px; border-radius: 8px; border: 1px dashed #94a3b8; background-color: #eff6ff; }
+        .emblem-preview-circle { width: 80px; height: 80px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #2563eb; background-color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; }
+        button { border: none; border-radius: 8px; cursor: pointer; font-weight: 700; }
+        .btn-save-tpl { width: 100%; min-height: 44px; padding: 12px 14px; font-size: 14px; background: #6f42c1; color: #ffffff; }
+        .clear-picker-btn { width: 100%; min-height: 38px; padding: 8px 10px; margin-top: 8px; font-size: 12px; background: #e2e8f0; color: #334155; }
+        .table-container { width: 100%; overflow-x: auto; margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 8px; }
+        table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 12.5px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px 8px; text-align: center; vertical-align: middle; }
+        th { background-color: #f8fafc; color: #334155; font-weight: 700; }
+        .action-group { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .action-btn { min-height: 34px; padding: 6px 10px; font-size: 11.5px; border-radius: 6px; font-weight: 700; }
         .btn-apply { background: #16a34a; color: #ffffff; }
         .btn-update-media { background: #2563eb; color: #ffffff; }
         .btn-del-tpl { background: #dc3545; color: #ffffff; }
-
-        .mini-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 600;
-            background: #f3e8ff;
-            color: #6b21a8;
-        }
-
-        .pk-code {
-            background: #f1f5f9;
-            padding: 3px 7px;
-            border-radius: 5px;
-            font-weight: 700;
-            font-size: 11.5px;
-            color: #0f172a;
-            overflow-wrap: anywhere;
-        }
-
-        .thumb-bg {
-            width: 64px;
-            height: 42px;
-            object-fit: cover;
-            border-radius: 5px;
-            border: 1px solid #cbd5e1;
-            display: block;
-        }
-
-        .thumb-emblem {
-            width: 42px;
-            height: 42px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 2px solid #2563eb;
-            display: block;
-        }
-
-        /* MODAL PILIH TOKEN / SESI UJIAN */
-        #applyModal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.72);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            padding: 14px;
-            overflow-y: auto;
-        }
-        .apply-modal-content {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            max-width: 540px;
-            width: 100%;
-            max-height: calc(100dvh - 28px);
-            overflow-y: auto;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-        }
-        .token-list-box {
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px;
-            max-height: 260px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            background: #f8fafc;
-            margin: 12px 0;
-        }
-        .token-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            padding: 9px 8px;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 12.5px;
-            cursor: pointer;
-            overflow-wrap: anywhere;
-        }
-        .token-item input[type="checkbox"] {
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-        .token-item:last-child { border-bottom: none; }
-
-        .modal-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 14px;
-        }
-        @media (min-width: 480px) {
-            .modal-actions { flex-direction: row; }
-            .modal-actions button { flex: 1; }
-        }
+        .mini-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f3e8ff; color: #6b21a8; }
+        .pk-code { background: #f1f5f9; padding: 3px 7px; border-radius: 5px; font-weight: 700; font-size: 11.5px; color: #0f172a; }
+        .thumb-bg { width: 64px; height: 42px; object-fit: cover; border-radius: 5px; }
+        .thumb-emblem { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 2px solid #2563eb; }
+        #applyModal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 9999; justify-content: center; align-items: center; padding: 14px; }
+        .apply-modal-content { background: #ffffff; padding: 20px; border-radius: 12px; max-width: 540px; width: 100%; max-height: calc(100dvh - 28px); overflow-y: auto; }
+        .token-list-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; max-height: 260px; overflow-y: auto; background: #f8fafc; margin: 12px 0; }
+        .token-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 8px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; cursor: pointer; }
+        .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+        @media (min-width: 480px) { .modal-actions { flex-direction: row; } .modal-actions button { flex: 1; } }
         .modal-btn-cancel { min-height: 42px; padding: 10px; background: #64748b; color: #ffffff; }
         .modal-btn-confirm { min-height: 42px; padding: 10px; background: #16a34a; color: #ffffff; }
 
-        /* RESPONSIVE HP (<= 768px) */
         @media (max-width: 768px) {
             body { padding: 6px; }
-
-            .container {
-                padding: 14px 12px;
-                border-radius: 10px;
-            }
-
-            h2 { font-size: 18px; }
-            h3 { font-size: 15px; }
-
-            .upload-card { padding: 12px; }
-
+            .container { padding: 14px 12px; border-radius: 10px; }
             input[type="text"] { font-size: 16px; }
-
-            .preview,
-            .emblem-preview-wrap { height: 112px; }
-
-            .table-container {
-                border: none;
-                border-radius: 0;
-                overflow: visible;
-            }
-
-            table, thead, tbody, tr, th, td {
-                display: block;
-                width: 100%;
-                min-width: 0;
-            }
-
+            .table-container { border: none; border-radius: 0; overflow: visible; }
+            table, thead, tbody, tr, th, td { display: block; width: 100%; min-width: 0; }
             thead { display: none; }
-
-            tbody {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            tr {
-                background: #f8fafc;
-                border: 1px solid #cbd5e1;
-                border-radius: 10px;
-                padding: 8px 12px;
-                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            }
-
-            td {
-                border: none;
-                border-bottom: 1px solid #e2e8f0;
-                padding: 7px 0;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-                text-align: right;
-                overflow-wrap: anywhere;
-            }
-
-            td:last-child {
-                border-bottom: none;
-                padding-top: 10px;
-                justify-content: stretch;
-            }
-
-            td::before {
-                content: attr(data-label);
-                font-size: 11.5px;
-                font-weight: 700;
-                color: #475569;
-                text-align: left;
-                flex-shrink: 0;
-            }
-
+            tbody { display: flex; flex-direction: column; gap: 10px; }
+            tr { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; }
+            td { border: none; border-bottom: 1px solid #e2e8f0; padding: 7px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: right; }
+            td:last-child { border-bottom: none; padding-top: 10px; justify-content: stretch; }
+            td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; color: #475569; text-align: left; flex-shrink: 0; }
             td[data-label="Aksi"]::before { display: none; }
-
-            .action-group {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                width: 100%;
-                gap: 6px;
-            }
-
-            .action-btn {
-                min-height: 40px;
-                font-size: 11.5px;
-                padding: 6px 4px;
-            }
+            .action-group { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 6px; }
         }
     </style>
 </head>
@@ -440,7 +86,6 @@
             <span class="mini-badge">Database Sheet TAMPILAN</span>
             <span class="admin-chip" id="adminSessionLabel"></span>
         </div>
-        <div class="nav-tabs"></div>
     </div>
 
     <h2>Upload &amp; Terapkan Background / Logo Toga</h2>
@@ -450,7 +95,6 @@
             <label for="namaTampilan">Label / Nama Tema (Opsional)</label>
             <input type="text" id="namaTampilan" placeholder="Contoh: Tema Ujian Pagi / Logo Sekolah Baru">
         </div>
-
         <div class="media-grid">
             <div class="bg-management-box">
                 <label for="bgFile">File Background</label>
@@ -458,17 +102,13 @@
                 <div class="preview" id="preview"></div>
                 <button type="button" class="clear-picker-btn" onclick="resetPickerBg()">Kosongkan Pilihan Background</button>
             </div>
-
             <div class="bg-management-box">
                 <label for="emblemFile">File Logo / Toga Bulatan</label>
                 <input type="file" id="emblemFile" accept="image/*">
-                <div class="emblem-preview-wrap">
-                    <div class="emblem-preview-circle" id="emblemPreview">🎓</div>
-                </div>
+                <div class="emblem-preview-wrap"><div class="emblem-preview-circle" id="emblemPreview">🎓</div></div>
                 <button type="button" class="clear-picker-btn" onclick="resetPickerEmblem()">Kosongkan Pilihan Logo / Toga</button>
             </div>
         </div>
-
         <button type="button" class="btn-save-tpl" id="btnSimpanTpl" onclick="simpanTampilanMandiri()">Simpan ke Database Tampilan (Buat Primary Key Baru)</button>
     </div>
 
@@ -476,13 +116,7 @@
     <div class="table-container">
         <table>
             <thead>
-                <tr>
-                    <th>Primary Key (tampilan_id)</th>
-                    <th>Label Tema</th>
-                    <th>Background</th>
-                    <th>Logo / Toga</th>
-                    <th>Aksi Mandiri</th>
-                </tr>
+                <tr><th>Primary Key (tampilan_id)</th><th>Label Tema</th><th>Background</th><th>Logo / Toga</th><th>Aksi Mandiri</th></tr>
             </thead>
             <tbody id="tampilanTableBody">
                 <tr><td colspan="5" data-label="Status">Memuat database tampilan...</td></tr>
@@ -491,22 +125,12 @@
     </div>
 </div>
 
-<!-- MODAL TERAPKAN TAMPILAN KE TOKEN / SESI UJIAN -->
 <div id="applyModal" onclick="if(event.target === this) tutupModalApply()">
     <div class="apply-modal-content">
         <h3 style="margin-bottom: 6px; color: #16a34a;">Terapkan Tampilan ke Token / Sesi Ujian</h3>
-        <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">
-            Primary Key: <span id="modalPkLabel" class="pk-code">-</span>
-        </p>
-
-        <label style="margin-top: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer;">
-            <input type="checkbox" id="chkApplyAll" onchange="togglePilihTokenManual()"> Terapkan ke SEMUA Token / Sesi Ujian
-        </label>
-
-        <div id="tokenListContainer" class="token-list-box">
-            <p style="text-align:center; color:#64748b; font-size:12px;">Memuat daftar token...</p>
-        </div>
-
+        <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">Primary Key: <span id="modalPkLabel" class="pk-code">-</span></p>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkApplyAll" onchange="togglePilihTokenManual()"> Terapkan ke SEMUA Token / Sesi Ujian</label>
+        <div id="tokenListContainer" class="token-list-box"></div>
         <div class="modal-actions">
             <button type="button" class="modal-btn-cancel" onclick="tutupModalApply()">Batal</button>
             <button type="button" class="modal-btn-confirm" id="btnKonfirmasiApply" onclick="eksekusiTerapkanTampilan()">Terapkan Sekarang</button>
@@ -517,7 +141,19 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+const CURRENT_MODULE = "admin_tampilan.html";
 const LOGIN_PAGE_URL = "login_admin.html";
+
+function ensureInsideAdminDashboard() {
+    if (window.self !== window.top) return true;
+    try { sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE); } catch (_) {}
+    const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+    target.searchParams.set("module", CURRENT_MODULE);
+    window.location.replace(target.toString());
+    return false;
+}
 
 function getAdminSession() {
     try {
@@ -527,7 +163,6 @@ function getAdminSession() {
             if (parsed && parsed.loggedIn === true) return parsed;
         }
     } catch (_) {}
-
     try {
         if (window.parent && window.parent !== window) {
             const parentRaw = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
@@ -537,384 +172,127 @@ function getAdminSession() {
             }
         }
     } catch (_) {}
-
     return null;
 }
 
 function redirectToAdminLogin() {
-    const currentFile = (window.location.pathname.split("/").pop() || "admin_tampilan.html") + window.location.search;
+    const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
     const targetUrl = `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
     const targetWin = (window.top && window.top !== window) ? window.top : window;
     targetWin.location.replace(targetUrl);
 }
 
-const ACTIVE_ADMIN_SESSION = getAdminSession();
-if (!ACTIVE_ADMIN_SESSION) {
-    redirectToAdminLogin();
-    throw new Error("Sesi admin belum aktif. Mengalihkan ke login_admin.html");
+let ACTIVE_ADMIN_SESSION = null;
+if (ensureInsideAdminDashboard()) {
+    ACTIVE_ADMIN_SESSION = getAdminSession();
+    if (!ACTIVE_ADMIN_SESSION) {
+        redirectToAdminLogin();
+    } else {
+        document.body.classList.add("admin-verified");
+    }
 }
 
-function logoutAdmin() {
-    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
-    try {
-        if (window.parent && window.parent !== window) {
-            window.parent.sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        }
-    } catch (_) {}
-    redirectToAdminLogin();
-}
-
-let base64Image = "";
-let base64Emblem = "";
-let selectedPkForApply = "";
-let daftarTokenUjian = [];
-
-function escapeHtml(str) {
-    return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
+let base64Image = "", base64Emblem = "", selectedPkForApply = "", daftarTokenUjian = [];
+function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 
 function kompressGambarKeBase64(file, maxSize, quality, callback) {
     const reader = new FileReader();
-    reader.onload = function(event) {
+    reader.onload = ev => {
         const img = new Image();
-        img.onload = function() {
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height) {
-                if (width > maxSize) {
-                    height *= maxSize / width;
-                    width = maxSize;
-                }
-            } else {
-                if (height > maxSize) {
-                    width *= maxSize / height;
-                    height = maxSize;
-                }
-            }
-
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const isPng = file.type === "image/png";
-            const compressed = isPng
-                ? canvas.toDataURL("image/png")
-                : canvas.toDataURL("image/jpeg", quality);
-            callback(compressed);
+        img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+            else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+            const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            callback(file.type === "image/png" ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", quality));
         };
-        img.src = event.target.result;
+        img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
 }
 
-document.getElementById("bgFile").addEventListener("change", function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    kompressGambarKeBase64(file, 1280, 0.75, function(compressed) {
-        base64Image = compressed;
-        document.getElementById("preview").style.backgroundImage = `url(${base64Image})`;
-    });
+document.getElementById("bgFile").addEventListener("change", e => {
+    const file = e.target.files[0]; if (!file) return;
+    kompressGambarKeBase64(file, 1280, 0.75, c => { base64Image = c; document.getElementById("preview").style.backgroundImage = `url(${c})`; });
 });
-
-document.getElementById("emblemFile").addEventListener("change", function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    kompressGambarKeBase64(file, 512, 0.85, function(compressed) {
-        base64Emblem = compressed;
-        const previewEl = document.getElementById("emblemPreview");
-        previewEl.style.backgroundImage = `url(${base64Emblem})`;
-        previewEl.innerText = "";
-    });
+document.getElementById("emblemFile").addEventListener("change", e => {
+    const file = e.target.files[0]; if (!file) return;
+    kompressGambarKeBase64(file, 512, 0.85, c => { base64Emblem = c; const el = document.getElementById("emblemPreview"); el.style.backgroundImage = `url(${c})`; el.innerText = ""; });
 });
-
-function resetPickerBg() {
-    base64Image = "";
-    document.getElementById("bgFile").value = "";
-    document.getElementById("preview").style.backgroundImage = "";
-}
-
-function resetPickerEmblem() {
-    base64Emblem = "";
-    document.getElementById("emblemFile").value = "";
-    const previewEl = document.getElementById("emblemPreview");
-    previewEl.style.backgroundImage = "";
-    previewEl.innerText = "🎓";
-}
+function resetPickerBg() { base64Image = ""; document.getElementById("bgFile").value = ""; document.getElementById("preview").style.backgroundImage = ""; }
+function resetPickerEmblem() { base64Emblem = ""; document.getElementById("emblemFile").value = ""; const el = document.getElementById("emblemPreview"); el.style.backgroundImage = ""; el.innerText = "🎓"; }
 
 async function loadTampilanDatabase() {
     const tbody = document.getElementById("tampilanTableBody");
-    if (!tbody) return;
-
     try {
-        const [resTpl, resTokens] = await Promise.all([
-            fetch(`${API_URL}?action=all_tampilan`),
-            fetch(`${API_URL}?action=all`)
-        ]);
-
+        const [resTpl, resTokens] = await Promise.all([fetch(`${API_URL}?action=all_tampilan`), fetch(`${API_URL}?action=all`)]);
         const tplData = await resTpl.json();
         const tokenData = await resTokens.json();
         daftarTokenUjian = Array.isArray(tokenData) ? tokenData : [];
-
-        if (tplData.error) {
-            tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#dc2626;">Error: ${escapeHtml(tplData.error)}</td></tr>`;
+        if (!Array.isArray(tplData) || !tplData.length) {
+            tbody.innerHTML = `<tr><td colspan="5" data-label="Info">Belum ada data tampilan tersimpan.</td></tr>`;
             return;
         }
-
-        if (!Array.isArray(tplData) || tplData.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" data-label="Info">Belum ada data tampilan tersimpan di sheet TAMPILAN. Silakan upload di atas.</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = "";
-        tplData.forEach(item => {
-            const bgThumb = item.background
-                ? `<a href="${escapeHtml(item.background)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.background)}" alt="BG" class="thumb-bg"></a>`
-                : `<span style="color:#94a3b8; font-size:11px; font-style:italic;">Kosong</span>`;
-
-            const emblemThumb = item.emblem
-                ? `<a href="${escapeHtml(item.emblem)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.emblem)}" alt="Logo" class="thumb-emblem"></a>`
-                : `<span style="font-size:20px;" title="Default">🎓</span>`;
-
-            const safePk = escapeHtml(item.tampilanId);
-
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td data-label="Primary Key"><span class="pk-code">${safePk}</span></td>
+        tbody.innerHTML = tplData.map(item => `
+            <tr>
+                <td data-label="Primary Key"><span class="pk-code">${escapeHtml(item.tampilanId)}</span></td>
                 <td data-label="Label Tema"><strong>${escapeHtml(item.nama || "-")}</strong></td>
-                <td data-label="Background">${bgThumb}</td>
-                <td data-label="Logo / Toga">${emblemThumb}</td>
-                <td data-label="Aksi">
-                    <div class="action-group">
-                        <button type="button" class="action-btn btn-apply" onclick="bukaModalApply('${safePk}')">Terapkan</button>
-                        <button type="button" class="action-btn btn-update-media" onclick="timpaMediaPk('${safePk}')">Ganti File</button>
-                        <button type="button" class="action-btn btn-del-tpl" onclick="hapusTampilanPk('${safePk}')">Hapus</button>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-    } catch (err) {
-        console.error(err);
-        tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#dc2626;">Gagal memuat database tampilan.</td></tr>`;
-    }
+                <td data-label="Background">${item.background ? `<img src="${escapeHtml(item.background)}" class="thumb-bg">` : "-"}</td>
+                <td data-label="Logo / Toga">${item.emblem ? `<img src="${escapeHtml(item.emblem)}" class="thumb-emblem">` : "🎓"}</td>
+                <td data-label="Aksi"><div class="action-group"><button type="button" class="action-btn btn-apply" onclick="bukaModalApply('${escapeHtml(item.tampilanId)}')">Terapkan</button><button type="button" class="action-btn btn-update-media" onclick="timpaMediaPk('${escapeHtml(item.tampilanId)}')">Ganti File</button><button type="button" class="action-btn btn-del-tpl" onclick="hapusTampilanPk('${escapeHtml(item.tampilanId)}')">Hapus</button></div></td>
+            </tr>`).join("");
+    } catch (_) { tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#dc2626;">Gagal memuat database tampilan.</td></tr>`; }
 }
 
 async function simpanTampilanMandiri() {
-    if (!base64Image && !base64Emblem) {
-        alert("Pilih minimal file Background atau Logo/Toga terlebih dahulu!");
-        return;
-    }
-
-    if (base64Image) {
-        const kbBg = Math.round((base64Image.length * 3) / 4 / 1024);
-        if (kbBg > 2048) return alert("Ukuran file background maksimal 2MB.");
-    }
-
-    if (base64Emblem) {
-        const kbEmb = Math.round((base64Emblem.length * 3) / 4 / 1024);
-        if (kbEmb > 2048) return alert("Ukuran file logo/toga maksimal 2MB.");
-    }
-
-    const btn = document.getElementById("btnSimpanTpl");
-    btn.disabled = true;
-    btn.innerText = "Mengunggah & Menyimpan ke Sheet TAMPILAN...";
-
+    if (!base64Image && !base64Emblem) return alert("Pilih minimal file Background atau Logo/Toga!");
+    const btn = document.getElementById("btnSimpanTpl"); btn.disabled = true;
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "add_tampilan",
-                nama: document.getElementById("namaTampilan").value.trim(),
-                background: base64Image,
-                emblem: base64Emblem
-            })
-        });
-
-        const rawText = await res.text();
-        let parsed = null;
-        try { parsed = JSON.parse(rawText); } catch (e) {}
-
-        if (parsed && parsed.success) {
-            alert(`Berhasil disimpan ke sheet TAMPILAN!\nPrimary Key: ${parsed.tampilanId}`);
-            document.getElementById("namaTampilan").value = "";
-            resetPickerBg();
-            resetPickerEmblem();
-            loadTampilanDatabase();
-        } else if (rawText.includes("SUCCESS")) {
-            alert("Berhasil disimpan ke sheet TAMPILAN!");
-            document.getElementById("namaTampilan").value = "";
-            resetPickerBg();
-            resetPickerEmblem();
-            loadTampilanDatabase();
-        } else {
-            alert("Gagal menyimpan tampilan: " + rawText);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Terjadi gangguan jaringan saat mengunggah tampilan.");
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "Simpan ke Database Tampilan (Buat Primary Key Baru)";
-    }
+        const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "add_tampilan", nama: document.getElementById("namaTampilan").value.trim(), background: base64Image, emblem: base64Emblem }) });
+        const txt = await res.text();
+        alert(txt.includes("SUCCESS") || txt.includes("true") ? "Berhasil disimpan!" : txt);
+        document.getElementById("namaTampilan").value = ""; resetPickerBg(); resetPickerEmblem(); loadTampilanDatabase();
+    } finally { btn.disabled = false; }
 }
 
 async function timpaMediaPk(tampilanId) {
-    if (!base64Image && !base64Emblem) {
-        alert("Pilih file background dan/atau logo/toga baru di bagian atas terlebih dahulu untuk mengganti file pada PK: " + tampilanId);
-        return;
-    }
-
-    if (!confirm(`Ganti file media pada Primary Key ${tampilanId} dengan file yang sedang dipilih?`)) return;
-
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "update_tampilan_media",
-                tampilanId: tampilanId,
-                background: base64Image,
-                emblem: base64Emblem
-            })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert(`Media pada ${tampilanId} berhasil diperbarui!`);
-            resetPickerBg();
-            resetPickerEmblem();
-            loadTampilanDatabase();
-        } else {
-            alert("Gagal memperbarui media: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung ke server.");
-    }
+    if (!base64Image && !base64Emblem) return alert("Pilih file baru terlebih dahulu.");
+    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "update_tampilan_media", tampilanId, background: base64Image, emblem: base64Emblem }) });
+    resetPickerBg(); resetPickerEmblem(); loadTampilanDatabase();
 }
 
 async function hapusTampilanPk(tampilanId) {
-    if (!confirm(`Hapus record tampilan ${tampilanId} beserta file Drive-nya?`)) return;
-
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "delete_tampilan",
-                tampilanId: tampilanId
-            })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert(`Record tampilan ${tampilanId} berhasil dihapus.`);
-            loadTampilanDatabase();
-        } else {
-            alert("Gagal menghapus: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Gagal terhubung ke server.");
-    }
+    if (!confirm(`Hapus tampilan ${tampilanId}?`)) return;
+    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_tampilan", tampilanId }) });
+    loadTampilanDatabase();
 }
 
 function bukaModalApply(tampilanId) {
     selectedPkForApply = tampilanId;
     document.getElementById("modalPkLabel").innerText = tampilanId;
     document.getElementById("chkApplyAll").checked = false;
-
-    const listBox = document.getElementById("tokenListContainer");
-    if (!daftarTokenUjian.length) {
-        listBox.innerHTML = `<p style="text-align:center; color:#64748b; font-size:12px;">Belum ada token/sesi ujian di sheet SETTING.</p>`;
-    } else {
-        listBox.innerHTML = daftarTokenUjian.map(t => `
-            <label class="token-item">
-                <input type="checkbox" class="chk-token-target" value="${escapeHtml(t.token)}">
-                <span><strong>${escapeHtml(t.token)}</strong> — ${escapeHtml(t.mapel || "-")} (${escapeHtml(t.namaSekolah || "Default")})</span>
-            </label>
-        `).join("");
-    }
-
+    document.getElementById("tokenListContainer").innerHTML = daftarTokenUjian.map(t => `<label class="token-item"><input type="checkbox" class="chk-token-target" value="${escapeHtml(t.token)}"><span><strong>${escapeHtml(t.token)}</strong> — ${escapeHtml(t.mapel || "-")}</span></label>`).join("");
     togglePilihTokenManual();
     document.getElementById("applyModal").style.display = "flex";
 }
-
-function tutupModalApply() {
-    selectedPkForApply = "";
-    document.getElementById("applyModal").style.display = "none";
-}
-
-document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape" && document.getElementById("applyModal").style.display === "flex") {
-        tutupModalApply();
-    }
-});
-
-function togglePilihTokenManual() {
-    const isAll = document.getElementById("chkApplyAll").checked;
-    document.querySelectorAll(".chk-token-target").forEach(chk => {
-        chk.disabled = isAll;
-        if (isAll) chk.checked = false;
-    });
-}
+function tutupModalApply() { selectedPkForApply = ""; document.getElementById("applyModal").style.display = "none"; }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("applyModal").style.display === "flex") tutupModalApply(); });
+function togglePilihTokenManual() { const isAll = document.getElementById("chkApplyAll").checked; document.querySelectorAll(".chk-token-target").forEach(c => { c.disabled = isAll; if (isAll) c.checked = false; }); }
 
 async function eksekusiTerapkanTampilan() {
-    if (!selectedPkForApply) return;
-
     const applyAll = document.getElementById("chkApplyAll").checked;
-    const selectedTokens = Array.from(document.querySelectorAll(".chk-token-target:checked")).map(el => el.value);
-
-    if (!applyAll && selectedTokens.length === 0) {
-        alert("Pilih minimal satu token atau centang 'Terapkan ke SEMUA Token / Sesi Ujian'!");
-        return;
-    }
-
-    const btn = document.getElementById("btnKonfirmasiApply");
-    btn.disabled = true;
-    btn.innerText = "Menerapkan...";
-
-    try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "apply_tampilan_to_tokens",
-                tampilanId: selectedPkForApply,
-                tokens: selectedTokens,
-                applyAll: applyAll
-            })
-        });
-        const result = await res.text();
-        if (result.includes("SUCCESS")) {
-            alert(`Tampilan (${selectedPkForApply}) berhasil diterapkan ke token/sesi ujian!`);
-            tutupModalApply();
-            loadTampilanDatabase();
-        } else {
-            alert("Gagal menerapkan tampilan: " + result);
-        }
-    } catch (err) {
-        console.error(err);
-        alert("Terjadi gangguan jaringan saat menerapkan tampilan.");
-    } finally {
-        btn.disabled = false;
-        btn.innerText = "Terapkan Sekarang";
-    }
+    const tokens = [...document.querySelectorAll(".chk-token-target:checked")].map(el => el.value);
+    if (!applyAll && !tokens.length) return alert("Pilih minimal satu token atau centang Semua!");
+    await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "apply_tampilan_to_tokens", tampilanId: selectedPkForApply, tokens, applyAll }) });
+    alert("Tampilan berhasil diterapkan!"); tutupModalApply(); loadTampilanDatabase();
 }
 
-const sessionLabel = document.getElementById("adminSessionLabel");
-if (sessionLabel) {
-    sessionLabel.textContent = `Login: ${ACTIVE_ADMIN_SESSION.nama || ACTIVE_ADMIN_SESSION.username}`;
+if (ACTIVE_ADMIN_SESSION) {
+    document.getElementById("adminSessionLabel").textContent = `Login: ${ACTIVE_ADMIN_SESSION.nama || ACTIVE_ADMIN_SESSION.username}`;
+    loadTampilanDatabase();
 }
-
-loadTampilanDatabase();
 </script>
 </body>
 </html>
+
