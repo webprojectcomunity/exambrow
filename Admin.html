@@ -29,7 +29,7 @@
             padding: 22px;
             border-radius: 12px;
             width: 100%;
-            max-width: 1120px;
+            max-width: 1180px;
             margin: 0 auto;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
@@ -141,7 +141,7 @@
 
         table {
             width: 100%;
-            min-width: 860px;
+            min-width: 980px;
             border-collapse: collapse;
             font-size: 12.5px;
         }
@@ -188,6 +188,17 @@
             font-weight: 600;
             background: #eef2ff;
             color: #3730a3;
+        }
+
+        .guru-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
         .pk-tag {
@@ -331,7 +342,7 @@
         </div>
     </div>
 
-    <h3>Daftar Konfigurasi Ujian </h3>
+    <h3>Daftar Konfigurasi Ujian</h3>
     <div class="table-container">
         <table>
             <thead>
@@ -339,6 +350,7 @@
                     <th>No</th>
                     <th>Nama Sekolah</th>
                     <th>Mata Pelajaran</th>
+                    <th>Guru Terafiliasi</th>
                     <th>Durasi</th>
                     <th>Token Ujian</th>
                     <th>Link Google Form</th>
@@ -347,7 +359,7 @@
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr><td colspan="8" data-label="Status">Memuat data dari sheet SETTING...</td></tr>
+                <tr><td colspan="9" data-label="Status">Memuat data dari sheet SETTING...</td></tr>
             </tbody>
         </table>
     </div>
@@ -435,6 +447,76 @@ function escapeHtml(str) {
 function encodeB64(val) { return btoa(encodeURIComponent(val || "")); }
 function decodeB64(b64) { return b64 ? decodeURIComponent(atob(b64)) : ""; }
 
+function normKey(val) {
+    return String(val || "").trim().replace(/\s+/g, "").toLowerCase();
+}
+
+function normLabel(val) {
+    return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+async function muatMapGuruTerafiliasi() {
+    const byToken = new Map();
+    const byMapel = new Map();
+    const guruLookup = new Map();
+
+    try {
+        const resAkun = await fetch(`${API_URL}?action=all_guru_akun&_t=${Date.now()}`);
+        const akunList = await resAkun.json();
+        if (Array.isArray(akunList)) {
+            akunList.forEach(a => {
+                const nama = String(a.namaGuru || a.username || a.email || "").trim();
+                if (!nama) return;
+                [a.guruId, a.username, a.email, a.namaGuru].forEach(k => {
+                    const nk = normKey(k);
+                    if (nk && !guruLookup.has(nk)) guruLookup.set(nk, nama);
+                });
+            });
+        }
+    } catch (_) {}
+
+    try {
+        const resMapel = await fetch(`${API_URL}?action=guru_mapel_list&_t=${Date.now()}`);
+        const mapelList = await resMapel.json();
+        if (Array.isArray(mapelList)) {
+            mapelList.forEach(m => {
+                const rawGuru = String(m.guruPemilik || m.guru || m.namaGuru || m.guruId || "").trim();
+                const namaGuru = guruLookup.get(normKey(rawGuru)) || rawGuru;
+                if (!namaGuru) return;
+
+                const tokKey = normKey(m.token);
+                if (tokKey && !byToken.has(tokKey)) {
+                    byToken.set(tokKey, namaGuru);
+                }
+
+                const mapelKey = normLabel(m.mapel);
+                if (mapelKey && !byMapel.has(mapelKey)) {
+                    byMapel.set(mapelKey, namaGuru);
+                }
+            });
+        }
+    } catch (_) {}
+
+    return { byToken, byMapel };
+}
+
+function resolveGuruTerafiliasi(item, maps) {
+    const direct = String(item.namaGuru || item.guruPemilik || item.guru || "").trim();
+    if (direct) return direct;
+
+    const tokKey = normKey(item.token);
+    if (tokKey && maps.byToken.has(tokKey)) {
+        return maps.byToken.get(tokKey);
+    }
+
+    const mapelKey = normLabel(item.mapel);
+    if (mapelKey && maps.byMapel.has(mapelKey)) {
+        return maps.byMapel.get(mapelKey);
+    }
+
+    return "-";
+}
+
 function buildStudentBarcodeUrl(token, formLink) {
     const baseUrl = new URL(STUDENT_QR_PAGE, window.location.href);
     baseUrl.searchParams.set("token", String(token || "").trim());
@@ -509,17 +591,23 @@ async function loadData() {
     if (!isAdminLoggedIn()) return;
     const tableBody = document.getElementById("tableBody");
     try {
-        const res = await fetch(`${API_URL}?action=all&_t=${Date.now()}`);
+        const [res, guruMaps] = await Promise.all([
+            fetch(`${API_URL}?action=all&_t=${Date.now()}`),
+            muatMapGuruTerafiliasi()
+        ]);
         const data = await res.json();
         if (!Array.isArray(data) || data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="8" data-label="Info">Belum ada data ujian di sheet SETTING.</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="9" data-label="Info">Belum ada data ujian di sheet SETTING.</td></tr>`;
             return;
         }
-        tableBody.innerHTML = data.map((item, idx) => `
+        tableBody.innerHTML = data.map((item, idx) => {
+            const guruNama = resolveGuruTerafiliasi(item, guruMaps);
+            return `
             <tr>
                 <td data-label="No">${idx + 1}</td>
                 <td data-label="Nama Sekolah">${item.namaSekolah ? `<strong>${escapeHtml(item.namaSekolah)}</strong>` : "Default"}</td>
                 <td data-label="Mata Pelajaran"><strong>${escapeHtml(item.mapel)}</strong></td>
+                <td data-label="Guru Terafiliasi">${guruNama !== "-" ? `<span class="guru-tag">${escapeHtml(guruNama)}</span>` : "-"}</td>
                 <td data-label="Durasi">${escapeHtml(item.durasi)} Menit</td>
                 <td data-label="Token Ujian"><code>${escapeHtml(item.token)}</code></td>
                 <td data-label="Link Form" class="form-url-text">${escapeHtml(item.formLink)}</td>
@@ -531,9 +619,10 @@ async function loadData() {
                         <button type="button" class="action-btn delete" onclick="hapusBarisTotal(${item.row},${idx + 1})">Hapus</button>
                     </div>
                 </td>
-            </tr>`).join("");
+            </tr>`;
+        }).join("");
     } catch (err) {
-        tableBody.innerHTML = `<tr><td colspan="8" data-label="Error" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="9" data-label="Error" style="color:#dc2626;">Gagal memuat data dari server.</td></tr>`;
     }
 }
 
@@ -576,7 +665,7 @@ async function hapusBarisTotal(row, nomorUrut) {
 }
 
 function resetForm() {
-    ["namaSekolah", "formLink", "token", "mapel", "durasi"].forEach(id => document.getElementById(id).value = "");
+    ["namaSekolah", "formLink", "token", "mapel", "durasi"].forEach(id => document.getElementById("id" in document ? id : id).value = "");
     const btn = document.getElementById("btnSimpan");
     btn.innerText = "Simpan Data Ujian"; btn.style.background = "#007bff"; btn.style.color = "#ffffff";
     document.getElementById("btnBatal").style.display = "none";
