@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -474,6 +472,9 @@
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
         const ADMIN_SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+        const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
+        const DASHBOARD_SHELL_URL = "dshboard_admin.html";
+        const CURRENT_MODULE = "siswa.html";
         const LOGIN_PAGE_URL = "login_admin.html";
 
         let databaseSiswa = [];
@@ -540,14 +541,39 @@
             return false;
         }
 
+        function ensureAdminInsideDashboard() {
+            if (window.self !== window.top) return true;
+
+            const params = new URLSearchParams(window.location.search);
+            const roleParam = (params.get("role") || "").toLowerCase().trim();
+            const tokenParam = normalizeToken(params.get("token") || "");
+            const adminActive = hasActiveAdminSession();
+
+            if (roleParam === "admin" || (adminActive && !tokenParam)) {
+                try {
+                    sessionStorage.setItem(LAST_MODULE_KEY, CURRENT_MODULE);
+                } catch (_) {}
+
+                const target = new URL(DASHBOARD_SHELL_URL, window.location.href);
+                target.searchParams.set("module", CURRENT_MODULE);
+                target.searchParams.set("role", "admin");
+                window.location.replace(target.toString());
+                return false;
+            }
+
+            return true;
+        }
+
         function redirectToAdminLogin() {
-            const currentFile = (window.location.pathname.split("/").pop() || "siswa.html") + window.location.search;
+            const currentFile = (window.location.pathname.split("/").pop() || CURRENT_MODULE) + window.location.search;
             const targetUrl = `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
             const targetWin = (window.top && window.top !== window) ? window.top : window;
             targetWin.location.replace(targetUrl);
         }
 
         function resolveGuruToken() {
+            if (!ensureAdminInsideDashboard()) return false;
+
             const params = new URLSearchParams(window.location.search);
             const roleParam = (params.get("role") || "").toLowerCase().trim();
             const tokenParam = normalizeToken(params.get("token") || "");
