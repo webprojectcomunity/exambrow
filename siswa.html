@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -516,6 +518,7 @@
 
         function hasActiveGuruSession(tokenParam) {
             if (normalizeToken(tokenParam)) return true;
+
             try {
                 const rawSession = sessionStorage.getItem("GURU_SESSION");
                 if (rawSession) {
@@ -523,6 +526,17 @@
                     if (sess && normalizeToken(sess.token || "")) return true;
                 }
             } catch (_) {}
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentRaw = window.parent.sessionStorage.getItem("GURU_SESSION");
+                    if (parentRaw) {
+                        const parentSess = JSON.parse(parentRaw);
+                        if (parentSess && normalizeToken(parentSess.token || "")) return true;
+                    }
+                }
+            } catch (_) {}
+
             return false;
         }
 
@@ -573,6 +587,17 @@
                     if (rawSession) {
                         const sess = JSON.parse(rawSession);
                         token = normalizeToken(sess.token || "");
+                    }
+                } catch (_) {}
+            }
+            if (!token) {
+                try {
+                    if (window.parent && window.parent !== window) {
+                        const parentRaw = window.parent.sessionStorage.getItem("GURU_SESSION");
+                        if (parentRaw) {
+                            const parentSess = JSON.parse(parentRaw);
+                            token = normalizeToken(parentSess.token || "");
+                        }
                     }
                 } catch (_) {}
             }
