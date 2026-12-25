@@ -136,6 +136,33 @@
         }
         .eye-btn:hover { background: #e2e8f0; }
 
+        .otp-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+        .otp-row input {
+            flex: 1;
+            min-width: 0;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+        }
+        .otp-btn {
+            white-space: nowrap;
+            min-height: 44px;
+            padding: 0 14px;
+            border-radius: 9px;
+            border: 1px solid #0f766e;
+            background: #f0fdfa;
+            color: #0f766e;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+        .otp-btn:hover:not(:disabled) { background: #ccfbf1; }
+        .otp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
         .security-box {
             background: #fffbeb;
             border: 1px solid #fde68a;
@@ -245,20 +272,29 @@
 
         <div class="form-group">
             <label for="regUser">Username / Email Login</label>
-            <input type="text" id="regUser" placeholder="Contoh: admin@sekolah.sch.id" required>
+            <input type="text" id="regUser" placeholder="Contoh: admin@sekolah.sch.id" required autocomplete="email">
         </div>
 
         <div class="form-group">
             <label for="regPass">Password Baru (Minimal 4 Karakter)</label>
             <div class="pass-wrapper">
-                <input type="password" id="regPass" placeholder="Buat password admin" required>
+                <input type="password" id="regPass" placeholder="Buat password admin" required autocomplete="new-password">
                 <button type="button" class="eye-btn" onclick="togglePass('regPass')" title="Lihat Password">👁️</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="regOtp">Kode OTP Email (6 Digit)</label>
+            <div class="otp-row">
+                <input type="text" id="regOtp" placeholder="123456" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required>
+                <button type="button" id="btnSendOtp" class="otp-btn" onclick="handleRequestOtp()">Kirim OTP</button>
             </div>
         </div>
 
         <div class="security-box">
             <label for="regSecurityToken">Kode Undangan / Token Registrasi Admin</label>
             <input type="password" id="regSecurityToken" placeholder="Masukkan kode undangan atau token resmi" required>
+            <div class="security-hint">Diverifikasi langsung di server Apps Script bersama kode OTP email.</div>
         </div>
 
         <button type="submit" class="submit-btn register" id="btnRegSubmit">Daftarkan Akun Admin</button>
@@ -269,7 +305,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
-const DASHBOARD_FILE = "dshboard_admin.html";
+const DASHBOARD_FILE = "dshboard_admin_2.html";
 const ALLOWED_MODULES = [
     "halaman_utama_admin.html",
     "Admin.html",
@@ -279,6 +315,8 @@ const ALLOWED_MODULES = [
     "import_siswa.html",
     "pengaturan_admin.html"
 ];
+
+let otpCooldownTimer = null;
 
 function applyRedirectModulePreference() {
     const params = new URLSearchParams(window.location.search);
@@ -350,6 +388,69 @@ function hideAlert() {
     box.style.display = "none";
 }
 
+function startOtpCooldown(seconds = 60) {
+    const btn = document.getElementById("btnSendOtp");
+    clearInterval(otpCooldownTimer);
+    let sisa = Math.max(1, Number(seconds) || 60);
+    btn.disabled = true;
+    btn.textContent = `${sisa}s`;
+
+    otpCooldownTimer = setInterval(() => {
+        sisa -= 1;
+        if (sisa <= 0) {
+            clearInterval(otpCooldownTimer);
+            btn.disabled = false;
+            btn.textContent = "Kirim OTP";
+        } else {
+            btn.textContent = `${sisa}s`;
+        }
+    }, 1000);
+}
+
+async function handleRequestOtp() {
+    hideAlert();
+    const email = document.getElementById("regUser").value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAlert("Masukkan alamat email yang valid pada kolom Username / Email Login terlebih dahulu.", "error");
+        document.getElementById("regUser").focus();
+        return;
+    }
+
+    const btn = document.getElementById("btnSendOtp");
+    btn.disabled = true;
+    btn.textContent = "Mengirim...";
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "admin_request_otp",
+                email: email
+            })
+        });
+
+        const rawText = (await res.text()).trim();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (_) {}
+
+        if (!data || data.success !== true) {
+            showAlert((data && data.message) || rawText || "Gagal mengirim OTP.", "error");
+            btn.disabled = false;
+            btn.textContent = "Kirim OTP";
+            return;
+        }
+
+        showAlert(data.message || "Kode OTP telah dikirim. Periksa inbox atau folder spam Anda.", "success");
+        document.getElementById("regOtp").focus();
+        startOtpCooldown(60);
+    } catch (err) {
+        showAlert("Gagal menghubungi server untuk mengirim OTP.", "error");
+        btn.disabled = false;
+        btn.textContent = "Kirim OTP";
+    }
+}
+
 function startAdminSession(nama, username) {
     const sessionData = {
         loggedIn: true,
@@ -373,15 +474,22 @@ async function handleAdminRegister(e) {
     const nama = document.getElementById("regNama").value.trim();
     const username = document.getElementById("regUser").value.trim();
     const password = document.getElementById("regPass").value;
+    const otp = document.getElementById("regOtp").value.trim();
     const tokenInput = document.getElementById("regSecurityToken").value.trim();
 
-    if (!nama || !username || !password || !tokenInput) {
-        showAlert("Semua kolom termasuk Token / Kode Undangan wajib diisi!", "error");
+    if (!nama || !username || !password || !otp || !tokenInput) {
+        showAlert("Nama, Email, Password, Kode OTP, dan Token Keamanan wajib diisi!", "error");
         return;
     }
 
     if (password.length < 4) {
         showAlert("Password minimal 4 karakter!", "error");
+        return;
+    }
+
+    if (!/^\d{6}$/.test(otp)) {
+        showAlert("Kode OTP harus terdiri dari 6 digit angka.", "error");
+        document.getElementById("regOtp").focus();
         return;
     }
 
@@ -398,6 +506,7 @@ async function handleAdminRegister(e) {
                 nama: nama,
                 username: username,
                 password: password,
+                otp: otp,
                 securityToken: tokenInput
             })
         });
@@ -409,16 +518,19 @@ async function handleAdminRegister(e) {
         if (parsed && parsed.success === false) {
             showAlert(parsed.message || "Registrasi admin ditolak server.", "error");
             document.getElementById("regSecurityToken").value = "";
-            document.getElementById("regSecurityToken").focus();
             return;
         }
 
         if (rawText.startsWith("ERROR:")) {
             showAlert(rawText.replace("ERROR:", "").trim(), "error");
             document.getElementById("regSecurityToken").value = "";
-            document.getElementById("regSecurityToken").focus();
             return;
         }
+
+        clearInterval(otpCooldownTimer);
+        const btnOtp = document.getElementById("btnSendOtp");
+        btnOtp.disabled = false;
+        btnOtp.textContent = "Kirim OTP";
 
         showAlert("Registrasi admin berhasil! Silakan login menggunakan akun baru Anda.", "success");
         document.getElementById("formRegister").reset();
