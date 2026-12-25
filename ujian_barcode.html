@@ -33,6 +33,7 @@ body {
     padding: 20px;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
     color: var(--text-main);
     position: relative;
 }
@@ -162,6 +163,8 @@ input[type="text"] {
     font-size: 14px;
     color: var(--text-main);
     background: #ffffff;
+    user-select: text;
+    -webkit-user-select: text;
 }
 input[type="text"]:focus {
     outline: none;
@@ -424,6 +427,7 @@ let pelanggaranTerakhirTimestamp = 0;
 let masaJedaFullscreenSampai = 0;
 let lookupDebounceTimer = null;
 let lastLookedUpNis = "";
+let devToolsTerdeteksiSebelumnya = false;
 
 let lebarPenuhAwal = 0;
 let tinggiPenuhAwal = 0;
@@ -524,7 +528,6 @@ async function lookupSiswaByNis(nisValue, force = false) {
             return;
         }
 
-        // Fallback ke riwayat all_siswa jika NIS belum ada di DATA_SISWA
         const riwayatUrl = BARCODE_TOKEN_NORM
             ? `${API_URL}?action=all_siswa&token=${encodeURIComponent(BARCODE_TOKEN_NORM)}&_t=${Date.now()}`
             : `${API_URL}?action=all_siswa&_t=${Date.now()}`;
@@ -601,6 +604,25 @@ function kirimLogPelanggaran(catatanTeks, sisaTeks) {
     formData.append("sisa_waktu", sisaTeks);
 
     fetch(API_URL, { method: "POST", body: formData }).catch(() => {});
+}
+
+function cekDevToolsTerbuka() {
+    if (!ujianBerjalan) return false;
+    const selisihLebar = (window.outerWidth || 0) - (window.innerWidth || 0);
+    const selisihTinggi = (window.outerHeight || 0) - (window.innerHeight || 0);
+    const dockedTerbuka = selisihLebar > 180 || selisihTinggi > 180;
+
+    let timingTerbuka = false;
+    const mulai = performance.now();
+    // Pemeriksaan ringan untuk mendeteksi pause/breakpoint saat DevTools aktif
+    const t0 = Date.now();
+    for (let i = 0; i < 1000; i++) {}
+    const elapsed = performance.now() - mulai;
+    if (elapsed > 120 && Date.now() - t0 < 200) {
+        timingTerbuka = true;
+    }
+
+    return dockedTerbuka || timingTerbuka;
 }
 
 window.addEventListener("DOMContentLoaded", function () {
@@ -795,6 +817,16 @@ function mulaiPengawasanKeamanan() {
             return;
         }
 
+        const devToolsTerbuka = cekDevToolsTerbuka();
+        if (devToolsTerbuka && !devToolsTerdeteksiSebelumnya) {
+            devToolsTerdeteksiSebelumnya = true;
+            catatPelanggaran("Terdeteksi membuka Developer Tools / Inspect Element saat ujian berlangsung!");
+            return;
+        }
+        if (!devToolsTerbuka) {
+            devToolsTerdeteksiSebelumnya = false;
+        }
+
         if (cekSedangSplitScreen()) {
             catatPelanggaran("Terdeteksi pembagian layar (Split Screen) atau pengecilan ukuran layar!");
             return;
@@ -834,6 +866,7 @@ function mulaiUjianResmi() {
     hitungAmbangLayar(lebarPenuhAwal, tinggiPenuhAwal);
 
     batasPelanggaran = 3;
+    devToolsTerdeteksiSebelumnya = false;
     sedangMenampilkanModalPelanggaran = false;
     sedangMemulihkanFullscreen = false;
     pelanggaranTerakhirTimestamp = 0;
@@ -931,7 +964,7 @@ function catatPelanggaran(alasan) {
     } else {
         ujianBerjalan = false;
         sedangMenampilkanModalPelanggaran = false;
-        kirimBlokir("Diblokir: Kecurangan Layar Ganda / Split-Screen / Kehilangan Fokus Berulang", sisaTeks);
+        kirimBlokir("Diblokir: Kecurangan Layar Ganda / Split-Screen / DevTools / Kehilangan Fokus Berulang", sisaTeks);
     }
 }
 
@@ -991,16 +1024,52 @@ function konfirmasiSelesai() {
     kirimBlokir("Telah menyelesaikan ujian", "00:00:00");
 }
 
-document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey && ["c", "v", "u", "s", "p"].includes(e.key.toLowerCase())) {
-        e.preventDefault();
-    }
-    if (e.key === "F12") e.preventDefault();
-});
+function blokirShortcutInspect(e) {
+    const key = (e.key || "").toLowerCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
 
-document.addEventListener("contextmenu", function (e) {
+    if (e.keyCode === 123 || key === "f12") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (ujianBerjalan) catatPelanggaran("Terdeteksi menekan tombol F12 (Inspect Element)!");
+        return false;
+    }
+
+    if (ctrlOrMeta && e.shiftKey && ["i", "j", "c", "k"].includes(key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (ujianBerjalan) catatPelanggaran("Terdeteksi mencoba membuka Developer Tools!");
+        return false;
+    }
+
+    if (ctrlOrMeta && ["u", "s", "p", "a", "x", "c", "v"].includes(key)) {
+        const isTextInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
+        if (isTextInput && ["a", "c", "v", "x"].includes(key) && !ujianBerjalan) {
+            return true;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+    }
+}
+
+window.addEventListener("keydown", blokirShortcutInspect, true);
+document.addEventListener("keydown", blokirShortcutInspect, true);
+
+function blokirKlikKanan(e) {
     e.preventDefault();
-});
+    e.stopPropagation();
+    return false;
+}
+
+window.addEventListener("contextmenu", blokirKlikKanan, true);
+document.addEventListener("contextmenu", blokirKlikKanan, true);
+window.addEventListener("auxclick", function (e) {
+    if (e.button === 2) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+}, true);
 
 window.onbeforeunload = function () {
     if (ujianBerjalan) return "Ujian sedang berlangsung!";
