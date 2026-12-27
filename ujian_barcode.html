@@ -66,7 +66,6 @@ body.default-school-bg::before {
     pointer-events: none;
 }
 
-/* SVG LINE-ART SERAGAM */
 .ico {
     width: 16px;
     height: 16px;
@@ -110,7 +109,6 @@ body.default-school-bg::before {
 }
 
 .left-panel > * { position: relative; z-index: 1; }
-
 .top-badges { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .badge-pill {
@@ -128,7 +126,6 @@ body.default-school-bg::before {
 }
 
 .badge-pill .ico { color: var(--dash-cyan); }
-
 .hero-copy { margin: auto 0; padding: 24px 0; }
 .hero-copy h1 {
     margin: 0 0 10px 0;
@@ -231,6 +228,13 @@ input[type="text"]:focus {
     outline: none;
     border-color: var(--border-strong);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.24);
+}
+input[type="text"]:disabled {
+    background: rgba(15, 6, 36, 0.72);
+    color: #64748b;
+    border-color: rgba(148, 163, 184, 0.2);
+    opacity: 0.85;
+    cursor: not-allowed;
 }
 
 button {
@@ -551,13 +555,25 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 const FALLBACK_EMBLEM_SVG = `<svg class="ico" style="width:30px;height:30px;" viewBox="0 0 24 24"><path d="M22 9L12 5 2 9l10 4 10-4z"/><path d="M6 10.6v5.4c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5.4"/></svg>`;
 
+const SYNC_POLL_INTERVAL_MS = 30000;
+const SYNC_INITIAL_JITTER_MAX_MS = 5000;
+const POST_RETRY_BASE_MS = 500;
+const POST_RETRY_JITTER_MS = 600;
+
+let IS_LOCKED_GLOBAL = false;
 let BARCODE_TOKEN_RAW = "";
 let BARCODE_TOKEN_NORM = "";
 let linkFormUjianAktif = "";
 let tokenUjianAktif = "";
+let activeStartRequestId = "";
+
 let sisaWaktuDetik = 0;
+let deadlineServerMs = 0;
 let intervalTimer = null;
 let intervalKeamananWatch = null;
+let syncTimeoutId = null;
+let syncIntervalId = null;
+
 let ujianBerjalan = false;
 let batasPelanggaran = 3;
 let sedangMemulihkanFullscreen = false;
@@ -565,7 +581,9 @@ let sedangMengakhiriUjian = false;
 let sedangMenampilkanModalPelanggaran = false;
 let pelanggaranTerakhirTimestamp = 0;
 let masaJedaFullscreenSampai = 0;
+
 let lookupDebounceTimer = null;
+let lookupAbortController = null;
 let lastLookedUpNis = "";
 let devToolsTerdeteksiSebelumnya = false;
 
@@ -577,6 +595,24 @@ let batasTinggiMinimal = 0;
 function cleanTokenDisplay(val) { return (val || "").toString().trim().replace(/\s+/g, ""); }
 function normalizeToken(val) { return cleanTokenDisplay(val).toLowerCase(); }
 
+function escapeHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function generateRequestId(prefix = "req") {
+    const nis = (localStorage.getItem("nis") || document.getElementById("nis")?.value || "anon")
+        .toString().trim().replace(/[^A-Za-z0-9_-]/g, "");
+    const rand = (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID().slice(0, 8)
+        : Math.random().toString(36).slice(2, 10);
+    return `${prefix}_${nis}_${Date.now()}_${rand}`;
+}
+
 function formatSisaWaktu(detikTotal) {
     const aman = Math.max(0, parseInt(detikTotal, 10) || 0);
     const jam = Math.floor(aman / 3600).toString().padStart(2, "0");
@@ -585,19 +621,45 @@ function formatSisaWaktu(detikTotal) {
     return `${jam}:${menit}:${detik}`;
 }
 
+function sleepWithJitter(baseMs, jitterMs) {
+    const delay = baseMs + Math.floor(Math.random() * Math.max(0, jitterMs));
+    return new Promise(resolve => setTimeout(resolve, delay));
+}
+
+async function postWithRetryAndJitter(formData, maxRetries = 3) {
+    let lastError = null;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+            const res = await fetch(API_URL, { method: "POST", body: formData });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const textBody = await res.text();
+            if (/^error/i.test(textBody.trim())) throw new Error(textBody.trim());
+            return textBody;
+        } catch (err) {
+            lastError = err;
+            if (attempt < maxRetries) {
+                const backoff = POST_RETRY_BASE_MS * Math.pow(2, attempt);
+                await sleepWithJitter(backoff, POST_RETRY_JITTER_MS);
+            }
+        }
+    }
+    throw lastError || new Error("Gagal mengirim data ke server.");
+}
+
 function setTokenBanner(text, mode = "ok") {
     const banner = document.getElementById("tokenBanner");
     if (!banner) return;
+    const safeText = escapeHtml(text);
     if (mode === "error") {
         banner.style.background = "rgba(251, 113, 133, 0.16)";
         banner.style.borderColor = "rgba(251, 113, 133, 0.42)";
         banner.style.color = "#fecdd3";
-        banner.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${text}</span>`;
+        banner.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${safeText}</span>`;
     } else {
         banner.style.background = "rgba(16, 185, 129, 0.14)";
         banner.style.borderColor = "rgba(52, 211, 153, 0.38)";
         banner.style.color = "#6ee7b7";
-        banner.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>${text}</span>`;
+        banner.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>${safeText}</span>`;
     }
 }
 
@@ -657,12 +719,24 @@ function setAutoFillHint(textMsg, isMatch = false) {
 async function lookupSiswaByNis(nisValue, force = false) {
     const nis = (nisValue || "").toString().trim();
     const namaEl = document.getElementById("nama"), kelasEl = document.getElementById("kelas");
-    if (!nis) { lastLookedUpNis = ""; setAutoFillHint(""); return; }
+    if (!nis) {
+        if (lookupAbortController) { lookupAbortController.abort(); lookupAbortController = null; }
+        lastLookedUpNis = "";
+        setAutoFillHint("");
+        return;
+    }
     if (!force && nis === lastLookedUpNis) return;
     lastLookedUpNis = nis;
+
+    if (lookupAbortController) lookupAbortController.abort();
+    lookupAbortController = new AbortController();
+
     setAutoFillHint("Mencari NIS di database DATA_SISWA...", false);
     try {
-        const res = await fetch(`${API_URL}?action=lookup_siswa&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`);
+        const res = await fetch(
+            `${API_URL}?action=lookup_siswa&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`,
+            { signal: lookupAbortController.signal }
+        );
         const data = await res.json();
         if (data && data.found) {
             if (namaEl) namaEl.value = data.nama || "";
@@ -670,20 +744,11 @@ async function lookupSiswaByNis(nisValue, force = false) {
             setAutoFillHint(`✓ Otomatis terisi dari DATA_SISWA: ${data.nama} (${data.kelas})`, true);
             return;
         }
-        const riwayatUrl = BARCODE_TOKEN_NORM ? `${API_URL}?action=all_siswa&token=${encodeURIComponent(BARCODE_TOKEN_NORM)}&_t=${Date.now()}` : `${API_URL}?action=all_siswa&_t=${Date.now()}`;
-        const resRiwayat = await fetch(riwayatUrl);
-        const listRiwayat = await resRiwayat.json();
-        if (Array.isArray(listRiwayat)) {
-            const match = [...listRiwayat].reverse().find(r => String(r.nis || "").trim() === nis);
-            if (match && match.nama) {
-                if (namaEl) namaEl.value = match.nama || "";
-                if (kelasEl) kelasEl.value = match.kelas || "";
-                setAutoFillHint(`✓ Otomatis terisi dari riwayat ujian: ${match.nama} (${match.kelas || "-"})`, true);
-                return;
-            }
-        }
         setAutoFillHint("NIS belum terdaftar di DATA_SISWA; isi Nama & Kelas manual jika perlu.", false);
-    } catch (_) { setAutoFillHint("Tidak dapat memeriksa NIS otomatis saat ini.", false); }
+    } catch (err) {
+        if (err && err.name === "AbortError") return;
+        setAutoFillHint("Tidak dapat memeriksa NIS otomatis saat ini.", false);
+    }
 }
 
 function mainkanSuaraBip(durasi = 400, frekuensi = 1000) {
@@ -705,11 +770,51 @@ function hentikanSemuaInterval() {
     if (intervalKeamananWatch) { clearInterval(intervalKeamananWatch); intervalKeamananWatch = null; }
 }
 
-function kirimLogPelanggaran(catatanTeks, sisaTeks) {
+async function sinkronisasiStatusPortal() {
+    if (!BARCODE_TOKEN_NORM) return;
+    const btnMulai = document.getElementById("btn-mulai-barcode");
+    try {
+        const res = await fetch(`${API_URL}?action=get_lock_status`);
+        const data = await res.json();
+        if (data.locked) {
+            IS_LOCKED_GLOBAL = true;
+            if (btnMulai) btnMulai.disabled = true;
+            setTokenBanner("Sesi ujian dinonaktifkan secara global oleh pengawas.", "error");
+        } else {
+            IS_LOCKED_GLOBAL = false;
+            if (btnMulai && !ujianBerjalan) btnMulai.disabled = false;
+            setTokenBanner(`Token Barcode Terkunci: ${BARCODE_TOKEN_RAW}`, "ok");
+        }
+    } catch (_) {}
+}
+
+function jadwalkanPollingSinkronisasi() {
+    if (syncTimeoutId) { clearTimeout(syncTimeoutId); syncTimeoutId = null; }
+    if (syncIntervalId) { clearInterval(syncIntervalId); syncIntervalId = null; }
+
+    const initialJitterMs = Math.floor(Math.random() * SYNC_INITIAL_JITTER_MAX_MS);
+    syncTimeoutId = setTimeout(() => {
+        if (!ujianBerjalan) sinkronisasiStatusPortal();
+        syncIntervalId = setInterval(() => {
+            if (!ujianBerjalan) sinkronisasiStatusPortal();
+        }, SYNC_POLL_INTERVAL_MS);
+    }, initialJitterMs);
+}
+
+function kirimLogPelanggaran(catatanTeks, sisaTeks, requestId = "") {
     const nis = localStorage.getItem("nis") || "";
     if (!nis) return;
-    const formData = new URLSearchParams({ action: "log_pelanggaran", nis, nama: localStorage.getItem("nama") || "", kelas: localStorage.getItem("kelas") || "-", token: tokenUjianAktif || BARCODE_TOKEN_RAW, catatan: catatanTeks, sisa_waktu: sisaTeks });
-    fetch(API_URL, { method: "POST", body: formData }).catch(() => {});
+    const formData = new URLSearchParams({
+        action: "log_pelanggaran",
+        request_id: requestId || generateRequestId("viol"),
+        nis,
+        nama: localStorage.getItem("nama") || "",
+        kelas: localStorage.getItem("kelas") || "-",
+        token: tokenUjianAktif || BARCODE_TOKEN_RAW,
+        catatan: catatanTeks,
+        sisa_waktu: sisaTeks
+    });
+    postWithRetryAndJitter(formData, 2).catch(() => {});
 }
 
 function cekDevToolsTerbuka() {
@@ -733,14 +838,27 @@ window.addEventListener("DOMContentLoaded", function () {
         return;
     }
     setTokenBanner(`Token Barcode Terkunci: ${BARCODE_TOKEN_RAW}`, "ok");
+    jadwalkanPollingSinkronisasi();
+
     fetch(`${API_URL}?action=latest&token=${encodeURIComponent(BARCODE_TOKEN_NORM)}&_t=${Date.now()}`)
         .then(res => res.json())
         .then(data => {
-            if (!data || data.error) return;
+            if (!data || data.error) {
+                if (data && (data.error === "GLOBAL_LOCKED" || String(data.error).includes("dinonaktifkan"))) {
+                    IS_LOCKED_GLOBAL = true;
+                    if (btnMulai) btnMulai.disabled = true;
+                    setTokenBanner(data.message || data.error, "error");
+                }
+                return;
+            }
             if (data.background) terapkanBackground(data.background);
             terapkanIdentitasSekolah(data.namaSekolah, data.emblem);
-            if (data.token) { BARCODE_TOKEN_RAW = cleanTokenDisplay(data.token); setTokenBanner(`Token Barcode Terkunci: ${BARCODE_TOKEN_RAW}`, "ok"); }
+            if (data.token) {
+                BARCODE_TOKEN_RAW = cleanTokenDisplay(data.token);
+                if (!IS_LOCKED_GLOBAL) setTokenBanner(`Token Barcode Terkunci: ${BARCODE_TOKEN_RAW}`, "ok");
+            }
         }).catch(() => {});
+
     const nisInput = document.getElementById("nis");
     if (nisInput) {
         nisInput.addEventListener("input", () => { clearTimeout(lookupDebounceTimer); lookupDebounceTimer = setTimeout(() => lookupSiswaByNis(nisInput.value), 350); });
@@ -752,11 +870,12 @@ window.addEventListener("DOMContentLoaded", function () {
 
 function prosesMasukDenganBarcode() {
     if (!BARCODE_TOKEN_NORM) { alert("Token dari barcode tidak valid!"); return; }
+    if (IS_LOCKED_GLOBAL) { alert("Sesi ujian sedang dinonaktifkan oleh pengawas."); return; }
     const nama = document.getElementById("nama").value.trim(), nis = document.getElementById("nis").value.trim(), kelas = document.getElementById("kelas").value.trim();
     if (!nama || !nis || !kelas) { alert("Mohon lengkapi NIS, Nama Lengkap, dan Kelas terlebih dahulu!"); return; }
     localStorage.setItem("nama", nama); localStorage.setItem("nis", nis); localStorage.setItem("kelas", kelas);
     const btn = document.getElementById("btn-mulai-barcode"); btn.disabled = true; setMulaiBarcodeLabel("MEMVERIFIKASI SESI...");
-    const resetBtn = () => { btn.disabled = false; setMulaiBarcodeLabel("MULAI UJIAN"); };
+    const resetBtn = () => { btn.disabled = IS_LOCKED_GLOBAL; setMulaiBarcodeLabel("MULAI UJIAN"); };
     fetch(`${API_URL}?action=check_status&nis=${encodeURIComponent(nis)}&token=${encodeURIComponent(BARCODE_TOKEN_NORM)}`)
         .then(res => res.json())
         .then(st => {
@@ -772,23 +891,50 @@ function prosesMasukDenganBarcode() {
         .then(res => res ? res.json() : null)
         .then(config => {
             if (!config) return;
-            if (config.error) { alert(config.error === "GLOBAL_LOCKED" ? config.message : config.error); resetBtn(); return; }
+            if (config.error) {
+                alert(config.error === "GLOBAL_LOCKED" ? config.message : config.error);
+                if (config.error === "GLOBAL_LOCKED" || String(config.error).includes("dinonaktifkan")) sinkronisasiStatusPortal();
+                resetBtn(); return;
+            }
             const durasiMenit = parseInt(config.durasi) || 0;
-            if (durasiMenit <= 0) { alert("Waktu pengerjaan untuk token ini sudah habis!"); resetBtn(); return; }
+            let detikAwal = durasiMenit * 60;
+            let deadlineMs = 0;
+
+            if (typeof config.remainingSeconds === "number" && !Number.isNaN(config.remainingSeconds)) {
+                detikAwal = Math.max(0, Math.floor(config.remainingSeconds));
+                deadlineMs = Date.now() + detikAwal * 1000;
+            } else if (typeof config.serverDeadlineMs === "number" && config.serverDeadlineMs > 0) {
+                deadlineMs = Number(config.serverDeadlineMs);
+                detikAwal = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
+            } else if (durasiMenit > 0) {
+                deadlineMs = Date.now() + durasiMenit * 60 * 1000;
+            }
+
+            if (detikAwal <= 0) { alert("Waktu pengerjaan untuk token ini sudah habis!"); resetBtn(); return; }
             if (config.background) terapkanBackground(config.background);
             terapkanIdentitasSekolah(config.namaSekolah, config.emblem);
-            tokenUjianAktif = cleanTokenDisplay(config.token || BARCODE_TOKEN_RAW); linkFormUjianAktif = config.formLink;
-            localStorage.setItem("token_ujian", tokenUjianAktif); sisaWaktuDetik = durasiMenit * 60;
+            tokenUjianAktif = cleanTokenDisplay(config.token || BARCODE_TOKEN_RAW);
+            linkFormUjianAktif = config.formLink;
+            localStorage.setItem("token_ujian", tokenUjianAktif);
+            sisaWaktuDetik = detikAwal;
+            deadlineServerMs = deadlineMs;
+
             document.getElementById("modalMapel").innerText = config.mapel || "Mata Pelajaran";
             document.getElementById("modalTokenLabel").innerText = tokenUjianAktif;
-            document.getElementById("modalDurasi").innerText = config.isSusulan ? `${durasiMenit} Menit (Sisa Potongan)` : `${durasiMenit} Menit`;
+            document.getElementById("modalDurasi").innerText = config.isSusulan
+                ? `${Math.max(1, Math.ceil(detikAwal / 60))} Menit (Sisa Server)`
+                : `${durasiMenit} Menit`;
             document.getElementById("quizModalOverlay").style.display = "flex";
             document.getElementById("popupSesi1").style.display = "block"; document.getElementById("popupSesi2").style.display = "none";
             resetBtn();
         }).catch(() => { alert("Gagal memverifikasi sesi ujian ke server."); resetBtn(); });
 }
 
-function batalModal() { document.getElementById("quizModalOverlay").style.display = "none"; }
+function batalModal() {
+    document.getElementById("quizModalOverlay").style.display = "none";
+    activeStartRequestId = "";
+    deadlineServerMs = 0;
+}
 function lanjutKeSesi2() { document.getElementById("popupSesi1").style.display = "none"; document.getElementById("popupSesi2").style.display = "block"; }
 function hitungAmbangLayar(w, h) { batasLebarMinimal = w * 0.85; batasTinggiMinimal = h * 0.85; }
 function cekSedangSplitScreen() {
@@ -814,8 +960,17 @@ function mulaiUjianResmi() {
     if (!linkFormUjianAktif || !tokenUjianAktif) { alert("Data sesi ujian tidak ditemukan."); return; }
     document.getElementById("quizModalOverlay").style.display = "none"; document.getElementById("identitas-barcode-box").style.display = "none";
     document.getElementById("exam-popup").style.display = "block"; document.getElementById("gform-iframe").src = linkFormUjianAktif;
-    const formData = new URLSearchParams({ action: "add_siswa", nama: localStorage.getItem("nama"), nis: localStorage.getItem("nis"), kelas: localStorage.getItem("kelas"), token: tokenUjianAktif, catatan: "Memulai Ujian" });
-    fetch(API_URL, { method: "POST", body: formData }).catch(() => {});
+    activeStartRequestId = generateRequestId("start");
+    const formData = new URLSearchParams({
+        action: "add_siswa",
+        request_id: activeStartRequestId,
+        nama: localStorage.getItem("nama") || "",
+        nis: localStorage.getItem("nis") || "",
+        kelas: localStorage.getItem("kelas") || "",
+        token: tokenUjianAktif,
+        catatan: "Memulai Ujian"
+    });
+    postWithRetryAndJitter(formData, 3).catch(() => {});
     lebarPenuhAwal = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, screen.availWidth || 0);
     tinggiPenuhAwal = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, screen.availHeight || 0);
     hitungAmbangLayar(lebarPenuhAwal, tinggiPenuhAwal);
@@ -829,8 +984,17 @@ function jalankanEngineTimer() {
     perbaruiTampilanMundur();
     intervalTimer = setInterval(() => {
         if (!ujianBerjalan) { clearInterval(intervalTimer); return; }
-        sisaWaktuDetik--; perbaruiTampilanMundur();
-        if (sisaWaktuDetik <= 0) { clearInterval(intervalTimer); ujianBerjalan = false; kirimBlokir("Waktu pengerjaan ujian telah habis (Sistem Keluar Otomatis)", "00:00:00"); }
+        if (deadlineServerMs > 0) {
+            sisaWaktuDetik = Math.max(0, Math.floor((deadlineServerMs - Date.now()) / 1000));
+        } else {
+            sisaWaktuDetik = Math.max(0, sisaWaktuDetik - 1);
+        }
+        perbaruiTampilanMundur();
+        if (sisaWaktuDetik <= 0) {
+            clearInterval(intervalTimer);
+            ujianBerjalan = false;
+            kirimBlokir("Waktu pengerjaan ujian telah habis (Sistem Keluar Otomatis)", "00:00:00", generateRequestId("timeout"));
+        }
     }, 1000);
 }
 
@@ -850,13 +1014,13 @@ function catatPelanggaran(alasan) {
     const nomorPelanggaran = kuotaAwal - batasPelanggaran, sisaTeks = formatSisaWaktu(sisaWaktuDetik);
     picuAlarmKecurangan();
     if (batasPelanggaran > 0) {
-        kirimLogPelanggaran(`Pelanggaran #${nomorPelanggaran}: ${alasan}`, sisaTeks);
+        kirimLogPelanggaran(`Pelanggaran #${nomorPelanggaran}: ${alasan}`, sisaTeks, generateRequestId("viol"));
         sedangMenampilkanModalPelanggaran = true;
         document.getElementById("modal-message").innerText = alasan; document.getElementById("modal-chance").innerText = batasPelanggaran;
         document.getElementById("custom-modal").style.display = "flex";
     } else {
         ujianBerjalan = false; sedangMenampilkanModalPelanggaran = false;
-        kirimBlokir("Diblokir: Kecurangan Layar Ganda / Split-Screen / DevTools / Kehilangan Fokus Berulang", sisaTeks);
+        kirimBlokir("Diblokir: Kecurangan Layar Ganda / Split-Screen / DevTools / Kehilangan Fokus Berulang", sisaTeks, generateRequestId("block"));
     }
 }
 
@@ -867,18 +1031,32 @@ function tutupModalPeringatan() {
     setTimeout(() => { sedangMemulihkanFullscreen = false; sedangMenampilkanModalPelanggaran = false; if (cekSedangSplitScreen()) catatPelanggaran("Pembagi layar (Split Screen) belum ditutup setelah peringatan!"); }, 1200);
 }
 
-function kirimBlokir(alasan, sisaTeks) {
+function kirimBlokir(alasan, sisaTeks, requestId = "") {
     hentikanSemuaInterval(); window.onbeforeunload = null;
-    const formData = new URLSearchParams({ action: "blokir_siswa", nis: localStorage.getItem("nis"), nama: localStorage.getItem("nama"), token: tokenUjianAktif || BARCODE_TOKEN_RAW, alasan, sisa_waktu: sisaTeks });
+    const formData = new URLSearchParams({
+        action: "blokir_siswa",
+        request_id: requestId || generateRequestId("block"),
+        nis: localStorage.getItem("nis") || "",
+        nama: localStorage.getItem("nama") || "",
+        token: tokenUjianAktif || BARCODE_TOKEN_RAW,
+        alasan,
+        sisa_waktu: sisaTeks
+    });
     const selesaiTutup = () => {
         if (document.fullscreenElement || document.webkitFullscreenElement) document.exitFullscreen().catch(() => {});
         document.getElementById("exam-popup").style.display = "none"; document.getElementById("identitas-barcode-box").style.display = "grid";
         alert(`Sesi berakhir: ${alasan}`);
     };
-    Promise.race([fetch(API_URL, { method: "POST", body: formData }), new Promise(resolve => setTimeout(resolve, 2500))]).then(selesaiTutup).catch(selesaiTutup);
+    Promise.race([postWithRetryAndJitter(formData, 3), new Promise(resolve => setTimeout(resolve, 2500))]).then(selesaiTutup).catch(selesaiTutup);
 }
 
-function konfirmasiSelesai() { if (!sedangMengakhiriUjian && confirm("Apakah Anda yakin sudah menyelesaikan seluruh lembar ujian?")) { sedangMengakhiriUjian = true; ujianBerjalan = false; kirimBlokir("Telah menyelesaikan ujian", "00:00:00"); } }
+function konfirmasiSelesai() {
+    if (!sedangMengakhiriUjian && confirm("Apakah Anda yakin sudah menyelesaikan seluruh lembar ujian?")) {
+        sedangMengakhiriUjian = true;
+        ujianBerjalan = false;
+        kirimBlokir("Telah menyelesaikan ujian", formatSisaWaktu(sisaWaktuDetik), generateRequestId("finish"));
+    }
+}
 
 function blokirShortcutInspect(e) {
     const key = (e.key || "").toLowerCase(), ctrlOrMeta = e.ctrlKey || e.metaKey;
