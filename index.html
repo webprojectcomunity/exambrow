@@ -67,7 +67,6 @@ body.default-school-bg::before {
     pointer-events: none;
 }
 
-/* SVG LINE-ART SERAGAM */
 .ico {
     width: 16px;
     height: 16px;
@@ -81,7 +80,6 @@ body.default-school-bg::before {
     vertical-align: middle;
 }
 
-/* SPLIT CARD CONTAINER */
 .split-card {
     display: grid;
     grid-template-columns: 1.05fr 1fr;
@@ -96,7 +94,6 @@ body.default-school-bg::before {
     animation: modalSwoosh 0.3s ease;
 }
 
-/* PANEL KIRI: ASESMEN DARING */
 .left-panel {
     position: relative;
     padding: 28px 32px;
@@ -112,16 +109,8 @@ body.default-school-bg::before {
     overflow: hidden;
 }
 
-.left-panel > * {
-    position: relative;
-    z-index: 1;
-}
-
-.top-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
+.left-panel > * { position: relative; z-index: 1; }
+.top-badges { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .badge-pill {
     display: inline-flex;
@@ -137,14 +126,8 @@ body.default-school-bg::before {
     color: #f3e8ff;
 }
 
-.badge-pill .ico {
-    color: var(--dash-cyan);
-}
-
-.hero-copy {
-    margin: auto 0;
-    padding: 24px 0;
-}
+.badge-pill .ico { color: var(--dash-cyan); }
+.hero-copy { margin: auto 0; padding: 24px 0; }
 
 .hero-copy h1 {
     margin: 0 0 10px 0;
@@ -180,7 +163,6 @@ body.default-school-bg::before {
     margin-bottom: 2px;
 }
 
-/* PANEL KANAN: FORM PORTAL UJIAN SISWA */
 .right-panel {
     background: linear-gradient(180deg, rgba(22, 9, 52, 0.96) 0%, rgba(16, 6, 40, 0.98) 100%);
     padding: 32px 36px;
@@ -189,10 +171,7 @@ body.default-school-bg::before {
     justify-content: center;
 }
 
-.school-header {
-    text-align: center;
-    margin-bottom: 20px;
-}
+.school-header { text-align: center; margin-bottom: 20px; }
 
 .school-emblem {
     width: 68px;
@@ -228,44 +207,13 @@ body.default-school-bg::before {
     display: block;
 }
 
-.school-header h2 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-    color: #ffffff;
-}
+.school-header h2 { margin: 0; font-size: 22px; font-weight: 800; color: #ffffff; }
+.school-header .school-sub { margin: 4px 0 0 0; font-size: 13px; font-weight: 600; color: #e9d5ff; }
+.school-header .school-caption { margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted); }
 
-.school-header .school-sub {
-    margin: 4px 0 0 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: #e9d5ff;
-}
-
-.school-header .school-caption {
-    margin: 2px 0 0 0;
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-.form-group {
-    margin-bottom: 13px;
-    text-align: left;
-}
-
-.form-group label {
-    display: block;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #e9d5ff;
-    margin-bottom: 5px;
-}
-
-.input-icon-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
+.form-group { margin-bottom: 13px; text-align: left; }
+.form-group label { display: block; font-size: 12.5px; font-weight: 700; color: #e9d5ff; margin-bottom: 5px; }
+.input-icon-wrap { position: relative; display: flex; align-items: center; }
 
 .input-icon {
     position: absolute;
@@ -276,7 +224,6 @@ body.default-school-bg::before {
     align-items: center;
 }
 
-/* INPUT SYSTEM */
 input[type="text"] {
     width: 100%;
     padding: 10.5px 12px 10.5px 38px;
@@ -289,9 +236,7 @@ input[type="text"] {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-input[type="text"]::placeholder {
-    color: #94a3b8;
-}
+input[type="text"]::placeholder { color: #94a3b8; }
 
 input[type="text"]:focus {
     outline: none;
@@ -307,7 +252,6 @@ input[type="text"]:disabled {
     cursor: not-allowed;
 }
 
-/* BUTTON SYSTEM */
 button {
     padding: 11px 16px;
     width: 100%;
@@ -327,32 +271,12 @@ button {
     transition: opacity 0.2s ease, transform 0.12s ease;
 }
 
-button:hover:not(:disabled) {
-    opacity: 0.94;
-    transform: translateY(-1px);
-}
+button:hover:not(:disabled) { opacity: 0.94; transform: translateY(-1px); }
+button:active:not(:disabled) { transform: scale(0.99); }
+button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-button:active:not(:disabled) {
-    transform: scale(0.99);
-}
-
-button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.btn-primary-uppercase {
-    text-transform: uppercase;
-    padding: 12px 16px;
-    margin-top: 4px;
-    margin-bottom: 10px;
-}
-
-.btn-start-exam {
-    background: linear-gradient(90deg, #059669 0%, #10b981 100%);
-    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.30);
-}
+.btn-primary-uppercase { text-transform: uppercase; padding: 12px 16px; margin-top: 4px; margin-bottom: 10px; }
+.btn-start-exam { background: linear-gradient(90deg, #059669 0%, #10b981 100%); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.30); }
 
 .btn-clear-history {
     background: rgba(124, 58, 237, 0.18);
@@ -364,12 +288,8 @@ button:disabled {
     font-size: 12.5px;
 }
 
-.btn-clear-history:hover:not(:disabled) {
-    background: rgba(124, 58, 237, 0.30);
-    color: #ffffff;
-}
+.btn-clear-history:hover:not(:disabled) { background: rgba(124, 58, 237, 0.30); color: #ffffff; }
 
-/* INFO IDENTITAS SISWA */
 #info-siswa {
     font-size: 13px;
     margin-bottom: 14px;
@@ -395,30 +315,11 @@ button:disabled {
     gap: 6px;
 }
 
-.security-footer-note .ico {
-    color: var(--dash-emerald);
-}
+.security-footer-note .ico { color: var(--dash-emerald); }
 
-/* CONTAINER IFRAME UJIAN */
-#exam-popup {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: #0b041c;
-    z-index: 999;
-}
+#exam-popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b041c; z-index: 999; }
+iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
 
-iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: #ffffff;
-}
-
-/* KOTAK DIALOG PERINGATAN KUSTOM (MODAL) */
 #custom-modal {
     display: none;
     position: fixed;
@@ -446,26 +347,10 @@ iframe {
     animation: modalSwoosh 0.25s ease;
 }
 
-.modal-content h3 {
-    color: var(--dash-rose);
-    margin-top: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
+.modal-content h3 { color: var(--dash-rose); margin-top: 0; display: inline-flex; align-items: center; gap: 8px; }
+.modal-content p { color: var(--dash-secondary); font-size: 14.5px; line-height: 1.55; }
+.modal-content button { width: auto; padding: 10px 22px; }
 
-.modal-content p {
-    color: var(--dash-secondary);
-    font-size: 14.5px;
-    line-height: 1.55;
-}
-
-.modal-content button {
-    width: auto;
-    padding: 10px 22px;
-}
-
-/* TOMBOL SELESAI UJIAN MELAYANG */
 #btn-selesai {
     position: fixed;
     bottom: 20px;
@@ -477,7 +362,6 @@ iframe {
     box-shadow: 0 8px 24px rgba(225, 29, 72, 0.42);
 }
 
-/* TIMER */
 #timer-container {
     position: fixed;
     top: 20px;
@@ -499,7 +383,6 @@ iframe {
     transition: all 0.3s ease;
 }
 
-/* MODAL KONFIRMASI BERTINGKAT */
 .quiz-modal-card {
     background: var(--dash-panel);
     border: 1px solid var(--border-color);
@@ -526,16 +409,8 @@ iframe {
     justify-content: center;
 }
 
-.quiz-modal-icon .ico {
-    width: 28px;
-    height: 28px;
-}
-
-.quiz-modal-hr {
-    border: 0;
-    border-top: 1px solid var(--border-color);
-    margin: 15px 0;
-}
+.quiz-modal-icon .ico { width: 28px; height: 28px; }
+.quiz-modal-hr { border: 0; border-top: 1px solid var(--border-color); margin: 15px 0; }
 
 .quiz-warn-box {
     color: #fecdd3;
@@ -549,31 +424,15 @@ iframe {
 }
 
 @media screen and (max-width: 820px) {
-    .split-card {
-        grid-template-columns: 1fr;
-        max-width: 480px;
-        min-height: auto;
-    }
-    .left-panel {
-        border-right: none;
-        border-bottom: 1px solid var(--border-color);
-        padding: 22px 24px;
-        min-height: 210px;
-    }
+    .split-card { grid-template-columns: 1fr; max-width: 480px; min-height: auto; }
+    .left-panel { border-right: none; border-bottom: 1px solid var(--border-color); padding: 22px 24px; min-height: 210px; }
     .hero-copy { padding: 16px 0; }
     .hero-copy h1 { font-size: 25px; }
     .right-panel { padding: 26px 22px; }
 }
 
 @media screen and (max-width: 768px) {
-    #timer-container {
-        top: 10px;
-        right: 10px;
-        padding: 6px 12px;
-        font-size: 14px;
-        border-radius: 9px;
-        gap: 5px;
-    }
+    #timer-container { top: 10px; right: 10px; padding: 6px 12px; font-size: 14px; border-radius: 9px; gap: 5px; }
 }
 
 @keyframes modalSwoosh {
@@ -585,7 +444,7 @@ iframe {
 
 <body class="default-school-bg">
 
-<!-- TAMPILAN 1: IDENTITAS SISWA (SPLIT CARD) -->
+<!-- TAMPILAN 1: IDENTITAS SISWA -->
 <div id="identitas-box" class="split-card" style="display:none;">
     <div class="left-panel">
         <div class="top-badges">
@@ -674,7 +533,7 @@ iframe {
     </div>
 </div>
 
-<!-- TAMPILAN 2: VERIFIKASI TOKEN (SPLIT CARD) -->
+<!-- TAMPILAN 2: VERIFIKASI TOKEN -->
 <div id="login-container" class="split-card" style="display:none;">
     <div class="left-panel">
         <div class="top-badges">
@@ -752,7 +611,7 @@ iframe {
     </button>
 </div>
 
-<!-- KOTAK DIALOG PERINGATAN KUSTOM (MODAL) -->
+<!-- MODAL PERINGATAN -->
 <div id="custom-modal">
     <div class="modal-content">
         <h3>
@@ -765,9 +624,8 @@ iframe {
     </div>
 </div>
 
-<!-- MODAL KONFIRMASI & PERINGATAN BERTINGKAT -->
+<!-- MODAL KONFIRMASI BERTINGKAT -->
 <div id="quizModalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 1, 16, 0.82); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
-
     <div id="popupSesi1" class="quiz-modal-card" style="display: block;">
         <div class="quiz-modal-icon">
             <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
@@ -805,6 +663,7 @@ iframe {
 
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
+    const BLOCKED_TOKENS_KEY = "portal_blocked_tokens_v1";
     const FALLBACK_EMBLEM_SVG = `<svg class="ico" style="width:30px;height:30px;" viewBox="0 0 24 24"><path d="M22 9L12 5 2 9l10 4 10-4z"/><path d="M6 10.6v5.4c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5.4"/></svg>`;
 
     let IS_LOCKED_GLOBAL = false;
@@ -837,6 +696,40 @@ iframe {
     function cleanTokenDisplay(val) { return (val || "").toString().trim().replace(/\s+/g, ""); }
     function normalizeToken(val) { return cleanTokenDisplay(val).toLowerCase(); }
     function getTokenPrimaryKey() { return cleanTokenDisplay(tokenUjianAktif || localStorage.getItem("token_ujian") || ""); }
+
+    // --- BLOKIR PER NIS + TOKEN (MATAPELAJARAN) ---
+    function getBlockedTokensMap() {
+        try {
+            const raw = localStorage.getItem(BLOCKED_TOKENS_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function buildTokenBlockKey(nis, token) {
+        const cleanNis = (nis || "").toString().trim();
+        const normTok = normalizeToken(token);
+        if (!cleanNis || !normTok) return "";
+        return `${cleanNis}::${normTok}`;
+    }
+
+    function isTokenBlockedLocally(nis, token) {
+        const key = buildTokenBlockKey(nis, token);
+        if (!key) return false;
+        const map = getBlockedTokensMap();
+        return Boolean(map[key]);
+    }
+
+    function setTokenBlockedLocally(nis, token, blocked = true) {
+        const key = buildTokenBlockKey(nis, token);
+        if (!key) return;
+        const map = getBlockedTokensMap();
+        if (blocked) map[key] = true;
+        else delete map[key];
+        try { localStorage.setItem(BLOCKED_TOKENS_KEY, JSON.stringify(map)); } catch (_) {}
+    }
 
     function hentikanPemantauKeamanan() {
         if (intervalTimer) { clearInterval(intervalTimer); intervalTimer = null; }
@@ -906,6 +799,8 @@ iframe {
             const el = document.getElementById(id);
             if (el) { el.value = ""; if (!IS_LOCKED_GLOBAL) el.disabled = false; }
         });
+        const btnLogin = document.getElementById("btn-login-token");
+        if (btnLogin && !IS_LOCKED_GLOBAL) btnLogin.disabled = false;
         const infoSiswa = document.getElementById("info-siswa");
         if (infoSiswa) infoSiswa.innerHTML = "";
         document.getElementById("quizModalOverlay")?.style.setProperty("display", "none", "important");
@@ -958,7 +853,7 @@ iframe {
             if (!btn.dataset.originalText) btn.dataset.originalText = label.innerText;
             btn.disabled = true; label.innerText = teksLoading;
         } else {
-            btn.disabled = false;
+            btn.disabled = !IS_LOCKED_GLOBAL ? false : true;
             if (btn.dataset.originalText) label.innerText = btn.dataset.originalText;
         }
     }
@@ -990,15 +885,14 @@ iframe {
                 if (btnLogin) btnLogin.disabled = true;
             } else {
                 IS_LOCKED_GLOBAL = false;
-                if (localStorage.getItem("is_blocked") !== "true") {
-                    if (inputToken) { inputToken.disabled = false; inputToken.placeholder = "Masukkan Token Ujian"; }
-                    if (btnLogin && !sedangMemprosesVerifikasi) btnLogin.disabled = false;
-                }
+                if (inputToken) { inputToken.disabled = false; inputToken.placeholder = "Masukkan Token Ujian"; }
+                if (btnLogin && !sedangMemprosesVerifikasi) btnLogin.disabled = false;
             }
         } catch (_) {}
     }
 
     window.addEventListener("DOMContentLoaded", function () {
+        localStorage.removeItem("is_blocked");
         const cachedBg = localStorage.getItem("cached_background");
         if (cachedBg) terapkanBackground(cachedBg);
         terapkanIdentitasSekolah(localStorage.getItem("cached_nama_sekolah"), localStorage.getItem("cached_emblem"));
@@ -1009,6 +903,7 @@ iframe {
         .then(res => res.json())
         .then(data => {
             if (data.error && (data.error === "GLOBAL_LOCKED" || data.error.includes("dinonaktifkan"))) {
+                IS_LOCKED_GLOBAL = true;
                 const inputToken = document.getElementById("token-input");
                 const btnLogin = document.getElementById("btn-login-token");
                 if (inputToken) { inputToken.disabled = true; inputToken.placeholder = "Sesi ujian dinonaktifkan oleh pengawas..."; }
@@ -1020,8 +915,6 @@ iframe {
             if (data.background) terapkanBackground(data.background); else if (!cachedBg) terapkanBackground("");
             terapkanIdentitasSekolah(data.namaSekolah, data.emblem);
             DATA_LOADED = true;
-            const nis = localStorage.getItem("nis");
-            if (nis) periksaStatusServer(nis, getTokenPrimaryKey());
         }).catch(() => {});
 
         const nisInput = document.getElementById("nis");
@@ -1047,26 +940,15 @@ iframe {
     });
 
     function periksaStatusServer(nis, tokenKey = "") {
-        const tokenParam = tokenKey ? `&token=${encodeURIComponent(tokenKey)}` : "";
-        fetch(`${API_URL}?action=check_status&nis=${encodeURIComponent(nis)}${tokenParam}`)
+        const cleanTok = cleanTokenDisplay(tokenKey);
+        if (!nis || !cleanTok) return;
+        fetch(`${API_URL}?action=check_status&nis=${encodeURIComponent(nis)}&token=${encodeURIComponent(normalizeToken(cleanTok))}`)
         .then(res => res.json())
         .then(res => {
-            const inputToken = document.getElementById("token-input");
-            const btnLogin = document.getElementById("btn-login-token");
             const statusServer = (res.status || "").toString().trim().toLowerCase();
             const catatanServer = (res.catatan || "").toString().trim().toLowerCase();
-            if (statusServer === "tidak aktif" || statusServer === "terblokir" || catatanServer.includes("kecurangan") || catatanServer.includes("selesai") || catatanServer.includes("habis")) {
-                localStorage.setItem("is_blocked", "true");
-                if (inputToken) { inputToken.disabled = true; inputToken.value = ""; inputToken.placeholder = "AKSES DIKUNCI - HUBUNGI PENGAWAS"; }
-                if (btnLogin) btnLogin.disabled = true;
-                alert("Akses Anda sedang dinonaktifkan/diblokir oleh pengawas atau sistem telah mencatat sesi Anda berakhir.");
-            } else {
-                localStorage.removeItem("is_blocked");
-                if (!IS_LOCKED_GLOBAL) {
-                    if (inputToken) { inputToken.disabled = false; inputToken.placeholder = "Masukkan Token Ujian"; }
-                    if (btnLogin) btnLogin.disabled = false;
-                }
-            }
+            const terblokir = statusServer === "tidak aktif" || statusServer === "terblokir" || catatanServer.includes("kecurangan") || catatanServer.includes("selesai") || catatanServer.includes("habis");
+            setTokenBlockedLocally(nis, cleanTok, terblokir);
         }).catch(() => {});
     }
 
@@ -1077,7 +959,7 @@ iframe {
         if (!nama) { alert("Nama lengkap wajib diisi!"); namaInput.focus(); return; }
         if (!kelas) { alert("Kelas wajib diisi!"); kelasInput.focus(); return; }
         localStorage.setItem("nama", nama); localStorage.setItem("nis", nis); localStorage.setItem("kelas", kelas);
-        tampilToken(); periksaStatusServer(nis, getTokenPrimaryKey());
+        tampilToken();
     }
 
     function tampilToken() {
@@ -1085,10 +967,13 @@ iframe {
         document.getElementById("login-container").style.display = "grid";
         document.getElementById("info-siswa").innerHTML = "<strong>Nama:</strong> " + localStorage.getItem("nama") + "<br><strong>NIS:</strong> " + localStorage.getItem("nis") + "<br><strong>Kelas:</strong> " + localStorage.getItem("kelas");
         const inputToken = document.getElementById("token-input"), btnLogin = document.getElementById("btn-login-token");
-        if (localStorage.getItem("is_blocked") === "true" || IS_LOCKED_GLOBAL) {
-            if (inputToken) { inputToken.disabled = true; inputToken.value = ""; inputToken.placeholder = IS_LOCKED_GLOBAL ? "Sesi ujian dinonaktifkan oleh pengawas..." : "AKSES DIKUNCI - HUBUNGI PENGAWAS"; }
+        if (IS_LOCKED_GLOBAL) {
+            if (inputToken) { inputToken.disabled = true; inputToken.value = ""; inputToken.placeholder = "Sesi ujian dinonaktifkan oleh pengawas..."; }
             if (btnLogin) btnLogin.disabled = true;
-        } else if (inputToken && !inputToken.disabled) {
+        } else if (inputToken) {
+            inputToken.disabled = false;
+            inputToken.placeholder = "Masukkan Token Ujian";
+            if (btnLogin) btnLogin.disabled = false;
             setTimeout(() => inputToken.focus(), 100);
         }
     }
@@ -1096,26 +981,41 @@ iframe {
     function verifikasiToken() {
         if (sedangMemprosesVerifikasi) return;
         if (!DATA_LOADED) { alert("Data server belum siap, mohon tunggu beberapa detik..."); return; }
-        if (localStorage.getItem("is_blocked") === "true") { alert("Akses Anda terkunci. Silakan minta pengawas untuk mengaktifkan status Anda atau klik Clear History untuk siswa berikutnya."); return; }
-        const nis = localStorage.getItem("nis"), namaSiswa = localStorage.getItem("nama");
+        if (IS_LOCKED_GLOBAL) { alert("Sesi ujian sedang dinonaktifkan oleh pengawas."); return; }
+
+        const nis = (localStorage.getItem("nis") || "").trim();
+        const namaSiswa = localStorage.getItem("nama");
         const inputTokenEl = document.getElementById("token-input");
-        const rawTokenInput = cleanTokenDisplay(inputTokenEl.value), normTokenInput = normalizeToken(rawTokenInput);
+        const rawTokenInput = cleanTokenDisplay(inputTokenEl.value);
+        const normTokenInput = normalizeToken(rawTokenInput);
         if (!normTokenInput) { alert("Token tidak boleh kosong!"); inputTokenEl.focus(); return; }
+
+        // Blokir lokal dicek per NIS + Token mapel yang dimasukkan
+        if (isTokenBlockedLocally(nis, normTokenInput)) {
+            alert(`Akses untuk token mata pelajaran "${rawTokenInput}" pada NIS ${nis} sedang diblokir/terkunci. Silakan gunakan token mata pelajaran lain yang tidak terblokir atau minta pengawas membuka blokir token ini.`);
+            return;
+        }
+
         sedangMemprosesVerifikasi = true; setTombolLoading("btn-login-token", true, "MEMVERIFIKASI...");
         const resetVerifikasi = () => { sedangMemprosesVerifikasi = false; setTombolLoading("btn-login-token", false); };
+
         fetch(`${API_URL}?action=check_status&nis=${encodeURIComponent(nis)}&token=${encodeURIComponent(normTokenInput)}`)
         .then(res => res.json())
         .then(res => {
-            const statusServer = (res.status || "").toString().trim().toLowerCase(), catatanServer = (res.catatan || "").toString().trim().toLowerCase();
+            const statusServer = (res.status || "").toString().trim().toLowerCase();
+            const catatanServer = (res.catatan || "").toString().trim().toLowerCase();
             if (statusServer === "tidak aktif" || statusServer === "terblokir" || catatanServer.includes("kecurangan") || catatanServer.includes("selesai") || catatanServer.includes("habis")) {
-                localStorage.setItem("is_blocked", "true"); tampilToken();
-                alert("Gagal masuk! Status Anda terdeteksi tidak aktif, sudah selesai, atau diblokir oleh sistem/pengawas.");
+                setTokenBlockedLocally(nis, normTokenInput, true);
+                alert(`Gagal masuk! Token "${rawTokenInput}" untuk NIS ${nis} terdeteksi tidak aktif, sudah selesai, atau diblokir. Anda tetap dapat mencoba token mata pelajaran lain yang tidak terblokir.`);
                 resetVerifikasi(); return;
             }
+            setTokenBlockedLocally(nis, normTokenInput, false);
+
             if (statusServer === "aktif" && catatanServer === "memulai ujian") {
-                alert(`TOLAK AKSES!\nSiswa dengan NIS: ${nis} dan Nama: ${namaSiswa} terdeteksi sedang AKTIF mengikuti ujian di perangkat/tab lain.`);
+                alert(`TOLAK AKSES!\nSiswa dengan NIS: ${nis} dan Nama: ${namaSiswa} terdeteksi sedang AKTIF mengikuti ujian pada token ini di perangkat/tab lain.`);
                 resetVerifikasi(); return;
             }
+
             return fetch(`${API_URL}?action=latest&token=${encodeURIComponent(normTokenInput)}&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`)
                 .then(res => res.json())
                 .then(config => {
@@ -1125,10 +1025,14 @@ iframe {
                         resetVerifikasi(); return;
                     }
                     const durasiMenit = parseInt(config.durasi) || 0;
-                    if (durasiMenit <= 0) { alert("Waktu pengerjaan Anda untuk sesi token ini sudah habis berdasarkan perhitungan durasi sistem!"); portalTerkunciTolakWaktu(); resetVerifikasi(); return; }
+                    const primaryKeyToken = cleanTokenDisplay(config.token || rawTokenInput);
+                    if (durasiMenit <= 0) {
+                        alert("Waktu pengerjaan Anda untuk sesi token ini sudah habis berdasarkan perhitungan durasi sistem!");
+                        portalTerkunciTolakWaktu(primaryKeyToken);
+                        resetVerifikasi(); return;
+                    }
                     if (config.background) terapkanBackground(config.background); else terapkanBackground("");
                     terapkanIdentitasSekolah(config.namaSekolah, config.emblem);
-                    const primaryKeyToken = cleanTokenDisplay(config.token || rawTokenInput);
                     linkFormUjianAktif = config.formLink; tokenUjianAktif = primaryKeyToken;
                     localStorage.setItem("token_ujian", primaryKeyToken); sisaWaktuDetik = durasiMenit * 60;
                     document.getElementById("modalMapel").innerText = config.mapel || "Mata Pelajaran";
@@ -1196,10 +1100,12 @@ iframe {
     function eksekusiWaktuHabisOtomatis() {
         hentikanPemantauKeamanan(); window.onbeforeunload = null;
         if (document.fullscreenElement || document.webkitFullscreenElement) document.exitFullscreen().catch(() => {});
-        localStorage.setItem("is_blocked", "true");
-        const formData = new URLSearchParams({ action: "blokir_siswa", nis: localStorage.getItem("nis"), nama: localStorage.getItem("nama"), token: getTokenPrimaryKey(), alasan: "Waktu pengerjaan ujian telah habis (Sistem Keluar Otomatis)", sisa_waktu: "00:00:00" });
+        const nis = localStorage.getItem("nis");
+        const tokenAktif = getTokenPrimaryKey();
+        setTokenBlockedLocally(nis, tokenAktif, true);
+        const formData = new URLSearchParams({ action: "blokir_siswa", nis, nama: localStorage.getItem("nama"), token: tokenAktif, alasan: "Waktu pengerjaan ujian telah habis (Sistem Keluar Otomatis)", sisa_waktu: "00:00:00" });
         document.getElementById('exam-popup').innerHTML = ''; document.getElementById('exam-popup').style.display = 'none';
-        document.getElementById('login-container').innerHTML = `<div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;"><h2 style="color: var(--dash-rose); margin-top: 10px;">WAKTU UJIAN HABIS</h2><p style="color: var(--dash-secondary); font-weight: bold;">Sistem telah menutup lembar pengerjaan Anda secara otomatis.</p><p style="color: var(--text-muted);">Seluruh log durasi dan status presensi Anda telah diamankan ke server.</p><div style="max-width: 280px; margin: 20px auto 0 auto;"><button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">Clear History untuk Siswa Berikutnya</button></div></div>`;
+        document.getElementById('login-container').innerHTML = `<div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;"><h2 style="color: var(--dash-rose); margin-top: 10px;">WAKTU UJIAN HABIS</h2><p style="color: var(--dash-secondary); font-weight: bold;">Sesi untuk token <code>${tokenAktif}</code> telah ditutup otomatis.</p><p style="color: var(--text-muted);">Anda masih dapat mengikuti ujian dengan token mata pelajaran lain yang tidak terblokir.</p><div style="max-width: 280px; margin: 20px auto 0 auto;"><button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">Clear History untuk Siswa Berikutnya</button></div></div>`;
         document.getElementById('login-container').style.display = 'grid';
         fetch(API_URL, { method: "POST", body: formData }).catch(() => {});
         alert("Waktu pengerjaan Anda telah habis! Sistem menutup halaman ujian secara otomatis.");
@@ -1246,19 +1152,25 @@ iframe {
 
     function portalTerkunci() {
         ujianBerjalan = false; window.onbeforeunload = null; hentikanPemantauKeamanan();
-        mainkanSuaraBip(1200, 1500); localStorage.setItem("is_blocked", "true");
+        mainkanSuaraBip(1200, 1500);
+        const nis = localStorage.getItem("nis");
+        const tokenAktif = getTokenPrimaryKey();
+        setTokenBlockedLocally(nis, tokenAktif, true);
         const jam = Math.floor(sisaWaktuDetik / 3600).toString().padStart(2, '0'), menit = Math.floor((sisaWaktuDetik % 3600) / 60).toString().padStart(2, '0'), detik = (sisaWaktuDetik % 60).toString().padStart(2, '0');
         const teksSisaWaktu = `${jam}:${menit}:${detik}`;
-        const formData = new URLSearchParams({ action: "blokir_siswa", nis: localStorage.getItem("nis"), nama: localStorage.getItem("nama"), token: getTokenPrimaryKey(), alasan: "Kecurangan Layar Ganda / Split-Screen / Kehilangan Fokus Berulang", sisa_waktu: teksSisaWaktu });
+        const formData = new URLSearchParams({ action: "blokir_siswa", nis, nama: localStorage.getItem("nama"), token: tokenAktif, alasan: "Kecurangan Layar Ganda / Split-Screen / Kehilangan Fokus Berulang", sisa_waktu: teksSisaWaktu });
         fetch(API_URL, { method: "POST", body: formData }).then(() => {
             if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
             document.getElementById('exam-popup').innerHTML = ''; document.getElementById('exam-popup').style.display = 'none';
-            tampilToken(); alert(`Akses Anda telah diblokir! Sisa waktu terakhir Anda (${teksSisaWaktu}) telah disimpan ke server.`);
+            tampilToken(); alert(`Akses untuk token "${tokenAktif}" telah diblokir! Sisa waktu terakhir Anda (${teksSisaWaktu}) telah disimpan ke server.`);
         }).catch(() => {});
     }
 
-    function portalTerkunciTolakWaktu() {
-        const formData = new URLSearchParams({ action: "blokir_siswa", nis: localStorage.getItem("nis"), nama: localStorage.getItem("nama"), token: getTokenPrimaryKey(), alasan: "Ditolak masuk karena akumulasi waktu log pengerjaan telah habis", sisa_waktu: "00:00:00" });
+    function portalTerkunciTolakWaktu(tokenOverride = "") {
+        const nis = localStorage.getItem("nis");
+        const tokenAktif = cleanTokenDisplay(tokenOverride || getTokenPrimaryKey());
+        setTokenBlockedLocally(nis, tokenAktif, true);
+        const formData = new URLSearchParams({ action: "blokir_siswa", nis, nama: localStorage.getItem("nama"), token: tokenAktif, alasan: "Ditolak masuk karena akumulasi waktu log pengerjaan telah habis", sisa_waktu: "00:00:00" });
         fetch(API_URL, { method: "POST", body: formData }).then(() => tampilToken());
     }
 
@@ -1268,8 +1180,10 @@ iframe {
         if (sedangMengakhiriUjian) return; sedangMengakhiriUjian = true; setTombolLoading("btn-selesai", true, "Menyimpan...");
         ujianBerjalan = false; window.onbeforeunload = null; hentikanPemantauKeamanan();
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        localStorage.setItem("is_blocked", "true");
-        const formData = new URLSearchParams({ action: "blokir_siswa", nis: localStorage.getItem("nis"), nama: localStorage.getItem("nama"), token: getTokenPrimaryKey(), alasan: "Telah menyelesaikan ujian", sisa_waktu: "00:00:00" });
+        const nis = localStorage.getItem("nis");
+        const tokenAktif = getTokenPrimaryKey();
+        setTokenBlockedLocally(nis, tokenAktif, true);
+        const formData = new URLSearchParams({ action: "blokir_siswa", nis, nama: localStorage.getItem("nama"), token: tokenAktif, alasan: "Telah menyelesaikan ujian", sisa_waktu: "00:00:00" });
         const renderSelesai = (pesan) => {
             document.getElementById('exam-popup').innerHTML = ''; document.getElementById('exam-popup').style.display = 'none';
             document.getElementById('login-container').innerHTML = `<div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;"><h2 style="color: var(--dash-emerald); margin-top: 10px;">UJIAN SELESAI</h2><p style="color: var(--dash-secondary);">${pesan}</p><p style="color: var(--text-muted);">Silakan klik tombol di bawah jika siswa berikutnya akan menggunakan perangkat ini.</p><div style="max-width: 280px; margin: 20px auto 0 auto;"><button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">Clear History untuk Siswa Berikutnya</button></div></div>`;
@@ -1286,3 +1200,4 @@ iframe {
 </script>
 </body>
 </html>
+```[cite: 13]
