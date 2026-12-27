@@ -6,24 +6,28 @@
     <title>Dashboard Admin Terpadu - Portal Ujian</title>
     <style>
         :root {
-            --bg-canvas: #f8fafc;
-            --bg-surface: #ffffff;
-            --bg-subtle: #f1f5f9;
-            --border-hairline: #e2e8f0;
-            --border-strong: #cbd5e1;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #64748b;
-            --accent: #2563eb;
-            --accent-soft: #eff6ff;
-            --accent-text: #1d4ed8;
-            --danger: #dc2626;
-            --danger-soft: #fef2f2;
-            --success-dot: #10b981;
-            --sidebar-w: 256px;
-            --topbar-h: 60px;
-            --radius-md: 10px;
-            --radius-sm: 8px;
+            --bg-canvas: #0b041c;
+            --bg-panel: #160934;
+            --bg-card: #1d0c42;
+            --bg-card-hover: #271158;
+            --border-violet: rgba(168, 85, 247, 0.28);
+            --border-strong: rgba(217, 70, 239, 0.55);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #a78bfa;
+            --neon-purple: #7c3aed;
+            --neon-pink: #ec4899;
+            --neon-cyan: #22d3ee;
+            --grad-active: linear-gradient(90deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+            --grad-glow: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 52%, #ec4899 100%);
+            --danger: #fb7185;
+            --danger-bg: rgba(225, 29, 72, 0.16);
+            --success: #34d399;
+            --sidebar-w: 268px;
+            --topbar-h: 62px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -36,7 +40,11 @@
 
         body {
             font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-            background: var(--bg-canvas);
+            background:
+                radial-gradient(circle at 12% 14%, rgba(124, 58, 237, 0.34), transparent 36%),
+                radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.22), transparent 40%),
+                radial-gradient(circle at 60% 10%, rgba(34, 211, 238, 0.12), transparent 35%),
+                var(--bg-canvas);
             color: var(--text-primary);
             display: flex;
             overflow: hidden;
@@ -44,12 +52,12 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* SIDEBAR (CLEAN FLAT SAAS) */
+        /* SIDEBAR NEON VIOLET */
         .sidebar {
             width: var(--sidebar-w);
             flex-shrink: 0;
-            background: var(--bg-surface);
-            border-right: 1px solid var(--border-hairline);
+            background: linear-gradient(180deg, #1d0944 0%, #12052c 100%);
+            border-right: 1px solid var(--border-violet);
             display: flex;
             flex-direction: column;
             z-index: 120;
@@ -58,12 +66,13 @@
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
             transition: transform 0.22s ease;
+            box-shadow: 8px 0 32px rgba(5, 1, 16, 0.55);
         }
 
         .sidebar-brand {
-            height: var(--topbar-h);
-            padding: 0 14px 0 18px;
-            border-bottom: 1px solid var(--border-hairline);
+            min-height: 76px;
+            padding: 14px 14px 14px 18px;
+            border-bottom: 1px solid var(--border-violet);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -79,28 +88,37 @@
         }
 
         .brand-mark {
-            width: 32px;
-            height: 32px;
-            border-radius: var(--radius-sm);
-            background: var(--accent-soft);
-            color: var(--accent);
-            border: 1px solid #bfdbfe;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--grad-glow);
+            padding: 2px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
-            font-weight: 700;
             flex-shrink: 0;
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+        }
+
+        .brand-mark-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            background: #140631;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
         }
 
         .brand-text { min-width: 0; }
 
         .brand-text strong {
             display: block;
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 700;
             letter-spacing: -0.01em;
-            color: var(--text-primary);
+            color: #ffffff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -110,7 +128,7 @@
             display: block;
             font-size: 11px;
             color: var(--text-muted);
-            margin-top: 1px;
+            margin-top: 2px;
         }
 
         .drawer-close {
@@ -118,28 +136,83 @@
             width: 34px;
             height: 34px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border-hairline);
-            background: var(--bg-surface);
-            color: var(--text-secondary);
+            border: 1px solid var(--border-violet);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
             font-size: 16px;
-            line-height: 1;
             cursor: pointer;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
 
-        .drawer-close:hover {
-            background: var(--bg-subtle);
-            color: var(--text-primary);
+        .admin-profile-box {
+            margin: 14px 12px 4px;
+            padding: 12px 13px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-violet);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--grad-glow);
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar span {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1a093f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .profile-meta { min-width: 0; }
+
+        .admin-pill {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .session-status {
+            margin-top: 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
         }
 
         .nav-section {
-            padding: 16px 12px 8px;
+            padding: 16px 16px 8px;
             font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.1em;
             color: var(--text-muted);
             flex-shrink: 0;
         }
@@ -147,8 +220,8 @@
         .module-tabs {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            padding: 0 10px 10px;
+            gap: 6px;
+            padding: 0 12px 12px;
             flex: 1;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
@@ -160,7 +233,7 @@
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-secondary);
-            padding: 10px 12px;
+            padding: 10px 13px;
             border-radius: var(--radius-sm);
             font-family: inherit;
             font-size: 13px;
@@ -168,21 +241,22 @@
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
             text-align: left;
-            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            transition: all 0.16s ease;
         }
 
         .mod-btn:hover {
-            background: var(--bg-subtle);
-            color: var(--text-primary);
+            background: rgba(139, 92, 246, 0.14);
+            border-color: rgba(168, 85, 247, 0.25);
+            color: #ffffff;
         }
 
         .mod-btn.active {
-            background: var(--accent-soft);
-            border-color: #dbeafe;
-            color: var(--accent-text);
+            background: var(--grad-active);
+            color: #ffffff;
             font-weight: 700;
+            box-shadow: 0 6px 22px rgba(192, 38, 211, 0.35);
         }
 
         .mod-icon {
@@ -205,36 +279,31 @@
 
         .sidebar-footer {
             padding: 12px;
-            border-top: 1px solid var(--border-hairline);
-            background: var(--bg-canvas);
+            border-top: 1px solid var(--border-violet);
+            background: rgba(8, 2, 22, 0.55);
             flex-shrink: 0;
         }
 
-        .session-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-hairline);
+        .sidebar-logout-btn {
+            width: 100%;
+            min-height: 40px;
             border-radius: var(--radius-sm);
-            padding: 10px 12px;
-            display: flex;
+            border: 1px solid rgba(251, 113, 133, 0.4);
+            background: var(--danger-bg);
+            color: #fecdd3;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
             align-items: center;
-            gap: 9px;
+            justify-content: center;
+            gap: 8px;
         }
 
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--success-dot);
-            flex-shrink: 0;
-        }
-
-        .admin-pill {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-primary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .sidebar-logout-btn:hover {
+            background: rgba(225, 29, 72, 0.28);
+            color: #ffffff;
         }
 
         /* MAIN SHELL */
@@ -252,13 +321,14 @@
         /* TOPBAR */
         .topbar {
             height: var(--topbar-h);
-            background: var(--bg-surface);
-            border-bottom: 1px solid var(--border-hairline);
+            background: rgba(22, 9, 52, 0.78);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-violet);
             padding: 0 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
             flex-shrink: 0;
         }
 
@@ -274,18 +344,14 @@
             width: 40px;
             height: 40px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border-strong);
-            background: var(--bg-surface);
+            border: 1px solid var(--border-violet);
+            background: var(--bg-card);
             color: var(--text-primary);
             font-size: 18px;
             cursor: pointer;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-        }
-
-        .drawer-toggle:hover {
-            background: var(--bg-subtle);
         }
 
         .breadcrumb {
@@ -302,11 +368,11 @@
         }
 
         .breadcrumb-sep {
-            color: var(--border-strong);
+            color: rgba(167, 139, 250, 0.5);
         }
 
         .breadcrumb-current {
-            color: var(--text-primary);
+            color: #ffffff;
             font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
@@ -318,6 +384,17 @@
             align-items: center;
             gap: 8px;
             flex-shrink: 0;
+        }
+
+        .clock-pill {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-violet);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-variant-numeric: tabular-nums;
         }
 
         .tool-link,
@@ -333,29 +410,29 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition: all 0.15s ease;
         }
 
         .tool-link {
-            text-decoration: none;
-            color: var(--text-secondary);
-            background: var(--bg-surface);
-            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            background: var(--bg-card);
+            border: 1px solid var(--border-violet);
         }
 
         .tool-link:hover {
-            background: var(--bg-subtle);
-            color: var(--text-primary);
+            background: var(--bg-card-hover);
+            border-color: var(--border-strong);
         }
 
         .logout-btn {
-            background: var(--bg-surface);
-            color: var(--danger);
-            border: 1px solid #fecaca;
+            background: var(--danger-bg);
+            color: #fecdd3;
+            border: 1px solid rgba(251, 113, 133, 0.45);
         }
 
         .logout-btn:hover {
-            background: var(--danger-soft);
+            background: rgba(225, 29, 72, 0.3);
+            color: #ffffff;
         }
 
         /* WORKSPACE & IFRAME */
@@ -369,11 +446,14 @@
         .frame-wrapper {
             flex: 1;
             min-height: 0;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-hairline);
-            border-radius: var(--radius-md);
+            background: var(--bg-panel);
+            border: 1px solid var(--border-violet);
+            border-radius: var(--radius-lg);
             overflow: hidden;
             display: flex;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+                0 18px 45px rgba(4, 1, 14, 0.65);
         }
 
         iframe {
@@ -381,6 +461,7 @@
             height: 100%;
             border: none;
             display: block;
+            background: #f8fafc;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -389,9 +470,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.4);
+            background: rgba(5, 1, 16, 0.65);
             z-index: 110;
-            backdrop-filter: blur(1px);
+            backdrop-filter: blur(2px);
         }
 
         @media (max-width: 900px) {
@@ -405,9 +486,8 @@
                 top: 0;
                 bottom: 0;
                 left: 0;
-                width: min(280px, 84vw);
+                width: min(284px, 85vw);
                 transform: translateX(-100%);
-                box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
             }
 
             body.sidebar-open .sidebar {
@@ -421,6 +501,10 @@
             .topbar {
                 height: 56px;
                 padding: 0 12px;
+            }
+
+            .clock-pill {
+                display: none;
             }
 
             .workspace {
@@ -455,7 +539,7 @@
             }
 
             .frame-wrapper {
-                border-radius: 8px;
+                border-radius: 12px;
             }
         }
     </style>
@@ -467,13 +551,26 @@
 <aside class="sidebar" id="sidebar" aria-label="Navigasi Modul Admin">
     <div class="sidebar-brand">
         <div class="brand-group">
-            <div class="brand-mark">🛡️</div>
+            <div class="brand-mark">
+                <div class="brand-mark-inner">🛡️</div>
+            </div>
             <div class="brand-text">
                 <strong>ExamAdmin Cloud</strong>
                 <small>Portal Ujian Terpadu</small>
             </div>
         </div>
         <button type="button" class="drawer-close" aria-label="Tutup menu navigasi" onclick="toggleSidebar(false)">✕</button>
+    </div>
+
+    <div class="admin-profile-box">
+        <div class="profile-avatar" aria-hidden="true"><span>👤</span></div>
+        <div class="profile-meta">
+            <div class="admin-pill" id="adminSessionBadge">Memuat sesi...</div>
+            <div class="session-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Online · Admin</span>
+            </div>
+        </div>
     </div>
 
     <div class="nav-section">Modul Utama</div>
@@ -530,10 +627,9 @@
     </nav>
 
     <div class="sidebar-footer">
-        <div class="session-card">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="admin-pill" id="adminSessionBadge">Memuat sesi...</span>
-        </div>
+        <button type="button" class="sidebar-logout-btn" onclick="logoutAdmin()">
+            <span>🚪</span><span>Keluar Sesi Admin</span>
+        </button>
     </div>
 </aside>
 
@@ -549,6 +645,8 @@
         </div>
 
         <div class="topbar-right">
+            <span class="clock-pill" id="liveClock">--:--</span>
+
             <button type="button" class="tool-link" onclick="reloadModulAktif()" title="Muat ulang modul">
                 <span>🔄</span><span class="btn-text">Muat Ulang</span>
             </button>
@@ -590,6 +688,17 @@ const MODULE_LABELS = {
     "pengaturan_admin.html": "Kelola Admin"
 };
 
+function updateLiveClock() {
+    const el = document.getElementById("liveClock");
+    if (!el) return;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    el.textContent = `${hh}:${mm}`;
+}
+updateLiveClock();
+setInterval(updateLiveClock, 15000);
+
 function sanitizeModuleName(rawValue) {
     const cleaned = String(rawValue || "").trim();
     if (!cleaned) return "";
@@ -618,7 +727,7 @@ function getInitialModule() {
 
 function buildLoginRedirectUrl() {
     const targetMod = getInitialModule();
-    const currentFile = (window.location.pathname.split("/").pop() || "dshboard_admin_2.html")
+    const currentFile = (window.location.pathname.split("/").pop() || "dshboard_admin.html")
         + `?module=${encodeURIComponent(targetMod)}`;
     return `${LOGIN_PAGE_URL}?redirect=${encodeURIComponent(currentFile)}`;
 }
@@ -637,7 +746,7 @@ function buildLoginRedirectUrl() {
         }
 
         const badge = document.getElementById("adminSessionBadge");
-        badge.textContent = `${session.nama || session.username} · Admin`;
+        badge.textContent = session.nama || session.username || "Admin";
     } catch (e) {
         window.location.replace(buildLoginRedirectUrl());
     }
@@ -691,14 +800,10 @@ function bukaModul(fileName) {
     if (!safeMod) return;
 
     const frame = document.getElementById("moduleFrame");
-    const newTabLink = document.getElementById("openNewTabLink");
     const breadcrumb = document.getElementById("activeBreadcrumb");
     const targetUrl = getModuleUrl(safeMod);
 
     frame.src = targetUrl;
-    if (newTabLink) {
-        newTabLink.href = targetUrl;
-    }
     if (breadcrumb) {
         breadcrumb.textContent = MODULE_LABELS[safeMod] || safeMod;
     }
