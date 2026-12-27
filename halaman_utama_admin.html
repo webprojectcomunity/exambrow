@@ -4,20 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Halaman Utama Admin</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="loadChartFallback()"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" referrerpolicy="no-referrer">
     <script>
-        function loadChartFallback() {
+        function __loadChartAssets(sources, idx) {
             if (window.Chart) return;
-            const s = document.createElement("script");
-            s.src = "assets/chart.umd.min.js";
-            s.async = false;
-            s.onerror = function () {
+            if (!Array.isArray(sources) || idx >= sources.length) {
                 window.__CHART_LOAD_FAILED__ = true;
+                return;
+            }
+            const s = document.createElement("script");
+            s.src = sources[idx];
+            s.async = false;
+            s.referrerPolicy = "no-referrer";
+            s.onload = function () {
+                if (!window.Chart) __loadChartAssets(sources, idx + 1);
+            };
+            s.onerror = function () {
+                __loadChartAssets(sources, idx + 1);
             };
             document.head.appendChild(s);
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" referrerpolicy="no-referrer" onload="if(!window.Chart)__loadChartAssets(['assets/chart.umd.min.js'],0)" onerror="__loadChartAssets(['https://unpkg.com/chart.js@4.4.3/dist/chart.umd.min.js','assets/chart.umd.min.js'],0)"></script>
     <style>
         :root {
             --bg-canvas: #0b041c;
@@ -763,6 +771,7 @@ const CURRENT_MODULE = "halaman_utama_admin.html";
 const LOGIN_ADMIN_URL = "login_admin.html";
 
 let neonToastTimer = null;
+let lastStatsSnapshot = {};
 
 function setNeonLoadToast(state, label, sub = "", autoHideMs = 0) {
     const toast = document.getElementById("neonLoadToast");
@@ -937,12 +946,13 @@ function renderChartFallback(labels, selesaiSeries, curangSeries) {
 
     fallbackEl.innerHTML = `
         <div style="font-weight:700;color:#f8fafc;">Perbandingan Penyelesaian &amp; Kecurangan per Sesi</div>
-        <div style="font-size:11.5px;color:#fda4af;">Chart.js diblokir kebijakan lintas-origin (NotSameOrigin); menampilkan ringkasan fallback.</div>
+        <div style="font-size:11.5px;color:#fda4af;">Chart.js tidak dapat dimuat (CORS / offline); menampilkan ringkasan fallback.</div>
         ${rowsHtml}
     `;
 }
 
 function renderCharts(stats) {
+    lastStatsSnapshot = stats || {};
     const rincian = (stats && stats.rincianSesi) ? stats.rincianSesi : {};
 
     const sesiLabels = Object.keys(rincian);
@@ -1121,7 +1131,14 @@ async function muatSemuaData() {
 if (INSIDE_SHELL && ACTIVE_SESSION) {
     document.getElementById("adminBadge").textContent =
         `Admin: ${ACTIVE_SESSION.nama || ACTIVE_SESSION.username || "Aktif"}`;
-    window.addEventListener("DOMContentLoaded", muatSemuaData);
+    window.addEventListener("DOMContentLoaded", function () {
+        muatSemuaData();
+        setTimeout(function () {
+            if (window.Chart && !chartSesiInstance && Object.keys(lastStatsSnapshot).length) {
+                renderCharts(lastStatsSnapshot);
+            }
+        }, 1200);
+    });
 }
 </script>
 </body>
