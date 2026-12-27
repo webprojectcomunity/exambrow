@@ -4,8 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Halaman Utama Admin</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="loadChartFallback()"></script>
+    <script>
+        function loadChartFallback() {
+            if (window.Chart) return;
+            const s = document.createElement("script");
+            s.src = "assets/chart.umd.min.js";
+            s.async = false;
+            s.onerror = function () {
+                window.__CHART_LOAD_FAILED__ = true;
+            };
+            document.head.appendChild(s);
+        }
+    </script>
     <style>
         :root {
             --bg-canvas: #0b041c;
@@ -359,6 +371,34 @@
             background: var(--bg-sub);
             position: relative;
             min-height: 330px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-fallback {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .chart-fallback-row {
+            display: grid;
+            grid-template-columns: 140px 1fr 56px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-fallback-bar-wrap {
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.16);
+            overflow: hidden;
+            display: flex;
         }
 
         /* Filter & Tabel Afiliasi */
@@ -572,7 +612,6 @@
         </div>
     </div>
 
-    <!-- #3 JUMLAH SELURUH SISWA YANG SUDAH TERINPUT + RINGKASAN GLOBAL -->
     <div class="kpi-grid">
         <div class="kpi-card primary">
             <div class="kpi-label">Jumlah Seluruh Siswa Terinput</div>
@@ -596,14 +635,12 @@
         </div>
     </div>
 
-    <!-- #1 GRAFIK KECURANGAN DAN PENYELESAIAN UJIAN SECARA GLOBAL SESI ADMIN -->
     <section class="panel">
         <div class="panel-head">
             <h2><i class="fa-solid fa-chart-column"></i> Grafik Kecurangan &amp; Penyelesaian Ujian (Global)</h2>
             <span id="chartUpdatedAt">Memuat statistik...</span>
         </div>
         <div class="charts-grid">
-            <!-- Kartu Cincin Neon -->
             <div class="ring-card">
                 <div class="ring-card-head">
                     <h3 class="ring-card-title">Sesi Ujian Aktif</h3>
@@ -647,14 +684,13 @@
                 </div>
             </div>
 
-            <!-- Grafik Perbandingan Sesi -->
             <div class="chart-box">
                 <canvas id="chartSesiGlobal"></canvas>
+                <div id="chartFallback" class="chart-fallback" style="display:none;"></div>
             </div>
         </div>
     </section>
 
-    <!-- #2 INFORMASI MATA PELAJARAN DAN GURU YANG SUDAH TERAFILIASI -->
     <section class="panel">
         <div class="panel-head">
             <h2><i class="fa-solid fa-chalkboard-user"></i> Mata Pelajaran &amp; Guru Terafiliasi</h2>
@@ -873,6 +909,39 @@ function updateNeonRing(selesai, curang, jumlahSesi) {
     document.getElementById("ringIntegritas").textContent = `${integritasPct.toFixed(1)}%`;
 }
 
+function renderChartFallback(labels, selesaiSeries, curangSeries) {
+    const canvasEl = document.getElementById("chartSesiGlobal");
+    const fallbackEl = document.getElementById("chartFallback");
+    if (!canvasEl || !fallbackEl) return;
+
+    canvasEl.style.display = "none";
+    fallbackEl.style.display = "flex";
+
+    const maxVal = Math.max(1, ...selesaiSeries, ...curangSeries);
+    const rowsHtml = labels.map((label, idx) => {
+        const s = selesaiSeries[idx] || 0;
+        const c = curangSeries[idx] || 0;
+        const sPct = Math.round((s / maxVal) * 100);
+        const cPct = Math.round((c / maxVal) * 100);
+        return `
+            <div class="chart-fallback-row">
+                <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e2e8f0;font-weight:600;">${escapeHtml(label)}</div>
+                <div class="chart-fallback-bar-wrap" title="Selesai: ${s} | Curang: ${c}">
+                    <div style="width:${sPct}%;background:#10b981;"></div>
+                    <div style="width:${cPct}%;background:#ec4899;"></div>
+                </div>
+                <div style="text-align:right;font-variant-numeric:tabular-nums;color:#cbd5e1;">${s}/${c}</div>
+            </div>
+        `;
+    }).join("");
+
+    fallbackEl.innerHTML = `
+        <div style="font-weight:700;color:#f8fafc;">Perbandingan Penyelesaian &amp; Kecurangan per Sesi</div>
+        <div style="font-size:11.5px;color:#fda4af;">Chart.js diblokir kebijakan lintas-origin (NotSameOrigin); menampilkan ringkasan fallback.</div>
+        ${rowsHtml}
+    `;
+}
+
 function renderCharts(stats) {
     const rincian = (stats && stats.rincianSesi) ? stats.rincianSesi : {};
 
@@ -888,22 +957,36 @@ function renderCharts(stats) {
 
     updateNeonRing(totalSelesai, totalCurang, sesiLabels.length);
 
-    const ctxSesi = document.getElementById("chartSesiGlobal").getContext("2d");
+    const labels = sesiLabels.length ? sesiLabels : ["Belum Ada Sesi"];
+    const sData = sesiLabels.length ? selesaiSeries : [0];
+    const cData = sesiLabels.length ? curangSeries : [0];
+
+    if (typeof window.Chart === "undefined") {
+        renderChartFallback(labels, sData, cData);
+        return;
+    }
+
+    const canvasEl = document.getElementById("chartSesiGlobal");
+    const fallbackEl = document.getElementById("chartFallback");
+    if (canvasEl) canvasEl.style.display = "block";
+    if (fallbackEl) fallbackEl.style.display = "none";
+
+    const ctxSesi = canvasEl.getContext("2d");
     if (chartSesiInstance) chartSesiInstance.destroy();
     chartSesiInstance = new Chart(ctxSesi, {
         type: "bar",
         data: {
-            labels: sesiLabels.length ? sesiLabels : ["Belum Ada Sesi"],
+            labels,
             datasets: [
                 {
                     label: "Penyelesaian Ujian",
-                    data: sesiLabels.length ? selesaiSeries : [0],
+                    data: sData,
                     backgroundColor: "#10b981",
                     borderRadius: 7
                 },
                 {
                     label: "Kecurangan / Blokir",
-                    data: sesiLabels.length ? curangSeries : [0],
+                    data: cData,
                     backgroundColor: "#ec4899",
                     borderRadius: 7
                 }
