@@ -18,10 +18,10 @@
             --text-secondary: #cbd5e1;
             --text-muted: #a78bfa;
             --grad-primary: linear-gradient(90deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+            --grad-ring: linear-gradient(135deg, #22d3ee 0%, #818cf8 48%, #ec4899 100%);
             --accent-cyan: #22d3ee;
             --accent-emerald: #34d399;
             --accent-rose: #fb7185;
-            --accent-amber: #fbbf24;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -193,20 +193,171 @@
 
         .charts-grid {
             display: grid;
-            grid-template-columns: 1.5fr 1fr;
+            grid-template-columns: 0.92fr 1.28fr;
             gap: 16px;
+            align-items: stretch;
         }
-        @media (max-width: 900px) {
+        @media (max-width: 960px) {
             .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Kartu Cincin Neon — Referensi image_c0cbfa.png */
+        .ring-card {
+            border: 1px solid var(--border-violet);
+            border-radius: 16px;
+            padding: 18px;
+            background: linear-gradient(180deg, rgba(29, 12, 66, 0.92) 0%, rgba(18, 6, 43, 0.98) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            min-height: 330px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .ring-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .ring-card-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .ring-info-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(203, 213, 225, 0.45);
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: default;
+        }
+
+        .ring-stage {
+            position: relative;
+            width: 204px;
+            height: 204px;
+            margin: 2px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+            overflow: visible;
+            filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.42));
+        }
+
+        .ring-track-outer {
+            fill: none;
+            stroke: rgba(148, 163, 184, 0.16);
+            stroke-width: 10;
+        }
+
+        .ring-track-inner {
+            fill: none;
+            stroke: rgba(148, 163, 184, 0.14);
+            stroke-width: 6;
+        }
+
+        .ring-arc-outer {
+            fill: none;
+            stroke: url(#neonRingGrad);
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.55s ease;
+        }
+
+        .ring-arc-inner {
+            fill: none;
+            stroke: url(#neonInnerGrad);
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.55s ease;
+        }
+
+        .ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .ring-percent {
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1.05;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ring-caption {
+            margin-top: 4px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        .ring-metrics {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            padding-top: 8px;
+        }
+
+        .ring-metric {
+            text-align: center;
+        }
+
+        .ring-metric strong {
+            display: block;
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ring-metric span {
+            display: block;
+            margin-top: 2px;
+            font-size: 11.5px;
+            color: #94a3b8;
+        }
+
+        .ring-divider {
+            width: 1px;
+            height: 30px;
+            background: rgba(148, 163, 184, 0.25);
         }
 
         .chart-box {
             border: 1px solid var(--border-violet);
-            border-radius: 13px;
-            padding: 14px;
+            border-radius: 16px;
+            padding: 16px;
             background: var(--bg-sub);
             position: relative;
-            min-height: 295px;
+            min-height: 330px;
         }
 
         /* Filter & Tabel Afiliasi */
@@ -351,11 +502,53 @@
             <span id="chartUpdatedAt">Memuat statistik...</span>
         </div>
         <div class="charts-grid">
+            <!-- Kartu Cincin Neon (Referensi image_c0cbfa.png) -->
+            <div class="ring-card">
+                <div class="ring-card-head">
+                    <h3 class="ring-card-title">Sesi Ujian Aktif</h3>
+                    <span class="ring-info-btn" title="Persentase penyelesaian dari total peserta terpantau">i</span>
+                </div>
+
+                <div class="ring-stage">
+                    <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="neonRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#22d3ee"/>
+                                <stop offset="52%" stop-color="#818cf8"/>
+                                <stop offset="100%" stop-color="#ec4899"/>
+                            </linearGradient>
+                            <linearGradient id="neonInnerGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#c026d3"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="ring-track-outer" cx="100" cy="100" r="84"/>
+                        <circle class="ring-track-inner" cx="100" cy="100" r="68"/>
+                        <circle id="ringArcOuter" class="ring-arc-outer" cx="100" cy="100" r="84"/>
+                        <circle id="ringArcInner" class="ring-arc-inner" cx="100" cy="100" r="68"/>
+                    </svg>
+                    <div class="ring-center">
+                        <div id="ringPercent" class="ring-percent">0%</div>
+                        <div class="ring-caption">Siswa Aktif</div>
+                    </div>
+                </div>
+
+                <div class="ring-metrics">
+                    <div class="ring-metric">
+                        <strong id="ringSesiCount">0</strong>
+                        <span>Sesi Berjalan</span>
+                    </div>
+                    <div class="ring-divider" aria-hidden="true"></div>
+                    <div class="ring-metric">
+                        <strong id="ringIntegritas">100%</strong>
+                        <span>Integritas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik Perbandingan Sesi -->
             <div class="chart-box">
                 <canvas id="chartSesiGlobal"></canvas>
-            </div>
-            <div class="chart-box">
-                <canvas id="chartIndikatorGlobal"></canvas>
             </div>
         </div>
     </section>
@@ -461,7 +654,6 @@ window.addEventListener("pageshow", function () {
 
 let afiliasiRows = [];
 let chartSesiInstance = null;
-let chartIndikatorInstance = null;
 
 function escapeHtml(str) {
     return String(str ?? "")
@@ -484,9 +676,32 @@ function classifyGuru(item) {
     return { nama: "-", status: "kosong", label: "Belum Terafiliasi" };
 }
 
+function updateNeonRing(selesai, curang, jumlahSesi) {
+    const total = Math.max(0, Number(selesai) + Number(curang));
+    const aktifPct = total > 0 ? Math.round((Number(selesai) / total) * 100) : 0;
+    const integritasPct = total > 0 ? ((total - Number(curang)) / total) * 100 : 100;
+
+    const rOuter = 84;
+    const rInner = 68;
+    const cOuter = 2 * Math.PI * rOuter;
+    const cInner = 2 * Math.PI * rInner;
+
+    const outerEl = document.getElementById("ringArcOuter");
+    const innerEl = document.getElementById("ringArcInner");
+
+    outerEl.style.strokeDasharray = `${cOuter}`;
+    outerEl.style.strokeDashoffset = `${cOuter * (1 - Math.min(100, Math.max(0, aktifPct)) / 100)}`;
+
+    innerEl.style.strokeDasharray = `${cInner}`;
+    innerEl.style.strokeDashoffset = `${cInner * (1 - Math.min(100, Math.max(0, integritasPct)) / 100)}`;
+
+    document.getElementById("ringPercent").textContent = `${aktifPct}%`;
+    document.getElementById("ringSesiCount").textContent = String(jumlahSesi);
+    document.getElementById("ringIntegritas").textContent = `${integritasPct.toFixed(1)}%`;
+}
+
 function renderCharts(stats) {
     const rincian = (stats && stats.rincianSesi) ? stats.rincianSesi : {};
-    const indikator = (stats && stats.byIndikator) ? stats.byIndikator : {};
 
     const sesiLabels = Object.keys(rincian);
     const selesaiSeries = sesiLabels.map(k => Number(rincian[k].selesai || 0));
@@ -497,6 +712,8 @@ function renderCharts(stats) {
 
     document.getElementById("kpiSelesai").textContent = totalSelesai;
     document.getElementById("kpiCurang").textContent = totalCurang;
+
+    updateNeonRing(totalSelesai, totalCurang, sesiLabels.length);
 
     const ctxSesi = document.getElementById("chartSesiGlobal").getContext("2d");
     if (chartSesiInstance) chartSesiInstance.destroy();
@@ -509,13 +726,13 @@ function renderCharts(stats) {
                     label: "Penyelesaian Ujian",
                     data: sesiLabels.length ? selesaiSeries : [0],
                     backgroundColor: "#10b981",
-                    borderRadius: 6
+                    borderRadius: 7
                 },
                 {
                     label: "Kecurangan / Blokir",
                     data: sesiLabels.length ? curangSeries : [0],
                     backgroundColor: "#ec4899",
-                    borderRadius: 6
+                    borderRadius: 7
                 }
             ]
         },
@@ -526,7 +743,8 @@ function renderCharts(stats) {
                 title: {
                     display: true,
                     text: "Perbandingan Penyelesaian & Kecurangan per Sesi",
-                    color: "#f8fafc"
+                    color: "#f8fafc",
+                    font: { size: 14, weight: "700" }
                 },
                 legend: { labels: { color: "#cbd5e1" } }
             },
@@ -540,38 +758,6 @@ function renderCharts(stats) {
                     ticks: { precision: 0, color: "#cbd5e1" },
                     grid: { color: "rgba(168, 85, 247, 0.14)" }
                 }
-            }
-        }
-    });
-
-    const indLabels = Object.keys(indikator);
-    const indValues = indLabels.map(k => Number(indikator[k] || 0));
-
-    const ctxInd = document.getElementById("chartIndikatorGlobal").getContext("2d");
-    if (chartIndikatorInstance) chartIndikatorInstance.destroy();
-    chartIndikatorInstance = new Chart(ctxInd, {
-        type: "doughnut",
-        data: {
-            labels: indLabels.length ? indLabels : ["Belum Ada Data"],
-            datasets: [{
-                data: indLabels.length ? indValues : [1],
-                borderColor: "#12062b",
-                borderWidth: 2,
-                backgroundColor: [
-                    "#10b981", "#ec4899", "#f59e0b", "#38bdf8", "#a855f7", "#22d3ee"
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                title: {
-                    display: true,
-                    text: "Distribusi Indikator Global",
-                    color: "#f8fafc"
-                },
-                legend: { position: "bottom", labels: { color: "#cbd5e1" } }
             }
         }
     });
