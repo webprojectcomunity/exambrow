@@ -113,6 +113,7 @@
             transition: transform 0.12s ease, opacity 0.15s ease;
         }
         .btn-refresh:hover { opacity: 0.94; transform: translateY(-1px); }
+        .btn-refresh:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
 
         /* Ringkasan Angka */
         .kpi-grid {
@@ -201,7 +202,7 @@
             .charts-grid { grid-template-columns: 1fr; }
         }
 
-        /* Kartu Cincin Neon — Referensi image_c0cbfa.png */
+        /* Kartu Cincin Neon */
         .ring-card {
             border: 1px solid var(--border-violet);
             border-radius: 16px;
@@ -454,6 +455,106 @@
             font-size: 12px;
         }
         .status-msg { font-size: 12.5px; color: var(--text-muted); margin-top: 9px; }
+
+        /* TOAST / POPUP LOADING NEON SEGMENTED RING */
+        .neon-load-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 12999;
+            background: rgba(4, 1, 12, 0.62);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .neon-load-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .neon-load-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -44%) scale(0.94);
+            z-index: 13000;
+            width: 224px;
+            height: 224px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 6, 56, 0.96) 54%, rgba(6, 1, 16, 0.98) 100%);
+            border: 1px solid rgba(217, 70, 239, 0.45);
+            box-shadow:
+                0 0 42px rgba(192, 38, 211, 0.52),
+                inset 0 0 28px rgba(168, 85, 247, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .neon-load-toast.is-open {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .neon-seg-svg {
+            position: absolute;
+            inset: 8px;
+            width: calc(100% - 16px);
+            height: calc(100% - 16px);
+            filter: drop-shadow(0 0 12px #d946ef) drop-shadow(0 0 24px rgba(168, 85, 247, 0.85));
+            animation: neonSegSpin 1.25s linear infinite;
+        }
+        .neon-load-toast.is-done .neon-seg-svg,
+        .neon-load-toast.is-error .neon-seg-svg {
+            animation: none;
+        }
+        .neon-load-toast.is-done {
+            border-color: rgba(52, 211, 153, 0.72);
+            box-shadow: 0 0 38px rgba(16, 185, 129, 0.42), inset 0 0 24px rgba(16, 185, 129, 0.2);
+        }
+        .neon-load-toast.is-error {
+            border-color: rgba(251, 113, 133, 0.78);
+            box-shadow: 0 0 38px rgba(244, 63, 94, 0.45), inset 0 0 24px rgba(244, 63, 94, 0.2);
+        }
+
+        .neon-load-center {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 0 18px;
+            text-align: center;
+        }
+        .neon-load-label {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            color: #e879f9;
+            text-shadow: 0 0 14px rgba(217, 70, 239, 0.9);
+        }
+        .neon-load-toast.is-done .neon-load-label {
+            color: #6ee7b7;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+        }
+        .neon-load-toast.is-error .neon-load-label {
+            color: #fda4af;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+        }
+        .neon-load-sub {
+            font-size: 10.5px;
+            color: #cbd5e1;
+            opacity: 0.88;
+        }
+
+        @keyframes neonSegSpin {
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -465,7 +566,7 @@
         </div>
         <div class="header-actions">
             <span id="adminBadge" class="session-pill">Admin</span>
-            <button type="button" class="btn-refresh" onclick="muatSemuaData()">
+            <button type="button" id="btnRefreshData" class="btn-refresh" onclick="muatSemuaData()">
                 <i class="fa-solid fa-rotate"></i> Refresh Data
             </button>
         </div>
@@ -502,7 +603,7 @@
             <span id="chartUpdatedAt">Memuat statistik...</span>
         </div>
         <div class="charts-grid">
-            <!-- Kartu Cincin Neon (Referensi image_c0cbfa.png) -->
+            <!-- Kartu Cincin Neon -->
             <div class="ring-card">
                 <div class="ring-card-head">
                     <h3 class="ring-card-title">Sesi Ujian Aktif</h3>
@@ -590,6 +691,32 @@
     </section>
 </div>
 
+<!-- TOAST / POPUP LOADING NEON -->
+<div id="neonLoadBackdrop" class="neon-load-backdrop" aria-hidden="true"></div>
+<div id="neonLoadToast" class="neon-load-toast" role="status" aria-live="polite">
+    <svg id="neonSegSvg" class="neon-seg-svg" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+            <linearGradient id="segPurpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f0abfc"/>
+                <stop offset="50%" stop-color="#c026d3"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+        </defs>
+        <circle
+            id="neonSegRing"
+            cx="100" cy="100" r="84"
+            fill="none"
+            stroke="url(#segPurpleGrad)"
+            stroke-width="15"
+            stroke-dasharray="7.2 7.5"
+        />
+    </svg>
+    <div class="neon-load-center">
+        <span id="neonLoadLabel" class="neon-load-label">LOADING</span>
+        <span id="neonLoadSub" class="neon-load-sub">Memuat data server...</span>
+    </div>
+</div>
+
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 
@@ -598,6 +725,52 @@ const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
 const DASHBOARD_SHELL_URL = "dshboard_admin.html";
 const CURRENT_MODULE = "halaman_utama_admin.html";
 const LOGIN_ADMIN_URL = "login_admin.html";
+
+let neonToastTimer = null;
+
+function setNeonLoadToast(state, label, sub = "", autoHideMs = 0) {
+    const toast = document.getElementById("neonLoadToast");
+    const backdrop = document.getElementById("neonLoadBackdrop");
+    const labelEl = document.getElementById("neonLoadLabel");
+    const subEl = document.getElementById("neonLoadSub");
+    const ringEl = document.getElementById("neonSegRing");
+    if (!toast || !labelEl || !subEl) return;
+
+    clearTimeout(neonToastTimer);
+    toast.classList.remove("is-done", "is-error");
+
+    if (state === "done") {
+        toast.classList.add("is-done");
+        if (ringEl) {
+            ringEl.setAttribute("stroke", "#34d399");
+            ringEl.removeAttribute("stroke-dasharray");
+        }
+    } else if (state === "error") {
+        toast.classList.add("is-error");
+        if (ringEl) {
+            ringEl.setAttribute("stroke", "#fb7185");
+            ringEl.removeAttribute("stroke-dasharray");
+        }
+    } else {
+        if (ringEl) {
+            ringEl.setAttribute("stroke", "url(#segPurpleGrad)");
+            ringEl.setAttribute("stroke-dasharray", "7.2 7.5");
+        }
+    }
+
+    labelEl.textContent = label;
+    subEl.textContent = sub;
+
+    if (backdrop) backdrop.classList.add("is-open");
+    toast.classList.add("is-open");
+
+    if (autoHideMs > 0) {
+        neonToastTimer = setTimeout(() => {
+            toast.classList.remove("is-open");
+            if (backdrop) backdrop.classList.remove("is-open");
+        }, autoHideMs);
+    }
+}
 
 function getAdminSession() {
     try {
@@ -806,7 +979,11 @@ function renderTabelAfiliasi() {
 async function muatSemuaData() {
     if (!getAdminSession()) return;
     const statusEl = document.getElementById("globalStatusMsg");
+    const btnRefresh = document.getElementById("btnRefreshData");
+
     statusEl.textContent = "Memuat data global dari server...";
+    if (btnRefresh) btnRefresh.disabled = true;
+    setNeonLoadToast("loading", "LOADING", "Memuat data server...");
 
     try {
         const ts = Date.now();
@@ -849,8 +1026,12 @@ async function muatSemuaData() {
         const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         document.getElementById("chartUpdatedAt").textContent = `Update: ${nowStr}`;
         statusEl.textContent = `Data tersinkronisasi (${nowStr}).`;
+        setNeonLoadToast("done", "SELESAI", "Data server diperbarui", 850);
     } catch (err) {
         statusEl.textContent = `Gagal memuat data: ${err.message}`;
+        setNeonLoadToast("error", "GAGAL", "Coba muat ulang", 1800);
+    } finally {
+        if (btnRefresh) btnRefresh.disabled = false;
     }
 }
 
