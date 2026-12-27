@@ -666,6 +666,11 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
     const BLOCKED_TOKENS_KEY = "portal_blocked_tokens_v1";
     const FALLBACK_EMBLEM_SVG = `<svg class="ico" style="width:30px;height:30px;" viewBox="0 0 24 24"><path d="M22 9L12 5 2 9l10 4 10-4z"/><path d="M6 10.6v5.4c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5.4"/></svg>`;
 
+    const SYNC_POLL_INTERVAL_MS = 30000;
+    const SYNC_INITIAL_JITTER_MAX_MS = 5000;
+    const POST_RETRY_BASE_MS = 500;
+    const POST_RETRY_JITTER_MS = 600;
+
     let IS_LOCKED_GLOBAL = false;
     let VALID_TOKEN = "";
     let FORM_LINK = "";
@@ -688,14 +693,45 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
     let sisaWaktuDetik = 0;
     let intervalTimer = null;
     let intervalFokusWatch = null;
+    let syncTimeoutId = null;
+    let syncIntervalId = null;
 
     let lookupDebounceTimer = null;
+    let lookupAbortController = null;
     let lastLookedUpNis = "";
-    let cachedRiwayatSiswa = null;
 
     function cleanTokenDisplay(val) { return (val || "").toString().trim().replace(/\s+/g, ""); }
     function normalizeToken(val) { return cleanTokenDisplay(val).toLowerCase(); }
     function getTokenPrimaryKey() { return cleanTokenDisplay(tokenUjianAktif || localStorage.getItem("token_ujian") || ""); }
+
+    function sleepWithJitter(baseMs, jitterMs) {
+        const delay = baseMs + Math.floor(Math.random() * Math.max(0, jitterMs));
+        return new Promise(resolve => setTimeout(resolve, delay));
+    }
+
+    async function postWithRetryAndJitter(formData, maxRetries = 3) {
+        let lastError = null;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                const res = await fetch(API_URL, { method: "POST", body: formData });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const textBody = await res.text();
+                if (/^error/i.test(textBody.trim())) {
+                    throw new Error(textBody.trim());
+                }
+                return textBody;
+            } catch (err) {
+                lastError = err;
+                if (attempt < maxRetries) {
+                    const backoff = POST_RETRY_BASE_MS * Math.pow(2, attempt);
+                    await sleepWithJitter(backoff, POST_RETRY_JITTER_MS);
+                }
+            }
+        }
+        throw lastError || new Error("Gagal mengirim data ke server.");
+    }
 
     // --- BLOKIR PER NIS + TOKEN (MATAPELAJARAN) ---
     function getBlockedTokensMap() {
@@ -756,12 +792,24 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
         const nis = (nisValue || "").toString().trim();
         const namaEl = document.getElementById("nama");
         const kelasEl = document.getElementById("kelas");
-        if (!nis) { lastLookedUpNis = ""; setAutoFillHint(""); return; }
+        if (!nis) {
+            if (lookupAbortController) { lookupAbortController.abort(); lookupAbortController = null; }
+            lastLookedUpNis = "";
+            setAutoFillHint("");
+            return;
+        }
         if (!force && nis === lastLookedUpNis) return;
         lastLookedUpNis = nis;
+
+        if (lookupAbortController) lookupAbortController.abort();
+        lookupAbortController = new AbortController();
+
         setAutoFillHint("Mencari NIS di database DATA_SISWA...", false);
         try {
-            const res = await fetch(`${API_URL}?action=lookup_siswa&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`);
+            const res = await fetch(
+                `${API_URL}?action=lookup_siswa&nis=${encodeURIComponent(nis)}&_t=${Date.now()}`,
+                { signal: lookupAbortController.signal }
+            );
             const data = await res.json();
             if (data && data.found) {
                 if (namaEl) namaEl.value = data.nama || "";
@@ -769,20 +817,9 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
                 setAutoFillHint(`✓ Otomatis terisi dari DATA_SISWA: ${data.nama} (${data.kelas})`, true);
                 return;
             }
-            if (!Array.isArray(cachedRiwayatSiswa)) {
-                const resRiwayat = await fetch(`${API_URL}?action=all_siswa&_t=${Date.now()}`);
-                const listRiwayat = await resRiwayat.json();
-                cachedRiwayatSiswa = Array.isArray(listRiwayat) ? listRiwayat : [];
-            }
-            const match = [...cachedRiwayatSiswa].reverse().find(r => String(r.nis || "").trim() === nis);
-            if (match && match.nama) {
-                if (namaEl) namaEl.value = match.nama || "";
-                if (kelasEl) kelasEl.value = match.kelas || "";
-                setAutoFillHint(`✓ Otomatis terisi dari riwayat ujian: ${match.nama} (${match.kelas || "-"})`, true);
-                return;
-            }
             setAutoFillHint("NIS belum terdaftar di DATA_SISWA; isi Nama & Kelas manual jika perlu.", false);
-        } catch (_) {
+        } catch (err) {
+            if (err && err.name === "AbortError") return;
             setAutoFillHint("Tidak dapat memeriksa NIS otomatis saat ini.", false);
         }
     }
@@ -891,13 +928,25 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
         } catch (_) {}
     }
 
+    function jadwalkanPollingSinkronisasi() {
+        if (syncTimeoutId) { clearTimeout(syncTimeoutId); syncTimeoutId = null; }
+        if (syncIntervalId) { clearInterval(syncIntervalId); syncIntervalId = null; }
+
+        const initialJitterMs = Math.floor(Math.random() * SYNC_INITIAL_JITTER_MAX_MS);
+        syncTimeoutId = setTimeout(() => {
+            if (!ujianBerjalan) sinkronisasiStatusPortal();
+            syncIntervalId = setInterval(() => {
+                if (!ujianBerjalan) sinkronisasiStatusPortal();
+            }, SYNC_POLL_INTERVAL_MS);
+        }, initialJitterMs);
+    }
+
     window.addEventListener("DOMContentLoaded", function () {
         localStorage.removeItem("is_blocked");
         const cachedBg = localStorage.getItem("cached_background");
         if (cachedBg) terapkanBackground(cachedBg);
         terapkanIdentitasSekolah(localStorage.getItem("cached_nama_sekolah"), localStorage.getItem("cached_emblem"));
-        sinkronisasiStatusPortal();
-        setInterval(() => { if (!ujianBerjalan) sinkronisasiStatusPortal(); }, 5000);
+        jadwalkanPollingSinkronisasi();
 
         fetch(API_URL + "?action=latest&_t=" + Date.now())
         .then(res => res.json())
@@ -990,7 +1039,6 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
         const normTokenInput = normalizeToken(rawTokenInput);
         if (!normTokenInput) { alert("Token tidak boleh kosong!"); inputTokenEl.focus(); return; }
 
-        // Blokir lokal dicek per NIS + Token mapel yang dimasukkan
         if (isTokenBlockedLocally(nis, normTokenInput)) {
             alert(`Akses untuk token mata pelajaran "${rawTokenInput}" pada NIS ${nis} sedang diblokir/terkunci. Silakan gunakan token mata pelajaran lain yang tidak terblokir atau minta pengawas membuka blokir token ini.`);
             return;
@@ -1107,13 +1155,13 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
         document.getElementById('exam-popup').innerHTML = ''; document.getElementById('exam-popup').style.display = 'none';
         document.getElementById('login-container').innerHTML = `<div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;"><h2 style="color: var(--dash-rose); margin-top: 10px;">WAKTU UJIAN HABIS</h2><p style="color: var(--dash-secondary); font-weight: bold;">Sesi untuk token <code>${tokenAktif}</code> telah ditutup otomatis.</p><p style="color: var(--text-muted);">Anda masih dapat mengikuti ujian dengan token mata pelajaran lain yang tidak terblokir.</p><div style="max-width: 280px; margin: 20px auto 0 auto;"><button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">Clear History untuk Siswa Berikutnya</button></div></div>`;
         document.getElementById('login-container').style.display = 'grid';
-        fetch(API_URL, { method: "POST", body: formData }).catch(() => {});
+        postWithRetryAndJitter(formData, 3).catch(() => {});
         alert("Waktu pengerjaan Anda telah habis! Sistem menutup halaman ujian secara otomatis.");
     }
 
     function kirimDataSiswa(token) {
         const formData = new URLSearchParams({ action: "add_siswa", nama: localStorage.getItem("nama"), nis: localStorage.getItem("nis"), kelas: localStorage.getItem("kelas"), token: cleanTokenDisplay(token || getTokenPrimaryKey()), catatan: "Memulai Ujian" });
-        fetch(API_URL, { method: "POST", body: formData }).catch(() => {});
+        postWithRetryAndJitter(formData, 3).catch(() => {});
     }
 
     function masukFullscreen() {
@@ -1159,11 +1207,15 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
         const jam = Math.floor(sisaWaktuDetik / 3600).toString().padStart(2, '0'), menit = Math.floor((sisaWaktuDetik % 3600) / 60).toString().padStart(2, '0'), detik = (sisaWaktuDetik % 60).toString().padStart(2, '0');
         const teksSisaWaktu = `${jam}:${menit}:${detik}`;
         const formData = new URLSearchParams({ action: "blokir_siswa", nis, nama: localStorage.getItem("nama"), token: tokenAktif, alasan: "Kecurangan Layar Ganda / Split-Screen / Kehilangan Fokus Berulang", sisa_waktu: teksSisaWaktu });
-        fetch(API_URL, { method: "POST", body: formData }).then(() => {
+        postWithRetryAndJitter(formData, 3).then(() => {
             if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
             document.getElementById('exam-popup').innerHTML = ''; document.getElementById('exam-popup').style.display = 'none';
             tampilToken(); alert(`Akses untuk token "${tokenAktif}" telah diblokir! Sisa waktu terakhir Anda (${teksSisaWaktu}) telah disimpan ke server.`);
-        }).catch(() => {});
+        }).catch(() => {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            document.getElementById('exam-popup').innerHTML = ''; document.getElementById('exam-popup').style.display = 'none';
+            tampilToken(); alert(`Akses untuk token "${tokenAktif}" telah diblokir secara lokal. Sinkronisasi ke server akan dicoba ulang oleh pengawas.`);
+        });
     }
 
     function portalTerkunciTolakWaktu(tokenOverride = "") {
@@ -1171,7 +1223,7 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
         const tokenAktif = cleanTokenDisplay(tokenOverride || getTokenPrimaryKey());
         setTokenBlockedLocally(nis, tokenAktif, true);
         const formData = new URLSearchParams({ action: "blokir_siswa", nis, nama: localStorage.getItem("nama"), token: tokenAktif, alasan: "Ditolak masuk karena akumulasi waktu log pengerjaan telah habis", sisa_waktu: "00:00:00" });
-        fetch(API_URL, { method: "POST", body: formData }).then(() => tampilToken());
+        postWithRetryAndJitter(formData, 3).then(() => tampilToken()).catch(() => tampilToken());
     }
 
     function konfirmasiSelesai() { if (!sedangMengakhiriUjian && confirm("Apakah Anda yakin sudah menyelesaikan seluruh lembar ujian?")) akhiriUjian(); }
@@ -1189,7 +1241,7 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
             document.getElementById('login-container').innerHTML = `<div style="grid-column: 1 / -1; padding: 36px 24px; text-align: center;"><h2 style="color: var(--dash-emerald); margin-top: 10px;">UJIAN SELESAI</h2><p style="color: var(--dash-secondary);">${pesan}</p><p style="color: var(--text-muted);">Silakan klik tombol di bawah jika siswa berikutnya akan menggunakan perangkat ini.</p><div style="max-width: 280px; margin: 20px auto 0 auto;"><button type="button" class="btn-clear-history" onclick="clearHistorySiswa(false)">Clear History untuk Siswa Berikutnya</button></div></div>`;
             document.getElementById('login-container').style.display = 'grid';
         };
-        fetch(API_URL, { method: "POST", body: formData })
+        postWithRetryAndJitter(formData, 3)
             .then(() => renderSelesai("Terima kasih, data ujian Anda telah disimpan."))
             .catch(() => renderSelesai("Data lokal disimpan, namun gagal sinkronisasi ke server. Hubungi pengawas untuk verifikasi."));
     }
@@ -1200,4 +1252,3 @@ iframe { width: 100%; height: 100%; border: none; background: #ffffff; }
 </script>
 </body>
 </html>
-```[cite: 13]
