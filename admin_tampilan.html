@@ -5,74 +5,364 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Tampilan (Background & Logo) - Database Terpisah</title>
     <style>
-        * { box-sizing: border-box; }
+        :root {
+            --bg-canvas: #0b041c;
+            --bg-panel: #160934;
+            --bg-card: #1d0c42;
+            --bg-sub: #12062b;
+            --border-violet: rgba(168, 85, 247, 0.28);
+            --border-strong: rgba(217, 70, 239, 0.55);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #a78bfa;
+            --grad-primary: linear-gradient(90deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+            --grad-ring: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 52%, #ec4899 100%);
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #34d399;
+            --accent-rose: #fb7185;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: #f4f4f9;
+            font-family: Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.24), transparent 36%),
+                radial-gradient(circle at 90% 85%, rgba(236, 72, 153, 0.16), transparent 40%),
+                var(--bg-canvas);
+            color: var(--text-primary);
             margin: 0;
             padding: 12px;
-            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            padding-bottom: calc(18px + env(safe-area-inset-bottom));
             min-height: 100vh;
             min-height: 100dvh;
             display: none;
             flex-direction: column;
-            color: #1e293b;
+            -webkit-font-smoothing: antialiased;
             -webkit-tap-highlight-color: transparent;
         }
         body.admin-verified { display: flex; }
+        @media (min-width: 769px) { body { padding: 20px; } }
 
-        .container { background: #ffffff; padding: 22px; border-radius: 12px; width: 100%; max-width: 1140px; margin: 0 auto; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
-        h2, h3 { text-align: center; color: #0f172a; margin-top: 0; }
-        .top-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+        .ico {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .ico-lg { width: 20px; height: 20px; color: var(--accent-cyan); }
+
+        .container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-violet);
+            padding: 22px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            box-shadow: 0 14px 36px rgba(4, 1, 14, 0.5);
+        }
+
+        h2, h3 {
+            color: #ffffff;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        h2 {
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            margin-bottom: 16px;
+        }
+        h3 { font-size: 16px; font-weight: 700; }
+        h3 .ico { color: #e879f9; }
+
+        .top-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-violet);
+        }
         .session-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .admin-chip { font-size: 12px; color: #475569; font-weight: 600; overflow-wrap: anywhere; }
-        .upload-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+        .admin-chip { font-size: 12px; color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
+
+        .mini-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(168, 85, 247, 0.2);
+            color: #f3e8ff;
+            border: 1px solid var(--border-strong);
+        }
+
+        .upload-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-violet);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
         .form-group { margin-bottom: 12px; }
-        label { font-size: 13px; font-weight: 700; color: #334155; display: block; margin-bottom: 6px; }
-        input[type="text"] { width: 100%; min-height: 42px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13.5px; background: #ffffff; }
-        .media-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 12px 0 16px 0; }
+        label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #e9d5ff;
+            display: block;
+            margin-bottom: 6px;
+        }
+        input[type="text"] {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-violet);
+            font-size: 13.5px;
+            background: var(--bg-sub);
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input[type="text"]::placeholder { color: #94a3b8; }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--border-strong);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+        }
+
+        input[type="file"] {
+            width: 100%;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            background: var(--bg-sub);
+            border: 1px solid var(--border-violet);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            padding: 6px 12px;
+            border-radius: 7px;
+            border: 1px solid var(--border-strong);
+            background: rgba(124, 58, 237, 0.25);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .media-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 12px 0 16px; }
         @media (min-width: 680px) { .media-grid { grid-template-columns: 1fr 1fr; } }
-        .bg-management-box { border: 1px solid #cbd5e1; padding: 14px; border-radius: 10px; background: #ffffff; }
-        .preview { width: 100%; height: 125px; background-size: cover; background-position: center; border-radius: 8px; margin-top: 10px; border: 1px dashed #94a3b8; background-color: #e2e8f0; }
-        .emblem-preview-wrap { display: flex; align-items: center; justify-content: center; height: 125px; margin-top: 10px; border-radius: 8px; border: 1px dashed #94a3b8; background-color: #eff6ff; }
-        .emblem-preview-circle { width: 80px; height: 80px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #2563eb; background-color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; }
-        button { border: none; border-radius: 8px; cursor: pointer; font-weight: 700; }
-        .btn-save-tpl { width: 100%; min-height: 44px; padding: 12px 14px; font-size: 14px; background: #6f42c1; color: #ffffff; }
-        .clear-picker-btn { width: 100%; min-height: 38px; padding: 8px 10px; margin-top: 8px; font-size: 12px; background: #e2e8f0; color: #334155; }
-        .table-container { width: 100%; overflow-x: auto; margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 8px; }
+
+        .bg-management-box {
+            border: 1px solid var(--border-violet);
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--bg-sub);
+        }
+        .preview {
+            width: 100%;
+            height: 128px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px dashed rgba(168, 85, 247, 0.45);
+            background-color: rgba(29, 12, 66, 0.65);
+        }
+        .emblem-preview-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 128px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: 1px dashed rgba(168, 85, 247, 0.45);
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.2), rgba(18, 6, 43, 0.85));
+        }
+        .emblem-preview-circle {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+            background-color: var(--bg-card);
+            color: #e9d5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .emblem-preview-circle .ico { width: 34px; height: 34px; }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+        }
+        button:hover:not(:disabled) { opacity: 0.94; transform: translateY(-1px); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-save-tpl {
+            width: 100%;
+            min-height: 44px;
+            padding: 12px 14px;
+            font-size: 14px;
+            background: var(--grad-primary);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(192, 38, 211, 0.35);
+        }
+        .clear-picker-btn {
+            width: 100%;
+            min-height: 38px;
+            padding: 8px 10px;
+            margin-top: 9px;
+            font-size: 12px;
+            background: rgba(124, 58, 237, 0.18);
+            color: #e9d5ff;
+            border: 1px solid var(--border-violet);
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 12px;
+            border: 1px solid var(--border-violet);
+            border-radius: 12px;
+            background: var(--bg-sub);
+        }
         table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 12.5px; }
-        th, td { border: 1px solid #e2e8f0; padding: 10px 8px; text-align: center; vertical-align: middle; }
-        th { background-color: #f8fafc; color: #334155; font-weight: 700; }
-        .action-group { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-        .action-btn { min-height: 34px; padding: 6px 10px; font-size: 11.5px; border-radius: 6px; font-weight: 700; }
-        .btn-apply { background: #16a34a; color: #ffffff; }
-        .btn-update-media { background: #2563eb; color: #ffffff; }
-        .btn-del-tpl { background: #dc3545; color: #ffffff; }
-        .mini-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f3e8ff; color: #6b21a8; }
-        .pk-code { background: #f1f5f9; padding: 3px 7px; border-radius: 5px; font-weight: 700; font-size: 11.5px; color: #0f172a; }
-        .thumb-bg { width: 64px; height: 42px; object-fit: cover; border-radius: 5px; }
-        .thumb-emblem { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 2px solid #2563eb; }
-        #applyModal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 9999; justify-content: center; align-items: center; padding: 14px; }
-        .apply-modal-content { background: #ffffff; padding: 20px; border-radius: 12px; max-width: 540px; width: 100%; max-height: calc(100dvh - 28px); overflow-y: auto; }
-        .token-list-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; max-height: 260px; overflow-y: auto; background: #f8fafc; margin: 12px 0; }
-        .token-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 8px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; cursor: pointer; }
+        th, td {
+            border-bottom: 1px solid rgba(168, 85, 247, 0.16);
+            border-right: 1px solid rgba(168, 85, 247, 0.1);
+            padding: 10px 9px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th:last-child, td:last-child { border-right: none; }
+        th { background: rgba(29, 12, 66, 0.96); color: #e9d5ff; font-weight: 700; white-space: nowrap; }
+        tbody tr:hover { background: rgba(124, 58, 237, 0.12); }
+
+        .action-group { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+        .action-btn { min-height: 34px; padding: 6px 10px; font-size: 11.5px; border-radius: 8px; font-weight: 700; border: 1px solid transparent; }
+        .btn-apply { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+        .btn-update-media { background: rgba(34, 211, 238, 0.16); color: #67e8f9; border-color: rgba(34, 211, 238, 0.35); }
+        .btn-del-tpl { background: rgba(251, 113, 133, 0.18); color: #fecdd3; border-color: rgba(251, 113, 133, 0.38); }
+
+        .pk-code {
+            background: rgba(124, 58, 237, 0.22);
+            border: 1px solid rgba(192, 132, 252, 0.32);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11.5px;
+            color: #f3e8ff;
+        }
+        .thumb-bg { width: 68px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-violet); }
+        .thumb-emblem { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; border: 2px solid var(--accent-cyan); }
+        .thumb-emblem-fallback {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(124, 58, 237, 0.22);
+            border: 1px solid var(--border-violet);
+            color: #e9d5ff;
+        }
+
+        #applyModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 1, 16, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+        }
+        .apply-modal-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-strong);
+            padding: 20px;
+            border-radius: 16px;
+            max-width: 540px;
+            width: 100%;
+            max-height: calc(100dvh - 28px);
+            overflow-y: auto;
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+        }
+        .token-list-box {
+            border: 1px solid var(--border-violet);
+            border-radius: 10px;
+            padding: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+            background: var(--bg-sub);
+            margin: 12px 0;
+        }
+        .token-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 9px 8px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.14);
+            font-size: 12.5px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .token-item:last-child { border-bottom: none; }
         .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
         @media (min-width: 480px) { .modal-actions { flex-direction: row; } .modal-actions button { flex: 1; } }
-        .modal-btn-cancel { min-height: 42px; padding: 10px; background: #64748b; color: #ffffff; }
-        .modal-btn-confirm { min-height: 42px; padding: 10px; background: #16a34a; color: #ffffff; }
+        .modal-btn-cancel {
+            min-height: 42px;
+            padding: 10px;
+            background: rgba(148, 163, 184, 0.18);
+            color: var(--text-primary);
+            border: 1px solid var(--border-violet);
+        }
+        .modal-btn-confirm {
+            min-height: 42px;
+            padding: 10px;
+            background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+            color: #ffffff;
+        }
 
         @media (max-width: 768px) {
             body { padding: 6px; }
-            .container { padding: 14px 12px; border-radius: 10px; }
+            .container { padding: 14px 12px; border-radius: 12px; }
             input[type="text"] { font-size: 16px; }
-            .table-container { border: none; border-radius: 0; overflow: visible; }
+            .table-container { border: none; border-radius: 0; overflow: visible; background: transparent; }
             table, thead, tbody, tr, th, td { display: block; width: 100%; min-width: 0; }
             thead { display: none; }
             tbody { display: flex; flex-direction: column; gap: 10px; }
-            tr { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; }
-            td { border: none; border-bottom: 1px solid #e2e8f0; padding: 7px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: right; }
+            tr { background: var(--bg-card); border: 1px solid var(--border-violet); border-radius: 12px; padding: 8px 12px; }
+            td { border: none; border-bottom: 1px solid rgba(168, 85, 247, 0.15); padding: 7px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: right; }
             td:last-child { border-bottom: none; padding-top: 10px; justify-content: stretch; }
-            td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; color: #475569; text-align: left; flex-shrink: 0; }
+            td::before { content: attr(data-label); font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-align: left; flex-shrink: 0; }
             td[data-label="Aksi"]::before { display: none; }
             .action-group { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 6px; }
         }
@@ -83,12 +373,27 @@
 <div class="container">
     <div class="top-nav">
         <div class="session-meta">
-            <span class="mini-badge">Database Sheet TAMPILAN</span>
+            <span class="mini-badge">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                    <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+                    <path d="M4 11v8c0 1.66 3.58 3 8 3s8-1.34 8-3v-8"/>
+                </svg>
+                Database Sheet TAMPILAN
+            </span>
             <span class="admin-chip" id="adminSessionLabel"></span>
         </div>
     </div>
 
-    <h2>KELOLA BACKGROUND DAN LOGO</h2>
+    <h2>
+        <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5"/>
+            <circle cx="9.5" cy="9.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="14.5" cy="9.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        KELOLA BACKGROUND DAN LOGO
+    </h2>
 
     <div class="upload-card">
         <div class="form-group">
@@ -100,19 +405,46 @@
                 <label for="bgFile">File Background</label>
                 <input type="file" id="bgFile" accept="image/*">
                 <div class="preview" id="preview"></div>
-                <button type="button" class="clear-picker-btn" onclick="resetPickerBg()">Kosongkan Pilihan Background</button>
+                <button type="button" class="clear-picker-btn" onclick="resetPickerBg()">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    Kosongkan Pilihan Background
+                </button>
             </div>
             <div class="bg-management-box">
                 <label for="emblemFile">File Logo / Toga Bulatan</label>
                 <input type="file" id="emblemFile" accept="image/*">
-                <div class="emblem-preview-wrap"><div class="emblem-preview-circle" id="emblemPreview">🎓</div></div>
-                <button type="button" class="clear-picker-btn" onclick="resetPickerEmblem()">Kosongkan Pilihan Logo / Toga</button>
+                <div class="emblem-preview-wrap">
+                    <div class="emblem-preview-circle" id="emblemPreview">
+                        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 9.5L12 5l10 4.5-10 4.5L2 9.5z"/>
+                            <path d="M6 11.5V16c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-4.5"/>
+                        </svg>
+                    </div>
+                </div>
+                <button type="button" class="clear-picker-btn" onclick="resetPickerEmblem()">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    Kosongkan Pilihan Logo / Toga
+                </button>
             </div>
         </div>
-        <button type="button" class="btn-save-tpl" id="btnSimpanTpl" onclick="simpanTampilanMandiri()">Simpan ke Database Tampilan (Buat Primary Key Baru)</button>
+        <button type="button" class="btn-save-tpl" id="btnSimpanTpl" onclick="simpanTampilanMandiri()">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <path d="M17 21v-8H7v8M7 3v5h8"/>
+            </svg>
+            Simpan ke Database Tampilan (Buat Primary Key Baru)
+        </button>
     </div>
 
-    <h3>Database Tampilan Tersimpan </h3>
+    <h3>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Database Tampilan Tersimpan
+    </h3>
     <div class="table-container">
         <table>
             <thead>
@@ -127,8 +459,8 @@
 
 <div id="applyModal" onclick="if(event.target === this) tutupModalApply()">
     <div class="apply-modal-content">
-        <h3 style="margin-bottom: 6px; color: #16a34a;">Terapkan Tampilan ke Token / Sesi Ujian</h3>
-        <p style="font-size: 12px; color: #64748b; text-align: center; margin-top: 0;">Primary Key: <span id="modalPkLabel" class="pk-code">-</span></p>
+        <h3 style="margin-bottom: 6px; color: #6ee7b7; justify-content: center;">Terapkan Tampilan ke Token / Sesi Ujian</h3>
+        <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 0;">Primary Key: <span id="modalPkLabel" class="pk-code">-</span></p>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkApplyAll" onchange="togglePilihTokenManual()"> Terapkan ke SEMUA Token / Sesi Ujian</label>
         <div id="tokenListContainer" class="token-list-box"></div>
         <div class="modal-actions">
@@ -145,6 +477,8 @@ const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
 const DASHBOARD_SHELL_URL = "dshboard_admin.html";
 const CURRENT_MODULE = "admin_tampilan.html";
 const LOGIN_PAGE_URL = "login_admin.html";
+
+const EMBLEM_SVG_DEFAULT = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5L12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-4.5"/></svg>`;
 
 function ensureInsideAdminDashboard() {
     if (window.self !== window.top) return true;
@@ -218,10 +552,10 @@ document.getElementById("bgFile").addEventListener("change", e => {
 });
 document.getElementById("emblemFile").addEventListener("change", e => {
     const file = e.target.files[0]; if (!file) return;
-    kompressGambarKeBase64(file, 512, 0.85, c => { base64Emblem = c; const el = document.getElementById("emblemPreview"); el.style.backgroundImage = `url(${c})`; el.innerText = ""; });
+    kompressGambarKeBase64(file, 512, 0.85, c => { base64Emblem = c; const el = document.getElementById("emblemPreview"); el.style.backgroundImage = `url(${c})`; el.innerHTML = ""; });
 });
 function resetPickerBg() { base64Image = ""; document.getElementById("bgFile").value = ""; document.getElementById("preview").style.backgroundImage = ""; }
-function resetPickerEmblem() { base64Emblem = ""; document.getElementById("emblemFile").value = ""; const el = document.getElementById("emblemPreview"); el.style.backgroundImage = ""; el.innerText = "🎓"; }
+function resetPickerEmblem() { base64Emblem = ""; document.getElementById("emblemFile").value = ""; const el = document.getElementById("emblemPreview"); el.style.backgroundImage = ""; el.innerHTML = EMBLEM_SVG_DEFAULT; }
 
 async function loadTampilanDatabase() {
     const tbody = document.getElementById("tampilanTableBody");
@@ -239,10 +573,10 @@ async function loadTampilanDatabase() {
                 <td data-label="Primary Key"><span class="pk-code">${escapeHtml(item.tampilanId)}</span></td>
                 <td data-label="Label Tema"><strong>${escapeHtml(item.nama || "-")}</strong></td>
                 <td data-label="Background">${item.background ? `<img src="${escapeHtml(item.background)}" class="thumb-bg">` : "-"}</td>
-                <td data-label="Logo / Toga">${item.emblem ? `<img src="${escapeHtml(item.emblem)}" class="thumb-emblem">` : "🎓"}</td>
+                <td data-label="Logo / Toga">${item.emblem ? `<img src="${escapeHtml(item.emblem)}" class="thumb-emblem">` : `<span class="thumb-emblem-fallback">${EMBLEM_SVG_DEFAULT}</span>`}</td>
                 <td data-label="Aksi"><div class="action-group"><button type="button" class="action-btn btn-apply" onclick="bukaModalApply('${escapeHtml(item.tampilanId)}')">Terapkan</button><button type="button" class="action-btn btn-update-media" onclick="timpaMediaPk('${escapeHtml(item.tampilanId)}')">Ganti File</button><button type="button" class="action-btn btn-del-tpl" onclick="hapusTampilanPk('${escapeHtml(item.tampilanId)}')">Hapus</button></div></td>
             </tr>`).join("");
-    } catch (_) { tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#dc2626;">Gagal memuat database tampilan.</td></tr>`; }
+    } catch (_) { tbody.innerHTML = `<tr><td colspan="5" data-label="Error" style="color:#fb7185;">Gagal memuat database tampilan.</td></tr>`; }
 }
 
 async function simpanTampilanMandiri() {
@@ -272,7 +606,7 @@ function bukaModalApply(tampilanId) {
     selectedPkForApply = tampilanId;
     document.getElementById("modalPkLabel").innerText = tampilanId;
     document.getElementById("chkApplyAll").checked = false;
-    document.getElementById("tokenListContainer").innerHTML = daftarTokenUjian.map(t => `<label class="token-item"><input type="checkbox" class="chk-token-target" value="${escapeHtml(t.token)}"><span><strong>${escapeHtml(t.token)}</strong> — ${escapeHtml(t.mapel || "-")}</span></label>`).join("");
+    document.getElementById("tokenListContainer").innerHTML = daftarTokenUjian.map(t => `<label class="token-item"><input type="checkbox" class="chk-token-target" value="${escapeHtml(t.token)}"><span><strong>${escapeHtml(t.token)}</strong> · ${escapeHtml(t.mapel || "-")}</span></label>`).join("");
     togglePilihTokenManual();
     document.getElementById("applyModal").style.display = "flex";
 }
@@ -295,4 +629,3 @@ if (ACTIVE_ADMIN_SESSION) {
 </script>
 </body>
 </html>
-
