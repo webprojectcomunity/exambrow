@@ -3,490 +3,396 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Login &amp; Registrasi Administrator - Portal Ujian</title>
+    <title>Admin Login - Portal Ujian</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
+
         body {
             font-family: "Inter", "Segoe UI", Arial, sans-serif;
-            background:
-                radial-gradient(circle at 15% 15%, rgba(13, 148, 136, 0.24), transparent 38%),
-                radial-gradient(circle at 88% 82%, rgba(59, 130, 246, 0.22), transparent 42%),
-                linear-gradient(145deg, #070d19 0%, #0f172a 55%, #112636 100%);
             margin: 0;
-            padding: 20px;
-            padding-top: calc(20px + env(safe-area-inset-top));
-            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            padding: 24px 18px;
+            padding-top: calc(24px + env(safe-area-inset-top));
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
             min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #1e293b;
+            color: #ffffff;
+            background:
+                radial-gradient(circle at 12% 78%, #0a357a 0%, transparent 48%),
+                radial-gradient(circle at 88% 22%, #68a4f3 0%, transparent 46%),
+                radial-gradient(circle at 55% 40%, #3b7dd8 0%, transparent 60%),
+                linear-gradient(155deg, #1b56b3 0%, #2c6fd4 48%, #0d3a7d 100%);
             -webkit-tap-highlight-color: transparent;
         }
 
-        .auth-shell {
+        .auth-wrap {
             width: 100%;
-            max-width: 1020px;
-            display: grid;
-            grid-template-columns: 1.04fr 0.96fr;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: 0 30px 75px rgba(2, 6, 23, 0.55);
-            backdrop-filter: blur(12px);
-        }
-
-        .auth-hero {
-            padding: 38px 34px;
-            color: #f8fafc;
+            max-width: 400px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            gap: 24px;
-            background:
-                radial-gradient(circle at top right, rgba(20, 184, 166, 0.22), transparent 55%),
-                linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.95) 100%);
-        }
-
-        .brand-badge {
-            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            background: rgba(20, 184, 166, 0.16);
-            border: 1px solid rgba(94, 234, 212, 0.35);
-            color: #99f6e4;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 999px;
-            letter-spacing: 0.06em;
-            width: fit-content;
         }
 
-        .auth-hero h1 {
-            margin: 16px 0 10px;
-            font-size: 30px;
-            line-height: 1.2;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-        }
-
-        .auth-hero p {
-            margin: 0;
-            font-size: 14px;
-            line-height: 1.65;
-            color: #cbd5e1;
-        }
-
-        .security-highlights {
-            display: grid;
-            gap: 12px;
-            margin-top: 22px;
-        }
-
-        .highlight-item {
+        .avatar-circle {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: #0d3677;
             display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-        }
-
-        .highlight-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: rgba(13, 148, 136, 0.22);
-            color: #5eead4;
-            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 15px;
-            flex-shrink: 0;
+            box-shadow: 0 12px 28px rgba(7, 26, 61, 0.35);
+            margin-bottom: 18px;
         }
 
-        .highlight-item strong {
-            display: block;
-            font-size: 13px;
-            color: #f8fafc;
+        .avatar-circle svg {
+            width: 42px;
+            height: 42px;
+            stroke: #ffffff;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
-        .highlight-item span {
-            display: block;
+        .page-heading {
+            margin: 0 0 26px;
+            font-size: 19px;
+            font-weight: 400;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 18px;
             font-size: 12px;
-            color: #94a3b8;
-            margin-top: 2px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
-        .auth-meta-strip {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            padding-top: 16px;
-            border-top: 1px solid rgba(148, 163, 184, 0.18);
-        }
-
-        .auth-meta-strip strong {
-            display: block;
-            font-size: 15px;
-            color: #ffffff;
-        }
-
-        .auth-meta-strip span {
-            font-size: 11px;
-            color: #94a3b8;
-        }
-
-        .auth-card {
-            background: #ffffff;
-            width: 100%;
-            padding: 34px 28px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .brand-header {
-            margin-bottom: 18px;
-        }
-        .brand-header h2 {
-            margin: 0 0 4px 0;
-            font-size: 22px;
-            font-weight: 800;
-            color: #0f172a;
-            letter-spacing: -0.015em;
-        }
-        .brand-header p {
-            margin: 0;
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .tab-switcher {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: #f1f5f9;
-            border: 1px solid #e2e8f0;
-            padding: 4px;
-            border-radius: 12px;
-            margin-bottom: 18px;
-            gap: 4px;
-        }
-
-        .tab-btn {
-            border: none;
+        .mode-btn {
             background: transparent;
-            min-height: 40px;
-            padding: 9px 10px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #475569;
-            cursor: pointer;
-            transition: all 0.18s ease;
-        }
-        .tab-btn.active {
-            background: #ffffff;
-            color: #0f172a;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-        }
-
-        .form-section { display: none; }
-        .form-section.active { display: block; }
-
-        .form-group { margin-bottom: 14px; }
-        label {
-            display: block;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 5px;
-        }
-
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            min-height: 44px;
-            padding: 11px 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 14px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        input:focus {
-            outline: none;
-            border-color: #0f766e;
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
-        }
-
-        .pass-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .pass-wrapper input { padding-right: 44px; }
-        .eye-btn {
-            position: absolute;
-            right: 6px;
-            width: 36px;
-            min-height: 36px;
             border: none;
-            background: transparent;
+            color: rgba(255, 255, 255, 0.65);
+            font-weight: 600;
             cursor: pointer;
-            font-size: 15px;
-            padding: 4px 7px;
-            border-radius: 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: #475569;
-        }
-        .eye-btn:hover { background: #f1f5f9; color: #0f172a; }
-
-        .otp-row {
-            display: flex;
-            gap: 8px;
-            align-items: stretch;
-        }
-        .otp-row input {
-            flex: 1;
-            min-width: 0;
-            letter-spacing: 0.2em;
-            font-weight: 700;
-        }
-        .otp-btn {
-            white-space: nowrap;
-            min-height: 44px;
-            padding: 0 15px;
-            border-radius: 10px;
-            border: 1px solid #0f766e;
-            background: #f0fdfa;
-            color: #0f766e;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.2s ease, opacity 0.2s ease;
-        }
-        .otp-btn:hover:not(:disabled) { background: #ccfbf1; }
-        .otp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .security-box {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: 12px;
-            padding: 12px 13px;
-            margin-bottom: 14px;
-        }
-        .security-box label { color: #92400e; }
-        .security-hint {
-            font-size: 11.5px;
-            color: #b45309;
-            margin-top: 5px;
+            padding: 4px 2px 6px;
+            border-bottom: 1.5px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
         }
 
-        .submit-btn {
-            width: 100%;
-            min-height: 46px;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
+        .mode-btn.active {
             color: #ffffff;
-            background: #0f172a;
-            transition: opacity 0.2s ease, transform 0.1s ease;
-            margin-top: 4px;
+            border-bottom-color: #ffffff;
         }
-        .submit-btn.register { background: #0f766e; }
-        .submit-btn:hover:not(:disabled) { opacity: 0.94; }
-        .submit-btn:active:not(:disabled) { transform: scale(0.99); }
-        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .alert-msg {
             display: none;
+            width: 100%;
             padding: 10px 12px;
-            border-radius: 10px;
+            border-radius: 4px;
             font-size: 12.5px;
-            font-weight: 600;
-            margin-bottom: 14px;
-            text-align: left;
             line-height: 1.45;
+            margin-bottom: 18px;
+            text-align: left;
             overflow-wrap: anywhere;
+            background: rgba(13, 54, 119, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
         }
-        .alert-error {
-            background: #fff1f2;
-            color: #9f1239;
-            border: 1px solid #fecdd3;
+        .alert-msg.error {
+            display: block;
+            background: rgba(153, 27, 27, 0.55);
+            border-color: rgba(254, 202, 202, 0.7);
         }
-        .alert-success {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
+        .alert-msg.success {
+            display: block;
+            background: rgba(6, 95, 70, 0.6);
+            border-color: rgba(167, 243, 208, 0.7);
         }
 
-        .card-footer-note {
-            margin-top: 16px;
+        .form-section {
+            display: none;
+            width: 100%;
+        }
+        .form-section.active {
+            display: block;
+        }
+
+        .field-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+            margin-bottom: 22px;
+            transition: border-color 0.2s ease;
+        }
+        .field-row:focus-within {
+            border-bottom-color: #ffffff;
+        }
+
+        .field-icon {
+            width: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.9);
+            flex-shrink: 0;
+        }
+        .field-icon svg {
+            width: 17px;
+            height: 17px;
+            fill: currentColor;
+        }
+
+        .field-row input[type="text"],
+        .field-row input[type="password"] {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 14.5px;
+            padding: 12px 38px 12px 12px;
+            outline: none;
+        }
+
+        .field-row input::placeholder {
+            color: rgba(255, 255, 255, 0.76);
+            font-weight: 300;
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 0;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 6px;
+            line-height: 1;
+        }
+        .eye-btn:hover { color: #ffffff; }
+
+        .otp-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 22px;
+        }
+        .otp-row .field-row {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .otp-row input {
+            letter-spacing: 0.22em;
+            font-weight: 600;
+        }
+
+        .otp-btn {
+            white-space: nowrap;
+            height: 40px;
+            padding: 0 14px;
+            background: rgba(13, 54, 119, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            color: #ffffff;
             font-size: 12px;
-            color: #64748b;
-            text-align: center;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .otp-btn:hover:not(:disabled) { background: #0d3677; }
+        .otp-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.88);
+            margin: -4px 0 32px;
         }
 
-        @media (max-width: 920px) {
-            .auth-shell { grid-template-columns: 1fr; max-width: 520px; }
-            .auth-hero { padding: 28px 24px; gap: 18px; }
-            .auth-hero h1 { font-size: 26px; }
-            .auth-card { padding: 26px 22px; }
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .remember-label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #0d3677;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .link-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 12px;
+            font-style: italic;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: none;
+        }
+        .link-btn:hover { text-decoration: underline; color: #ffffff; }
+
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            background: #0d3677;
+            border: none;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(7, 26, 61, 0.32);
+            transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.1s ease;
+        }
+        .submit-btn:hover:not(:disabled) { background: #09295c; }
+        .submit-btn:active:not(:disabled) { transform: scale(0.99); }
+        .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .security-note {
+            margin-top: 14px;
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.78);
+            text-align: center;
+            line-height: 1.5;
         }
 
         @media (max-width: 480px) {
-            body { padding: 12px; }
-            .auth-meta-strip { grid-template-columns: 1fr; gap: 8px; }
-            .auth-card {
-                padding: 22px 18px;
-                border-radius: 16px;
-            }
-            .brand-header h2 { font-size: 20px; }
-            input[type="text"],
-            input[type="password"] { font-size: 16px; }
+            .page-heading { font-size: 17px; letter-spacing: 0.18em; }
+            .field-row input[type="text"],
+            .field-row input[type="password"] { font-size: 16px; }
         }
     </style>
 </head>
 <body>
 
-<div class="auth-shell">
-    <section class="auth-hero" aria-label="Informasi Keamanan Administrator">
-        <div>
-            <span class="brand-badge">● ADMINISTRATOR CONTROL PANEL</span>
-            <h1>Pusat Kendali Ujian &amp; Keamanan Sistem</h1>
-            <p>
-                Kelola konfigurasi sesi ujian, akun pengawas, tampilan portal, serta pemantauan
-                integritas peserta dengan verifikasi berlapis.
-            </p>
-
-            <div class="security-highlights">
-                <div class="highlight-item">
-                    <div class="highlight-icon">✉️</div>
-                    <div>
-                        <strong>Verifikasi OTP Email 6 Digit</strong>
-                        <span>Mencegah pendaftaran menggunakan alamat email yang tidak aktif atau salah ketik.</span>
-                    </div>
-                </div>
-                <div class="highlight-item">
-                    <div class="highlight-icon">🛡️</div>
-                    <div>
-                        <strong>Validasi Token &amp; Rate Limit Server</strong>
-                        <span>Kode undangan/token dan pembatasan percobaan diproses langsung di Apps Script.</span>
-                    </div>
-                </div>
-                <div class="highlight-item">
-                    <div class="highlight-icon">🧭</div>
-                    <div>
-                        <strong>Pemulihan Modul Otomatis</strong>
-                        <span>Mengarahkan kembali ke modul terakhir yang dibuka setelah sesi aktif.</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="auth-meta-strip">
-            <div class="auth-meta-strip-item">
-                <strong>SHA-256</strong>
-                <span>OTP hashed di server</span>
-            </div>
-            <div>
-                <strong>60s Cooldown</strong>
-                <span>Anti-spam kirim ulang</span>
-            </div>
-            <div>
-                <strong>Session Scoped</strong>
-                <span>Isolasi sesi admin</span>
-            </div>
-        </div>
-    </section>
-
-    <div class="auth-card">
-        <div class="brand-header">
-            <h2>Portal Admin Ujian</h2>
-            <p>Masuk atau daftarkan akun administrator resmi</p>
-        </div>
-
-        <div class="tab-switcher">
-            <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login Admin</button>
-            <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Daftar Manual</button>
-        </div>
-
-        <div id="alertBox" class="alert-msg" role="alert"></div>
-
-        <!-- FORM LOGIN ADMIN -->
-        <form id="formLogin" class="form-section active" onsubmit="handleAdminLogin(event)">
-            <div class="form-group">
-                <label for="loginUser">Username / Email Admin</label>
-                <input type="text" id="loginUser" placeholder="Masukkan username atau email admin" required autocomplete="username">
-            </div>
-
-            <div class="form-group">
-                <label for="loginPass">Password Admin</label>
-                <div class="pass-wrapper">
-                    <input type="password" id="loginPass" placeholder="Masukkan password admin" required autocomplete="current-password">
-                    <button type="button" class="eye-btn" onclick="togglePass('loginPass')" title="Lihat Password">👁️</button>
-                </div>
-            </div>
-
-            <button type="submit" class="submit-btn" id="btnLoginSubmit">Masuk ke Dashboard Admin →</button>
-        </form>
-
-        <!-- FORM DAFTAR MANUAL ADMIN -->
-        <form id="formRegister" class="form-section" onsubmit="handleAdminRegister(event)">
-            <div class="form-group">
-                <label for="regNama">Nama Lengkap Admin</label>
-                <input type="text" id="regNama" placeholder="Contoh: Nanda Destria" required>
-            </div>
-
-            <div class="form-group">
-                <label for="regUser">Username / Email Login</label>
-                <input type="text" id="regUser" placeholder="Contoh: admin@sekolah.sch.id" required autocomplete="email">
-            </div>
-
-            <div class="form-group">
-                <label for="regPass">Password Baru (Minimal 4 Karakter)</label>
-                <div class="pass-wrapper">
-                    <input type="password" id="regPass" placeholder="Buat password admin" required autocomplete="new-password">
-                    <button type="button" class="eye-btn" onclick="togglePass('regPass')" title="Lihat Password">👁️</button>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="regOtp">Kode OTP Email (6 Digit)</label>
-                <div class="otp-row">
-                    <input type="text" id="regOtp" placeholder="123456" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required>
-                    <button type="button" id="btnSendOtp" class="otp-btn" onclick="handleRequestOtp()">Kirim OTP</button>
-                </div>
-            </div>
-
-            <div class="security-box">
-                <label for="regSecurityToken">Kode Undangan / Token Registrasi Admin</label>
-                <input type="password" id="regSecurityToken" placeholder="Masukkan kode undangan atau token resmi" required>
-                <div class="security-hint">Diverifikasi langsung di server Apps Script bersama kode OTP email.</div>
-            </div>
-
-            <button type="submit" class="submit-btn register" id="btnRegSubmit">Daftarkan Akun Admin</button>
-        </form>
-
-        <div class="card-footer-note">
-            Akses terbatas untuk administrator terdaftar.
-        </div>
+<div class="auth-wrap">
+    <div class="avatar-circle" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"></path>
+        </svg>
     </div>
+
+    <h1 class="page-heading">Admin Login</h1>
+
+    <div class="mode-switch" role="tablist">
+        <button type="button" id="tabLoginBtn" class="mode-btn active" role="tab" onclick="switchAuthTab('login')">Login</button>
+        <button type="button" id="tabRegisterBtn" class="mode-btn" role="tab" onclick="switchAuthTab('register')">Daftar Manual</button>
+    </div>
+
+    <div id="alertBox" class="alert-msg" role="alert"></div>
+
+    <!-- FORM LOGIN ADMIN -->
+    <form id="formLogin" class="form-section active" onsubmit="handleAdminLogin(event)">
+        <div class="field-row">
+            <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"></path>
+                </svg>
+            </span>
+            <input type="text" id="loginUser" placeholder="Email ID / Username" required autocomplete="username">
+        </div>
+
+        <div class="field-row">
+            <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"></path>
+                </svg>
+            </span>
+            <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password">
+            <button type="button" class="eye-btn" onclick="togglePass('loginPass', this)" title="Lihat Password">👁</button>
+        </div>
+
+        <div class="meta-row">
+            <label class="remember-label">
+                <input type="checkbox" id="rememberAdmin" checked>
+                <span>Remember me</span>
+            </label>
+            <button type="button" class="link-btn" onclick="switchAuthTab('register')">Need Admin Account?</button>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btnLoginSubmit">Login</button>
+    </form>
+
+    <!-- FORM DAFTAR MANUAL ADMIN -->
+    <form id="formRegister" class="form-section" onsubmit="handleAdminRegister(event)">
+        <div class="field-row">
+            <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"></path>
+                </svg>
+            </span>
+            <input type="text" id="regNama" placeholder="Nama Lengkap Admin" required>
+        </div>
+
+        <div class="field-row">
+            <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"></path>
+                </svg>
+            </span>
+            <input type="text" id="regUser" placeholder="Email / Username Login" required autocomplete="email">
+        </div>
+
+        <div class="field-row">
+            <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"></path>
+                </svg>
+            </span>
+            <input type="password" id="regPass" placeholder="Password Baru (min. 4 karakter)" required autocomplete="new-password">
+            <button type="button" class="eye-btn" onclick="togglePass('regPass', this)" title="Lihat Password">👁</button>
+        </div>
+
+        <div class="otp-row">
+            <div class="field-row">
+                <span class="field-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"></path>
+                    </svg>
+                </span>
+                <input type="text" id="regOtp" placeholder="Kode OTP 6 Digit" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required>
+            </div>
+            <button type="button" id="btnSendOtp" class="otp-btn" onclick="handleRequestOtp()">Kirim OTP</button>
+        </div>
+
+        <div class="field-row">
+            <span class="field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"></path>
+                </svg>
+            </span>
+            <input type="password" id="regSecurityToken" placeholder="Kode Undangan / Token Admin" required>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btnRegSubmit">Daftar Admin</button>
+        <div class="security-note">OTP &amp; token diverifikasi langsung di server Apps Script.</div>
+    </form>
 </div>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbygo9uVEhnY6M8QefD7HEQV57DWTZOE3ACPQhl6b80lvzxGuliQULaE5yKG_guqoDdyPQ/exec";
 const SESSION_KEY = "EXAMBROW_ADMIN_SESSION";
+const REMEMBER_USER_KEY = "EXAMBROW_ADMIN_REMEMBER_USER";
 const LAST_MODULE_KEY = "EXAMBROW_ADMIN_LAST_MODULE";
 const DASHBOARD_FILE = "dshboard_admin.html";
 const ALLOWED_MODULES = [
@@ -532,8 +438,16 @@ function getDashboardRedirectUrl() {
     return url.toString();
 }
 
-(function checkExistingSession() {
+(function initRememberedAndSession() {
     applyRedirectModulePreference();
+    try {
+        const savedUser = localStorage.getItem(REMEMBER_USER_KEY);
+        if (savedUser) {
+            const loginInput = document.getElementById("loginUser");
+            if (loginInput) loginInput.value = savedUser;
+        }
+    } catch (_) {}
+
     try {
         const raw = sessionStorage.getItem(SESSION_KEY);
         if (raw) {
@@ -554,21 +468,23 @@ function switchAuthTab(mode) {
     document.getElementById("formRegister").classList.toggle("active", !isLogin);
 }
 
-function togglePass(inputId) {
+function togglePass(inputId, btn) {
     const el = document.getElementById(inputId);
-    el.type = el.type === "password" ? "text" : "password";
+    const isPass = el.type === "password";
+    el.type = isPass ? "text" : "password";
+    if (btn) btn.textContent = isPass ? "🙈" : "👁";
 }
 
 function showAlert(msg, type) {
     const box = document.getElementById("alertBox");
     box.textContent = msg;
-    box.className = "alert-msg " + (type === "success" ? "alert-success" : "alert-error");
-    box.style.display = "block";
+    box.className = "alert-msg " + (type === "success" ? "success" : "error");
 }
 
 function hideAlert() {
     const box = document.getElementById("alertBox");
-    box.style.display = "none";
+    box.textContent = "";
+    box.className = "alert-msg";
 }
 
 function startOtpCooldown(seconds = 60) {
@@ -594,7 +510,7 @@ async function handleRequestOtp() {
     hideAlert();
     const email = document.getElementById("regUser").value.trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showAlert("Masukkan alamat email yang valid pada kolom Username / Email Login terlebih dahulu.", "error");
+        showAlert("Masukkan alamat email yang valid pada kolom Email / Username Login terlebih dahulu.", "error");
         document.getElementById("regUser").focus();
         return;
     }
@@ -635,6 +551,15 @@ async function handleRequestOtp() {
 }
 
 function startAdminSession(nama, username) {
+    const remember = document.getElementById("rememberAdmin").checked;
+    try {
+        if (remember) {
+            localStorage.setItem(REMEMBER_USER_KEY, username);
+        } else {
+            localStorage.removeItem(REMEMBER_USER_KEY);
+        }
+    } catch (_) {}
+
     const sessionData = {
         loggedIn: true,
         role: "admin",
@@ -678,7 +603,7 @@ async function handleAdminRegister(e) {
 
     const btn = document.getElementById("btnRegSubmit");
     btn.disabled = true;
-    btn.textContent = "Mendaftarkan Akun...";
+    btn.textContent = "Mendaftarkan...";
 
     try {
         const res = await fetch(API_URL, {
@@ -726,7 +651,7 @@ async function handleAdminRegister(e) {
         showAlert("Gagal terhubung ke server. Periksa koneksi jaringan Anda.", "error");
     } finally {
         btn.disabled = false;
-        btn.textContent = "Daftarkan Akun Admin";
+        btn.textContent = "Daftar Admin";
     }
 }
 
@@ -744,7 +669,7 @@ async function handleAdminLogin(e) {
 
     const btn = document.getElementById("btnLoginSubmit");
     btn.disabled = true;
-    btn.textContent = "Memverifikasi Akun...";
+    btn.textContent = "Memverifikasi...";
 
     try {
         const res = await fetch(
@@ -762,7 +687,7 @@ async function handleAdminLogin(e) {
         showAlert("Gagal memverifikasi akun ke server. Coba lagi beberapa saat.", "error");
     } finally {
         btn.disabled = false;
-        btn.textContent = "Masuk ke Dashboard Admin →";
+        btn.textContent = "Login";
     }
 }
 </script>
