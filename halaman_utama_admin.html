@@ -4,28 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Halaman Utama Admin</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" referrerpolicy="no-referrer">
-    <script>
-        function __loadChartAssets(sources, idx) {
-            if (window.Chart) return;
-            if (!Array.isArray(sources) || idx >= sources.length) {
-                window.__CHART_LOAD_FAILED__ = true;
-                return;
-            }
-            const s = document.createElement("script");
-            s.src = sources[idx];
-            s.async = false;
-            s.referrerPolicy = "no-referrer";
-            s.onload = function () {
-                if (!window.Chart) __loadChartAssets(sources, idx + 1);
-            };
-            s.onerror = function () {
-                __loadChartAssets(sources, idx + 1);
-            };
-            document.head.appendChild(s);
-        }
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" referrerpolicy="no-referrer" onload="if(!window.Chart)__loadChartAssets(['assets/chart.umd.min.js'],0)" onerror="__loadChartAssets(['https://unpkg.com/chart.js@4.4.3/dist/chart.umd.min.js','assets/chart.umd.min.js'],0)"></script>
     <style>
         :root {
             --bg-canvas: #0b041c;
@@ -65,6 +43,19 @@
         body.admin-verified { display: block; }
         @media (min-width: 769px) { body { padding: 20px; } }
 
+        .ico {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
         .shell {
             max-width: 1240px;
             margin: 0 auto;
@@ -96,7 +87,7 @@
             gap: 10px;
             letter-spacing: -0.015em;
         }
-        .top-header h1 i { color: var(--accent-cyan); }
+        .top-header h1 .ico { width: 22px; height: 22px; color: var(--accent-cyan); }
         .top-header p { margin: 5px 0 0; font-size: 13px; color: var(--text-secondary); }
 
         .header-actions {
@@ -209,7 +200,7 @@
             align-items: center;
             gap: 9px;
         }
-        .panel-head h2 i { color: #e879f9; }
+        .panel-head h2 .ico { color: #e879f9; }
         .panel-head span { font-size: 12px; color: var(--text-muted); }
 
         .charts-grid {
@@ -284,33 +275,10 @@
             filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.42));
         }
 
-        .ring-track-outer {
-            fill: none;
-            stroke: rgba(148, 163, 184, 0.16);
-            stroke-width: 10;
-        }
-
-        .ring-track-inner {
-            fill: none;
-            stroke: rgba(148, 163, 184, 0.14);
-            stroke-width: 6;
-        }
-
-        .ring-arc-outer {
-            fill: none;
-            stroke: url(#neonRingGrad);
-            stroke-width: 10;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 0.55s ease;
-        }
-
-        .ring-arc-inner {
-            fill: none;
-            stroke: url(#neonInnerGrad);
-            stroke-width: 6;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 0.55s ease;
-        }
+        .ring-track-outer { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 10; }
+        .ring-track-inner { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 6; }
+        .ring-arc-outer { fill: none; stroke: url(#neonRingGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.55s ease; }
+        .ring-arc-inner { fill: none; stroke: url(#neonInnerGrad); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.55s ease; }
 
         .ring-center {
             position: absolute;
@@ -332,12 +300,7 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .ring-caption {
-            margin-top: 4px;
-            font-size: 12.5px;
-            font-weight: 500;
-            color: #cbd5e1;
-        }
+        .ring-caption { margin-top: 4px; font-size: 12.5px; font-weight: 500; color: #cbd5e1; }
 
         .ring-metrics {
             display: grid;
@@ -347,67 +310,108 @@
             padding-top: 8px;
         }
 
-        .ring-metric {
-            text-align: center;
-        }
+        .ring-metric { text-align: center; }
+        .ring-metric strong { display: block; font-size: 18px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+        .ring-metric span { display: block; margin-top: 2px; font-size: 11.5px; color: #94a3b8; }
+        .ring-divider { width: 1px; height: 30px; background: rgba(148, 163, 184, 0.25); }
 
-        .ring-metric strong {
-            display: block;
-            font-size: 18px;
-            font-weight: 800;
-            color: #ffffff;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .ring-metric span {
-            display: block;
-            margin-top: 2px;
-            font-size: 11.5px;
-            color: #94a3b8;
-        }
-
-        .ring-divider {
-            width: 1px;
-            height: 30px;
-            background: rgba(148, 163, 184, 0.25);
-        }
-
+        /* Grafik Bar Internal (Tanpa CDN Eksternal) */
         .chart-box {
             border: 1px solid var(--border-violet);
             border-radius: 16px;
-            padding: 16px;
+            padding: 18px;
             background: var(--bg-sub);
             position: relative;
             min-height: 330px;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
         }
 
-        .chart-fallback {
-            flex: 1;
+        .bar-chart-head {
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 10px;
-            padding: 12px;
-            color: var(--text-secondary);
-            font-size: 13px;
-        }
-
-        .chart-fallback-row {
-            display: grid;
-            grid-template-columns: 140px 1fr 56px;
+            flex-wrap: wrap;
+            justify-content: space-between;
             align-items: center;
             gap: 10px;
         }
-
-        .chart-fallback-bar-wrap {
-            height: 12px;
-            border-radius: 999px;
-            background: rgba(148, 163, 184, 0.16);
-            overflow: hidden;
-            display: flex;
+        .bar-chart-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #f8fafc;
         }
+        .bar-legend {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .bar-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .bar-chart-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            max-height: 260px;
+            padding-right: 4px;
+        }
+        .bar-row {
+            display: grid;
+            grid-template-columns: minmax(110px, 180px) 1fr 78px;
+            align-items: center;
+            gap: 12px;
+        }
+        .bar-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bar-tracks {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .bar-track {
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.14);
+            overflow: hidden;
+        }
+        .bar-fill-selesai {
+            height: 100%;
+            background: linear-gradient(90deg, #059669, #34d399);
+            border-radius: 999px;
+            transition: width 0.45s ease;
+        }
+        .bar-fill-curang {
+            height: 100%;
+            background: linear-gradient(90deg, #c026d3, #ec4899);
+            border-radius: 999px;
+            transition: width 0.45s ease;
+        }
+        .bar-values {
+            text-align: right;
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.35;
+        }
+        .bar-values .v-ok { color: #34d399; display: block; }
+        .bar-values .v-bad { color: #fb7185; display: block; }
 
         /* Filter & Tabel Afiliasi */
         .filter-row {
@@ -515,10 +519,7 @@
             pointer-events: none;
             transition: opacity 0.2s ease;
         }
-        .neon-load-backdrop.is-open {
-            opacity: 1;
-            pointer-events: auto;
-        }
+        .neon-load-backdrop.is-open { opacity: 1; pointer-events: auto; }
 
         .neon-load-toast {
             position: fixed;
@@ -531,9 +532,7 @@
             border-radius: 50%;
             background: radial-gradient(circle, rgba(24, 6, 56, 0.96) 54%, rgba(6, 1, 16, 0.98) 100%);
             border: 1px solid rgba(217, 70, 239, 0.45);
-            box-shadow:
-                0 0 42px rgba(192, 38, 211, 0.52),
-                inset 0 0 28px rgba(168, 85, 247, 0.25);
+            box-shadow: 0 0 42px rgba(192, 38, 211, 0.52), inset 0 0 28px rgba(168, 85, 247, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -541,10 +540,7 @@
             pointer-events: none;
             transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .neon-load-toast.is-open {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-        }
+        .neon-load-toast.is-open { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
         .neon-seg-svg {
             position: absolute;
@@ -555,9 +551,7 @@
             animation: neonSegSpin 1.25s linear infinite;
         }
         .neon-load-toast.is-done .neon-seg-svg,
-        .neon-load-toast.is-error .neon-seg-svg {
-            animation: none;
-        }
+        .neon-load-toast.is-error .neon-seg-svg { animation: none; }
         .neon-load-toast.is-done {
             border-color: rgba(52, 211, 153, 0.72);
             box-shadow: 0 0 38px rgba(16, 185, 129, 0.42), inset 0 0 24px rgba(16, 185, 129, 0.2);
@@ -584,38 +578,28 @@
             color: #e879f9;
             text-shadow: 0 0 14px rgba(217, 70, 239, 0.9);
         }
-        .neon-load-toast.is-done .neon-load-label {
-            color: #6ee7b7;
-            letter-spacing: 0.1em;
-            text-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
-        }
-        .neon-load-toast.is-error .neon-load-label {
-            color: #fda4af;
-            letter-spacing: 0.1em;
-            text-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
-        }
-        .neon-load-sub {
-            font-size: 10.5px;
-            color: #cbd5e1;
-            opacity: 0.88;
-        }
+        .neon-load-toast.is-done .neon-load-label { color: #6ee7b7; letter-spacing: 0.1em; text-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
+        .neon-load-toast.is-error .neon-load-label { color: #fda4af; letter-spacing: 0.1em; text-shadow: 0 0 12px rgba(251, 113, 133, 0.8); }
+        .neon-load-sub { font-size: 10.5px; color: #cbd5e1; opacity: 0.88; }
 
-        @keyframes neonSegSpin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes neonSegSpin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 <div class="shell">
     <div class="top-header">
         <div>
-            <h1><i class="fa-solid fa-gauge-high"></i> Halaman Utama Admin</h1>
+            <h1>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                Halaman Utama Admin
+            </h1>
             <p>Ringkasan global kecurangan &amp; penyelesaian ujian, afiliasi guru-mapel, serta total siswa terinput.</p>
         </div>
         <div class="header-actions">
             <span id="adminBadge" class="session-pill">Admin</span>
             <button type="button" id="btnRefreshData" class="btn-refresh" onclick="muatSemuaData()">
-                <i class="fa-solid fa-rotate"></i> Refresh Data
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                Refresh Data
             </button>
         </div>
     </div>
@@ -645,7 +629,10 @@
 
     <section class="panel">
         <div class="panel-head">
-            <h2><i class="fa-solid fa-chart-column"></i> Grafik Kecurangan &amp; Penyelesaian Ujian (Global)</h2>
+            <h2>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                Grafik Kecurangan &amp; Penyelesaian Ujian (Global)
+            </h2>
             <span id="chartUpdatedAt">Memuat statistik...</span>
         </div>
         <div class="charts-grid">
@@ -693,15 +680,26 @@
             </div>
 
             <div class="chart-box">
-                <canvas id="chartSesiGlobal"></canvas>
-                <div id="chartFallback" class="chart-fallback" style="display:none;"></div>
+                <div class="bar-chart-head">
+                    <h3 class="bar-chart-title">Perbandingan Penyelesaian &amp; Kecurangan per Sesi</h3>
+                    <div class="bar-legend">
+                        <span><i style="background:#10b981;"></i>Penyelesaian</span>
+                        <span><i style="background:#ec4899;"></i>Kecurangan / Blokir</span>
+                    </div>
+                </div>
+                <div id="barChartRows" class="bar-chart-rows">
+                    <div style="text-align:center;color:#a78bfa;padding:28px 8px;">Memuat grafik...</div>
+                </div>
             </div>
         </div>
     </section>
 
     <section class="panel">
         <div class="panel-head">
-            <h2><i class="fa-solid fa-chalkboard-user"></i> Mata Pelajaran &amp; Guru Terafiliasi</h2>
+            <h2>
+                <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Mata Pelajaran &amp; Guru Terafiliasi
+            </h2>
             <span id="afiliasiCountLabel">0 data</span>
         </div>
         <div class="filter-row">
@@ -771,7 +769,6 @@ const CURRENT_MODULE = "halaman_utama_admin.html";
 const LOGIN_ADMIN_URL = "login_admin.html";
 
 let neonToastTimer = null;
-let lastStatsSnapshot = {};
 
 function setNeonLoadToast(state, label, sub = "", autoHideMs = 0) {
     const toast = document.getElementById("neonLoadToast");
@@ -786,21 +783,12 @@ function setNeonLoadToast(state, label, sub = "", autoHideMs = 0) {
 
     if (state === "done") {
         toast.classList.add("is-done");
-        if (ringEl) {
-            ringEl.setAttribute("stroke", "#34d399");
-            ringEl.removeAttribute("stroke-dasharray");
-        }
+        if (ringEl) { ringEl.setAttribute("stroke", "#34d399"); ringEl.removeAttribute("stroke-dasharray"); }
     } else if (state === "error") {
         toast.classList.add("is-error");
-        if (ringEl) {
-            ringEl.setAttribute("stroke", "#fb7185");
-            ringEl.removeAttribute("stroke-dasharray");
-        }
+        if (ringEl) { ringEl.setAttribute("stroke", "#fb7185"); ringEl.removeAttribute("stroke-dasharray"); }
     } else {
-        if (ringEl) {
-            ringEl.setAttribute("stroke", "url(#segPurpleGrad)");
-            ringEl.setAttribute("stroke-dasharray", "7.2 7.5");
-        }
+        if (ringEl) { ringEl.setAttribute("stroke", "url(#segPurpleGrad)"); ringEl.setAttribute("stroke-dasharray", "7.2 7.5"); }
     }
 
     labelEl.textContent = label;
@@ -820,18 +808,12 @@ function setNeonLoadToast(state, label, sub = "", autoHideMs = 0) {
 function getAdminSession() {
     try {
         const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
-        if (raw) {
-            const p = JSON.parse(raw);
-            if (p && p.loggedIn === true) return p;
-        }
+        if (raw) { const p = JSON.parse(raw); if (p && p.loggedIn === true) return p; }
     } catch (_) {}
     try {
         if (window.parent && window.parent !== window) {
             const rawParent = window.parent.sessionStorage.getItem(ADMIN_SESSION_KEY);
-            if (rawParent) {
-                const p = JSON.parse(rawParent);
-                if (p && p.loggedIn === true) return p;
-            }
+            if (rawParent) { const p = JSON.parse(rawParent); if (p && p.loggedIn === true) return p; }
         }
     } catch (_) {}
     return null;
@@ -857,21 +839,15 @@ const INSIDE_SHELL = ensureInsideAdminDashboard();
 let ACTIVE_SESSION = null;
 if (INSIDE_SHELL) {
     ACTIVE_SESSION = getAdminSession();
-    if (!ACTIVE_SESSION) {
-        redirectToAdminLogin();
-    } else {
-        document.body.classList.add("admin-verified");
-    }
+    if (!ACTIVE_SESSION) redirectToAdminLogin();
+    else document.body.classList.add("admin-verified");
 }
 
 window.addEventListener("pageshow", function () {
-    if (ensureInsideAdminDashboard() && !getAdminSession()) {
-        redirectToAdminLogin();
-    }
+    if (ensureInsideAdminDashboard() && !getAdminSession()) redirectToAdminLogin();
 });
 
 let afiliasiRows = [];
-let chartSesiInstance = null;
 
 function escapeHtml(str) {
     return String(str ?? "")
@@ -885,12 +861,8 @@ function escapeHtml(str) {
 function classifyGuru(item) {
     const joined = String(item.namaGuru || "").trim();
     const raw = String(item.guruPemilik || "").trim();
-    if (joined) {
-        return { nama: joined, status: "akun", label: "Terafiliasi Akun" };
-    }
-    if (raw && !raw.includes("@")) {
-        return { nama: raw, status: "manual", label: "Input Manual" };
-    }
+    if (joined) return { nama: joined, status: "akun", label: "Terafiliasi Akun" };
+    if (raw && !raw.includes("@")) return { nama: raw, status: "manual", label: "Input Manual" };
     return { nama: "-", status: "kosong", label: "Belum Terafiliasi" };
 }
 
@@ -899,10 +871,8 @@ function updateNeonRing(selesai, curang, jumlahSesi) {
     const aktifPct = total > 0 ? Math.round((Number(selesai) / total) * 100) : 0;
     const integritasPct = total > 0 ? ((total - Number(curang)) / total) * 100 : 100;
 
-    const rOuter = 84;
-    const rInner = 68;
-    const cOuter = 2 * Math.PI * rOuter;
-    const cInner = 2 * Math.PI * rInner;
+    const rOuter = 84, rInner = 68;
+    const cOuter = 2 * Math.PI * rOuter, cInner = 2 * Math.PI * rInner;
 
     const outerEl = document.getElementById("ringArcOuter");
     const innerEl = document.getElementById("ringArcInner");
@@ -918,43 +888,8 @@ function updateNeonRing(selesai, curang, jumlahSesi) {
     document.getElementById("ringIntegritas").textContent = `${integritasPct.toFixed(1)}%`;
 }
 
-function renderChartFallback(labels, selesaiSeries, curangSeries) {
-    const canvasEl = document.getElementById("chartSesiGlobal");
-    const fallbackEl = document.getElementById("chartFallback");
-    if (!canvasEl || !fallbackEl) return;
-
-    canvasEl.style.display = "none";
-    fallbackEl.style.display = "flex";
-
-    const maxVal = Math.max(1, ...selesaiSeries, ...curangSeries);
-    const rowsHtml = labels.map((label, idx) => {
-        const s = selesaiSeries[idx] || 0;
-        const c = curangSeries[idx] || 0;
-        const sPct = Math.round((s / maxVal) * 100);
-        const cPct = Math.round((c / maxVal) * 100);
-        return `
-            <div class="chart-fallback-row">
-                <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e2e8f0;font-weight:600;">${escapeHtml(label)}</div>
-                <div class="chart-fallback-bar-wrap" title="Selesai: ${s} | Curang: ${c}">
-                    <div style="width:${sPct}%;background:#10b981;"></div>
-                    <div style="width:${cPct}%;background:#ec4899;"></div>
-                </div>
-                <div style="text-align:right;font-variant-numeric:tabular-nums;color:#cbd5e1;">${s}/${c}</div>
-            </div>
-        `;
-    }).join("");
-
-    fallbackEl.innerHTML = `
-        <div style="font-weight:700;color:#f8fafc;">Perbandingan Penyelesaian &amp; Kecurangan per Sesi</div>
-        <div style="font-size:11.5px;color:#fda4af;">Chart.js tidak dapat dimuat (CORS / offline); menampilkan ringkasan fallback.</div>
-        ${rowsHtml}
-    `;
-}
-
 function renderCharts(stats) {
-    lastStatsSnapshot = stats || {};
     const rincian = (stats && stats.rincianSesi) ? stats.rincianSesi : {};
-
     const sesiLabels = Object.keys(rincian);
     const selesaiSeries = sesiLabels.map(k => Number(rincian[k].selesai || 0));
     const curangSeries = sesiLabels.map(k => Number(rincian[k].curang || 0));
@@ -964,69 +899,40 @@ function renderCharts(stats) {
 
     document.getElementById("kpiSelesai").textContent = totalSelesai;
     document.getElementById("kpiCurang").textContent = totalCurang;
-
     updateNeonRing(totalSelesai, totalCurang, sesiLabels.length);
 
-    const labels = sesiLabels.length ? sesiLabels : ["Belum Ada Sesi"];
-    const sData = sesiLabels.length ? selesaiSeries : [0];
-    const cData = sesiLabels.length ? curangSeries : [0];
+    const container = document.getElementById("barChartRows");
+    if (!container) return;
 
-    if (typeof window.Chart === "undefined") {
-        renderChartFallback(labels, sData, cData);
+    if (!sesiLabels.length) {
+        container.innerHTML = `<div style="text-align:center;color:#a78bfa;padding:28px 8px;">Belum ada sesi ujian tercatat.</div>`;
         return;
     }
 
-    const canvasEl = document.getElementById("chartSesiGlobal");
-    const fallbackEl = document.getElementById("chartFallback");
-    if (canvasEl) canvasEl.style.display = "block";
-    if (fallbackEl) fallbackEl.style.display = "none";
-
-    const ctxSesi = canvasEl.getContext("2d");
-    if (chartSesiInstance) chartSesiInstance.destroy();
-    chartSesiInstance = new Chart(ctxSesi, {
-        type: "bar",
-        data: {
-            labels,
-            datasets: [
-                {
-                    label: "Penyelesaian Ujian",
-                    data: sData,
-                    backgroundColor: "#10b981",
-                    borderRadius: 7
-                },
-                {
-                    label: "Kecurangan / Blokir",
-                    data: cData,
-                    backgroundColor: "#ec4899",
-                    borderRadius: 7
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                title: {
-                    display: true,
-                    text: "Perbandingan Penyelesaian & Kecurangan per Sesi",
-                    color: "#f8fafc",
-                    font: { size: 14, weight: "700" }
-                },
-                legend: { labels: { color: "#cbd5e1" } }
-            },
-            scales: {
-                x: {
-                    ticks: { color: "#cbd5e1" },
-                    grid: { color: "rgba(168, 85, 247, 0.14)" }
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: { precision: 0, color: "#cbd5e1" },
-                    grid: { color: "rgba(168, 85, 247, 0.14)" }
-                }
-            }
-        }
-    });
+    const maxVal = Math.max(1, ...selesaiSeries, ...curangSeries);
+    container.innerHTML = sesiLabels.map((label, idx) => {
+        const s = selesaiSeries[idx] || 0;
+        const c = curangSeries[idx] || 0;
+        const sPct = Math.round((s / maxVal) * 100);
+        const cPct = Math.round((c / maxVal) * 100);
+        return `
+            <div class="bar-row">
+                <div class="bar-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+                <div class="bar-tracks">
+                    <div class="bar-track" title="Penyelesaian: ${s}">
+                        <div class="bar-fill-selesai" style="width:${sPct}%;"></div>
+                    </div>
+                    <div class="bar-track" title="Kecurangan / Blokir: ${c}">
+                        <div class="bar-fill-curang" style="width:${cPct}%;"></div>
+                    </div>
+                </div>
+                <div class="bar-values">
+                    <span class="v-ok">${s} selesai</span>
+                    <span class="v-bad">${c} blokir</span>
+                </div>
+            </div>
+        `;
+    }).join("");
 }
 
 function renderTabelAfiliasi() {
@@ -1042,8 +948,7 @@ function renderTabelAfiliasi() {
             .some(v => String(v || "").toLowerCase().includes(q));
     });
 
-    document.getElementById("afiliasiCountLabel").textContent =
-        `${filtered.length} dari ${afiliasiRows.length} konfigurasi`;
+    document.getElementById("afiliasiCountLabel").textContent = `${filtered.length} dari ${afiliasiRows.length} konfigurasi`;
 
     if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#a78bfa;">Tidak ada data yang cocok.</td></tr>`;
@@ -1052,10 +957,7 @@ function renderTabelAfiliasi() {
 
     tbody.innerHTML = filtered.map((item, idx) => {
         const info = classifyGuru(item);
-        const badgeClass = info.status === "akun"
-            ? "badge-guru"
-            : (info.status === "manual" ? "badge-manual" : "badge-kosong");
-
+        const badgeClass = info.status === "akun" ? "badge-guru" : (info.status === "manual" ? "badge-manual" : "badge-kosong");
         return `
         <tr>
             <td>${idx + 1}</td>
@@ -1088,10 +990,7 @@ async function muatSemuaData() {
         ]);
 
         const [statsData, allData, masterData, sesiSiswaData] = await Promise.all([
-            statsRes.json(),
-            allRes.json(),
-            masterRes.json(),
-            sesiSiswaRes.json()
+            statsRes.json(), allRes.json(), masterRes.json(), sesiSiswaRes.json()
         ]);
 
         renderCharts(statsData && !statsData.error ? statsData : {});
@@ -1108,13 +1007,10 @@ async function muatSemuaData() {
             ...masterList.map(s => String(s.nis || "").trim()).filter(Boolean),
             ...sesiList.map(s => String(s.nis || "").trim()).filter(Boolean)
         ]);
-        const totalSiswa = nisUnik.size > 0
-            ? nisUnik.size
-            : Math.max(masterList.length, sesiList.length);
+        const totalSiswa = nisUnik.size > 0 ? nisUnik.size : Math.max(masterList.length, sesiList.length);
 
         document.getElementById("kpiTotalSiswa").textContent = totalSiswa;
-        document.getElementById("kpiSubSiswa").textContent =
-            `Master: ${masterList.length} • Log Sesi: ${sesiList.length}`;
+        document.getElementById("kpiSubSiswa").textContent = `Master: ${masterList.length} • Log Sesi: ${sesiList.length}`;
 
         const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         document.getElementById("chartUpdatedAt").textContent = `Update: ${nowStr}`;
@@ -1129,16 +1025,8 @@ async function muatSemuaData() {
 }
 
 if (INSIDE_SHELL && ACTIVE_SESSION) {
-    document.getElementById("adminBadge").textContent =
-        `Admin: ${ACTIVE_SESSION.nama || ACTIVE_SESSION.username || "Aktif"}`;
-    window.addEventListener("DOMContentLoaded", function () {
-        muatSemuaData();
-        setTimeout(function () {
-            if (window.Chart && !chartSesiInstance && Object.keys(lastStatsSnapshot).length) {
-                renderCharts(lastStatsSnapshot);
-            }
-        }, 1200);
-    });
+    document.getElementById("adminBadge").textContent = `Admin: ${ACTIVE_SESSION.nama || ACTIVE_SESSION.username || "Aktif"}`;
+    window.addEventListener("DOMContentLoaded", muatSemuaData);
 }
 </script>
 </body>
