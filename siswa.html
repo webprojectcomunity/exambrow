@@ -1076,72 +1076,85 @@
         }
 
         async function eksekusiBersihkanHistory() {
-            if (!IS_ADMIN_VIEW || !hasActiveAdminSession()) {
-                alert("Akses ditolak: hanya sesi Administrator yang diizinkan menghapus seluruh history siswa.");
-                tutupModalBersihkanHistory();
-                return;
-            }
+    if (!IS_ADMIN_VIEW || !hasActiveAdminSession()) {
+        alert("Akses ditolak: hanya sesi Administrator yang diizinkan menghapus seluruh history siswa.");
+        tutupModalBersihkanHistory();
+        return;
+    }
 
-            const confirmBtn = document.getElementById("btnConfirmClearHistory");
-            const originalHtml = confirmBtn.innerHTML;
-            confirmBtn.disabled = true;
-            confirmBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menghapus...`;
+    const confirmBtn = document.getElementById("btnConfirmClearHistory");
+    const originalHtml = confirmBtn.innerHTML;
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menghapus...`;
 
-            const adminUser = (ADMIN_SESSION_DATA && (ADMIN_SESSION_DATA.username || ADMIN_SESSION_DATA.nama)) || "admin";
+    const adminUser = (ADMIN_SESSION_DATA && (ADMIN_SESSION_DATA.username || ADMIN_SESSION_DATA.nama)) || "admin";
 
-            try {
-                const fd = new FormData();
-                fd.append("action", "clear_all_siswa_history");
-                fd.append("role", "admin");
-                fd.append("adminUser", adminUser);
+    try {
+        const fd = new FormData();
+        fd.append("action", "clear_all_siswa_history");
+        fd.append("role", "admin");
+        fd.append("adminUser", adminUser);
 
-                const res = await fetch(WEB_APP_URL, { method: "POST", body: fd });
-                const rawText = (await res.text()).trim();
+        const res = await fetch(WEB_APP_URL, { method: "POST", body: fd });
+        const rawText = (await res.text()).trim();
 
-                let jsonResp = null;
-                try { jsonResp = JSON.parse(rawText); } catch (_) {}
+        let jsonResp = null;
+        try { jsonResp = JSON.parse(rawText); } catch (_) {}
 
-                const isSuccess =
-                    (jsonResp && jsonResp.success === true) ||
-                    /success|berhasil|cleared|deleted/i.test(rawText);
+        const isSuccess =
+            (jsonResp && (jsonResp.success === true || jsonResp.status === "ok")) ||
+            /success|berhasil|cleared|deleted/i.test(rawText);
 
-                if (isSuccess) {
-                    tutupModalBersihkanHistory();
-                    alert((jsonResp && jsonResp.message) || rawText || "Seluruh history ujian siswa berhasil dibersihkan.");
-                    await muatDataSiswa();
-                    return;
-                }
-
-                const rows = databaseSiswa
-                    .map(s => Number(s.row))
-                    .filter(r => Number.isFinite(r) && r > 0);
-
-                if (!rows.length) {
-                    throw new Error(rawText || "Gagal menghapus history secara kolektif.");
-                }
-
-                let terhapus = 0;
-                for (const rowNum of rows) {
-                    const rowFd = new FormData();
-                    rowFd.append("action", "delete_siswa");
-                    rowFd.append("row", rowNum);
-                    const rowRes = await fetch(WEB_APP_URL, { method: "POST", body: rowFd });
-                    const rowTxt = (await rowRes.text()).trim();
-                    if (/success|berhasil|dihapus|deleted/i.test(rowTxt) || !/error|gagal/i.test(rowTxt)) {
-                        terhapus++;
-                    }
-                }
-
-                tutupModalBersihkanHistory();
-                alert(`Pembersihan selesai: ${terhapus} dari ${rows.length} baris history siswa telah dihapus.`);
-                await muatDataSiswa();
-            } catch (err) {
-                alert("Gagal membersihkan history siswa: " + err.message);
-            } finally {
-                confirmBtn.innerHTML = originalHtml;
-                validasiInputHapusKolektif();
-            }
+        if (isSuccess) {
+            tutupModalBersihkanHistory();
+            alert((jsonResp && jsonResp.message) || rawText || "Seluruh history ujian siswa berhasil dibersihkan.");
+            await muatDataSiswa();
+            return;
         }
+
+        // Fallback: hapus dari row terbesar ke terkecil agar indeks baris tidak bergeser
+        const rows = Array.from(new Set(
+            databaseSiswa
+                .map(s => Number(s.row))
+                .filter(r => Number.isFinite(r) && r > 1)
+        )).sort((a, b) => b - a);
+
+        if (!rows.length) {
+            throw new Error(rawText || "Gagal menghapus history secara kolektif.");
+        }
+
+        let terhapus = 0;
+        const gagalRows = [];
+
+        for (const rowNum of rows) {
+            const rowFd = new FormData();
+            rowFd.append("action", "delete_siswa");
+            rowFd.append("row", String(rowNum));
+
+            const rowRes = await fetch(WEB_APP_URL, { method: "POST", body: rowFd });
+            const rowTxt = (await rowRes.text()).trim();
+            let rowJson = null;
+            try { rowJson = JSON.parse(rowTxt); } catch (_) {}
+
+            const rowOk =
+                (rowJson && (rowJson.success === true || rowJson.status === "ok")) ||
+                (/success|berhasil|dihapus|deleted/i.test(rowTxt) && !/error|gagal|not found/i.test(rowTxt));
+
+            if (rowOk) terhapus++;
+            else gagalRows.push(rowNum);
+        }
+
+        tutupModalBersihkanHistory();
+        const infoGagal = gagalRows.length ? ` (Gagal pada row: ${gagalRows.join(", ")})` : "";
+        alert(`Pembersihan selesai: ${terhapus} dari ${rows.length} baris history siswa telah dihapus.${infoGagal}`);
+        await muatDataSiswa();
+    } catch (err) {
+        alert("Gagal membersihkan history siswa: " + err.message);
+    } finally {
+        confirmBtn.innerHTML = originalHtml;
+        validasiInputHapusKolektif();
+    }
+}
 
         async function editSiswa(row) {
             const nama = prompt("Masukkan nama baru siswa:");
